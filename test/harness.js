@@ -189,6 +189,7 @@
   var configFormsService = {
     get: function (name) { return name === 'ui-chat' ? chatForm : null; },
   };
+  var modelDirectoriesService = { directoryFor: function () { return modelDirectory; } };
   var services = {
     jobs: null,
     configForms: configFormsService,
@@ -205,7 +206,7 @@
         calls.session.push(['aside', resource, options]);
       },
     },
-    modelDirectories: { directoryFor: function () { return modelDirectory; } },
+    modelDirectories: modelDirectoriesService,
   };
 
   function defaults() {
@@ -287,27 +288,46 @@
   if (location.hash === '#nojobs') services.jobs = null;
   if (location.hash === '#noteams') services.remote.agentTeams = null;
 
-  // ---- ctx.inject 替身：与 cordis 的可选服务注入同形——名字到位就带真实替身调用回调，缺席给空对象 ----
-  // （真 cordis 是「名单齐了才跑回调、少了谁就卸掉」；对「缺席即当作 undefined」的插件代码，两种语义结果相同。）
-  // 名字可以是带点的命名空间：'remote.agentTeams' → services.remote.agentTeams。
-  // 记下每次注入的名单与回调（键 = 名单），供 __h.provide / __h.withdraw 模拟服务晚到与撤离：先跑上一次的 disposer，
-  // 再按现在的服务状态重跑名单里带着这个服务的回调（与 cordis 作用域重入同义）。
+  // ---- ctx.inject 替身与 Cordis 4.2 严格代理 ----
+  // 真实 Cordis 的 ReflectService.handler.get 严格校验 inject 声明：
+  // 任何未在顶层 inject 或外层 ctx.inject(deps) 中声明的服务，直接读 ctx.<name> 会同步抛出
+  // `Error: cannot get property "<name>" without inject`。并且只有名单里所有服务都到位时回调才执行。
+  var CORDIS_BUILTINS = new Set(['effect', 'inject', 'on', 'once', 'emit', 'reflect', 'get', 'provide']);
   function serviceAt(name) {
     return name.split('.').reduce(function (current, part) {
       return current === undefined || current === null ? undefined : current[part];
     }, services);
   }
-  function scopeFor(names) {
-    var scope = {};
-    names.forEach(function (name) {
-      scope[name] = serviceAt(name) || {};
+  function makeStrictCtx(baseCtx, allowedSet) {
+    return new Proxy(baseCtx, {
+      get: function (target, prop, receiver) {
+        if (typeof prop === 'symbol' || CORDIS_BUILTINS.has(prop)) {
+          if (prop === 'inject') {
+            return function (names, cb) { return runInject(names, cb, allowedSet); };
+          }
+          return Reflect.get(target, prop, receiver);
+        }
+        if (allowedSet.has(prop)) {
+          if (Object.prototype.hasOwnProperty.call(target, prop)) return target[prop];
+          return serviceAt(prop);
+        }
+        throw new Error('cannot get property "' + String(prop) + '" without inject');
+      },
     });
-    return scope;
   }
-  function runInject(names, cb) {
-    var dispose = cb(scopeFor(names));
+  function runInject(names, cb, parentAllowed) {
+    var allowed = new Set(parentAllowed || []);
+    names.forEach(function (name) {
+      allowed.add(name);
+      if (name.indexOf('.') >= 0) allowed.add(name.split('.')[0]);
+    });
+    var ready = names.every(function (name) {
+      var val = serviceAt(name);
+      return val !== undefined && val !== null;
+    });
+    var dispose = ready ? cb(makeStrictCtx(ctx, allowed)) : undefined;
     var finish = typeof dispose === 'function' ? dispose : function () {};
-    pendingInject[names.join('+')] = { names: names, cb: cb, dispose: finish };
+    pendingInject[names.join('+')] = { names: names, cb: cb, parentAllowed: parentAllowed, dispose: finish };
     return finish;
   }
   function reenter(name, service) {
@@ -319,7 +339,7 @@
     target[parts[parts.length - 1]] = service;
     records.forEach((rec) => {
       rec.dispose();
-      rec.dispose = runInject(rec.names, rec.cb);
+      rec.dispose = runInject(rec.names, rec.cb, rec.parentAllowed);
     });
     return true;
   }
@@ -544,7 +564,8 @@
           if (name === 'react-dom') return ReactDOM;
           throw new Error('harness: no module ' + name);
         });
-        mod.apply(ctx);
+        var declared = new Set(Array.isArray(mod.inject) ? mod.inject : []);
+        mod.apply(makeStrictCtx(ctx, declared));
         window.__h.ready = true;
       } catch (error) {
         window.__h.loadError = String((error && error.stack) || error);
@@ -946,11 +967,11 @@
     },
     // 目录服务替身：__h.directoryFor(fn) 临时替换 modelDirectories.directoryFor（传 null 恢复）——测「会话解析不到目录」等异常路径。
     directoryFor: function (fn) {
-      ctx.modelDirectories.directoryFor = fn || function () { return modelDirectory; };
+      modelDirectoriesService.directoryFor = fn || function () { return modelDirectory; };
     },
     // __h.catalogService(false) 模拟可选服务 modelDirectories 撤离（true 恢复）。
     catalogService: function (present) {
-      ctx.modelDirectories = present === false ? undefined : services.modelDirectories;
+      reenter('modelDirectories', present === false ? null : modelDirectoriesService);
     },
     reset: function (next) {
       Object.keys(state).forEach(function (key) {
@@ -1100,7 +1121,7 @@
     // 可选服务晚到 / 撤离（见 reenter）：先跑上一次注入的 disposer，再按现在的服务状态重新注入（与 cordis 作用域重入同义）。
     // 名字可以带点：__h.provide('jobs')、__h.provide('remote.agentTeams')（各自用对应的替身）、__h.withdraw('remote.agentTeams')。
     provide: function (name) {
-      const stubs = { jobs: jobsService, 'remote.agentTeams': agentTeamsService, configForms: configFormsService };
+      const stubs = { jobs: jobsService, 'remote.agentTeams': agentTeamsService, configForms: configFormsService, modelDirectories: modelDirectoriesService };
       return Object.prototype.hasOwnProperty.call(stubs, name) ? reenter(name, stubs[name]) : false;
     },
     withdraw: function (name) {

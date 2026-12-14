@@ -126,6 +126,71 @@ function runPureLogicChecks() {
   };
   check('EFFORT_BUBBLES & HIGHSPEED_BUBBLES are vertically symmetric around y=7 inside 14px track',
     checkSymmetric(logic.EFFORT_BUBBLES, 16) && checkSymmetric(logic.HIGHSPEED_BUBBLES, 32));
+
+  // Cordis 4.2 strict inject contract: accessing any service not in plugin.inject on ctx throws
+  // `cannot get property "<name>" without inject` (the exact runtime bug that broke DSH 0.3.0-rc.2 mount).
+  const registered = [];
+  const declared = new Set(Array.isArray(plugin.inject) ? plugin.inject : []);
+  const builtins = new Set(['effect', 'inject', 'on', 'once', 'emit']);
+  const siblingServices = {
+    slots: {
+      inject(name, cb) { const d = cb(); return typeof d === 'function' ? d : () => {}; },
+      register(opts) { registered.push(opts); return () => {}; },
+      entries() { return []; },
+    },
+    sessions: { refreshProjections() {}, subagentAddress() { return undefined; } },
+    uiWorkspace: { openSession() {} },
+    locale: { getLocale() { return { active: 'zh-CN' }; }, register() { return () => {}; }, bind() { return (k) => k; }, resolveText(x) { return x; } },
+    configForms: { get(n) { return n === 'ui-chat' ? { getSnapshot() { return { value: { performanceUsage: 'detailed' } }; }, subscribe() { return () => {}; } } : null; } },
+    modelDirectories: { directoryFor() { return { store: { getSnapshot() { return {}; }, subscribe() { return () => {}; } }, load() { return Promise.resolve(); }, select() { return Promise.resolve(); } }; } },
+    jobs: { state: { getSnapshot() { return { rows: {} }; }, subscribe() { return () => {}; } }, watchRows() { return () => {}; } },
+    remote: { subagents: {}, agentTeams: { setEnabled() { return Promise.resolve({ ok: true }); } } },
+    'remote.agentTeams': { setEnabled() { return Promise.resolve({ ok: true }); } },
+    sidebarRight: { openResource() {} },
+  };
+  const strictProxy = (allowed) => new Proxy({}, {
+    get(_, prop) {
+      if (typeof prop === 'symbol') return undefined;
+      if (prop === 'effect') return (fn) => { const d = fn(); return typeof d === 'function' ? d : () => {}; };
+      if (prop === 'inject') {
+        return (deps, cb) => {
+          const next = new Set(allowed);
+          for (const dep of deps) {
+            next.add(dep);
+            if (dep.includes('.')) next.add(dep.split('.')[0]);
+          }
+          if (deps.every((dep) => siblingServices[dep] !== undefined)) {
+            const d = cb(strictProxy(next));
+            return typeof d === 'function' ? d : () => {};
+          }
+          return () => {};
+        };
+      }
+      if (builtins.has(prop)) return () => {};
+      if (allowed.has(prop)) return siblingServices[prop];
+      throw new Error('cannot get property "' + String(prop) + '" without inject');
+    },
+  });
+  sandbox.document = {
+    head: { querySelectorAll() { return []; }, appendChild() {} },
+    createElement() { return { setAttribute() {}, remove() {} }; },
+  };
+  let applyError = null;
+  try {
+    plugin.apply(strictProxy(declared));
+  } catch (err) {
+    applyError = err;
+  }
+  const slotNames = registered.map((r) => r.name + (r.id ? '#' + r.id : r.key ? ':' + r.key : ''));
+  check('Cordis strict inject contract: apply() never reads uninjected ctx properties and registers all 8 slots',
+    applyError === null
+    && registered.length === 8
+    && slotNames.includes('conversation.composer.dock#activity')
+    && slotNames.includes('conversation.composer.dock#usage')
+    && slotNames.includes('conversation.input.model')
+    && slotNames.includes('conversation.input.dock#todo')
+    && slotNames.includes('conversation.input.permission'),
+    applyError ? applyError.message : slotNames);
 }
 
 (async () => {

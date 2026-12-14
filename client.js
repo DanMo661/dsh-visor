@@ -4628,7 +4628,9 @@
         inject: ['slots', 'sessions', 'uiWorkspace', 'locale'],
         apply(ctx) {
           // 可选服务的落点：到位 / 撤离时由 ctx.inject 更新，使用处一律判空。
-          const services = { remote: undefined, sidebarRight: undefined };
+          // Cordis 4.2 严格校验 inject 声明：任何未列入顶层 inject 的服务都不能直接读 `ctx.<name>`，
+          // 必须只经对应 `ctx.inject([name], (scope) => ...)` 的 scope 接入。
+          const services = { remote: undefined, sidebarRight: undefined, modelDirectories: undefined };
           ctx.inject(['remote'], (scope) => {
             services.remote = scope.remote;
             return () => {
@@ -4673,9 +4675,6 @@
               },
             };
           })();
-          if (typeof ctx.configForms?.get === 'function') {
-            performanceUsageStore.setForm(ctx.configForms.get('ui-chat') ?? null);
-          }
           ctx.inject(['configForms'], (scope) => {
             const forms = scope.configForms;
             performanceUsageStore.setForm(typeof forms?.get === 'function' ? forms.get('ui-chat') ?? null : null);
@@ -4712,9 +4711,9 @@
           ctx.effect(() => () => style.remove(), PLUGIN_ID + ': styles');
 
           const actions = {
-            // 名册 / 目录行上的模型标签：父会话的模型目录（可选服务 modelDirectories，现取）把型号 id 翻成显示名。
-            // 这一层才拿得到真实的 ctx；做成身份稳定的 hook 经 actions 传进胶囊。
-            useModelCatalog: makeModelCatalogHook(() => ctx.modelDirectories),
+            // 名册 / 目录行上的模型标签：父会话的模型目录（可选服务 modelDirectories，经 ctx.inject 写入 services）把型号 id 翻成显示名。
+            // 做成身份稳定的 hook 经 actions 传进胶囊，绝不直接读未声明在顶层 inject 里的 ctx.modelDirectories。
+            useModelCatalog: makeModelCatalogHook(() => services.modelDirectories),
             /**
              * 打开一个子智能体子会话：送进**右侧边栏**（官方 openChildAside 同款：sidebarRight.openResource +
              * subagentchat 资源）。地址与官方 subagentChatAddress 逐字一致——必须是带主机名的
@@ -4787,14 +4786,18 @@
           });
           // 对话流中的子智能体工具卡（keyed 命中替换内置 DetailsRow；出错时它接管）。
           ctx.slots.inject('tool.call.toolview', () => {
-            ctx.slots.register({ name: 'tool.call.toolview', key: 'subagent', priority: -1, locale: NS }, (props) => h(SubagentToolRow, { ...props, lang }));
-            ctx.slots.register({ name: 'tool.call.toolview', key: 'subagent_fork', priority: -1, locale: NS }, (props) => h(SubagentToolRow, { ...props, lang }));
+            const d1 = ctx.slots.register({ name: 'tool.call.toolview', key: 'subagent', priority: -1, locale: NS }, (props) => h(SubagentToolRow, { ...props, lang }));
+            const d2 = ctx.slots.register({ name: 'tool.call.toolview', key: 'subagent_fork', priority: -1, locale: NS }, (props) => h(SubagentToolRow, { ...props, lang }));
+            return () => {
+              if (typeof d1 === 'function') d1();
+              if (typeof d2 === 'function') d2();
+            };
           });
           // 会话时间线里的回合触发标记（团队消息、子智能体结算…）：keyed 接管，
           // 事件带上发送者的头像脸（九色板取色）与身份（senderSessionId ↔ 会话标题）。
-          ctx.slots.inject('conversation.chat.node', () => {
-            ctx.slots.register({ name: 'conversation.chat.node', key: 'turn-trigger', priority: -1, locale: NS }, (props) => h(TriggerNode, { ...props, lang }));
-          });
+          ctx.slots.inject('conversation.chat.node', () =>
+            ctx.slots.register({ name: 'conversation.chat.node', key: 'turn-trigger', priority: -1, locale: NS }, (props) => h(TriggerNode, { ...props, lang })),
+          );
           // 权限模式触发器配色：同格更优优先级胜出，原样渲染被遮蔽的宿主条目，外面套一层上色属性。
           ctx.slots.inject(PERMISSION_SLOT, () => {
             const PermissionSeat = (props) => renderPermissionSeat(props, ctx, PermissionSeat);
@@ -4824,12 +4827,14 @@
               agentTeamWatch.bump();
             };
           });
-          // 模型座位：modelDirectories 是可选服务。到位后接管 composer 自带的模型选择器
-          // （同一份会话目录状态）；缺席的宿主上只是没有这一项，插件其余部分照常。
+          // 模型座位：modelDirectories 是可选服务。到位后同时更新 services.modelDirectories（供名册模型标签读取）
+          // 并接管 composer 自带的模型选择器；缺席的宿主上只是没有这一项，插件其余部分照常。
           ctx.inject(['modelDirectories'], (scope) => {
             const models = scope.modelDirectories;
+            services.modelDirectories = models;
+            let disposeModelSeat;
             try {
-              return ctx.slots.inject('conversation.input.model', () =>
+              disposeModelSeat = ctx.slots.inject('conversation.input.model', () =>
                 ctx.slots.register(
                   {
                     name: 'conversation.input.model',
@@ -4881,8 +4886,11 @@
               );
             } catch (error) {
               console.error('[' + PLUGIN_ID + '] model seat registration failed', error);
-              return undefined;
             }
+            return () => {
+              services.modelDirectories = undefined;
+              if (typeof disposeModelSeat === 'function') disposeModelSeat();
+            };
           });
           // 输入框下方状态条：以 priority −1 覆盖 conversation.composer.dock 的 activity / usage 两格。
           ctx.slots.inject('conversation.composer.dock', () => {
