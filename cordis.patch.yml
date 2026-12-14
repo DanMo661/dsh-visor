@@ -1,9 +1,8 @@
-# DSH-Zui（安装标识 / npm 包名 dsh-zui）—— DSH bundle patch
+# DSH Visor（安装标识 / npm 包名 dsh-visor）—— DSH bundle patch
 #
 # 把本插件作为一条 Loader 条目插入 profile 配置树。
-# 浏览器半边（client.js）会遮蔽 ui-conversation 内置的 Todo dock，
-# 换成 ZCode 风格的状态胶囊行；禁用本插件后内置 Todo dock 自动恢复。
+# 禁用或卸载本插件后，输入区上下方的内置控件会自动恢复。
 
 - insert:
-    - id: dsh-zui
-      name: 'dsh-zui'
+    - id: dsh-visor
+      name: 'dsh-visor'

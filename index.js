@@ -1,5 +1,5 @@
 /**
- * dsh-zui —— Host 半边。
+ * dsh-visor —— Host 半边。
  *
  * 界面全部在浏览器半边 `client.js`（由 package.json 的 `dsh.client` 声明被发现和加载，
  * 不依赖本文件）。Host 侧只做一件浏览器做不了的事：代浏览器去查 GLM Coding Plan 的
@@ -9,7 +9,7 @@
  *
  * 注册一条经鉴权的精确路由（在 /api 信任栅栏与浏览器鉴权之后，只有 owner 可达）：
  *
- *   GET /api/dsh-zui/quota[?force=1]
+ *   GET /api/dsh-visor/quota[?force=1]
  *
  * HTTP 恒 200、`cache-control: no-store`。payload 五种形状（浏览器半边用同一个解析器消费）：
  *   新鲜成功        { ok:true, configured:true, quota:<上游 data 或 null>, fetchedAt:<ms>, cached:false }
@@ -27,13 +27,13 @@
  * 做法参考了 Everglow28/dsh-glm-quota-dock（MIT），改编说明见 NOTICE.md。
  */
 
-const TAG = 'dsh-zui';
+const TAG = 'dsh-visor';
 const DEFAULT_ENDPOINT = 'https://open.bigmodel.cn';
 const DEFAULT_API_KEY_REF = 'ZAI_CODING_CN_API_KEY';
 const DEFAULT_MIN_INTERVAL_SEC = 60;
 const MIN_INTERVAL_SEC = 30;
 const REQUEST_TIMEOUT_MS = 20_000;
-const ROUTE_PATH = '/api/dsh-zui/quota';
+const ROUTE_PATH = '/api/dsh-visor/quota';
 const UPSTREAM_PATH = '/api/monitor/usage/quota/limit';
 const MAX_UPSTREAM_MESSAGE = 200;
 const REDACTED = '[redacted]';
@@ -122,7 +122,7 @@ function isHttpUrl(text) {
 export const inject = ['connection', 'credentials'];
 
 /**
- * Host 插件：注册经鉴权的 /api/dsh-zui/quota 精确 Fetch 路由，返回它的 disposer；
+ * Host 插件：注册经鉴权的 /api/dsh-visor/quota 精确 Fetch 路由，返回它的 disposer；
  * connection 服务缺席时 warn 一次、返回空的 disposer（见文件头）。
  */
 export function apply(ctx, config) {

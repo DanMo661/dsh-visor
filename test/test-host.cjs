@@ -11,7 +11,7 @@ const { deepStrictEqual } = require('node:assert');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const ROUTE = '/api/dsh-zui/quota';
+const ROUTE = '/api/dsh-visor/quota';
 const UPSTREAM_PATH = '/api/monitor/usage/quota/limit';
 const DEFAULT_ENDPOINT = 'https://open.bigmodel.cn';
 const DEFAULT_REF = 'ZAI_CODING_CN_API_KEY';

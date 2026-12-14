@@ -1,57 +1,54 @@
 /**
- * dsh-zui —— 浏览器半边。
+ * dsh-visor —— 浏览器半边。
  *
- * 把输入框上方那块 Todo dock 换成一行 ZCode 风格的「状态胶囊」：
+ * 给 DeepSeek Harness 输入框附近补齐一套操作与状态抬头层：
  *
- *   [☑ 处理中 2/5]   [😀😀 ··· 活跃中 2]      ← 有子智能体在跑
- *                    [✓✓ ··· 已完成 2]        ← 活动全部结束后的总结，常驻
+ *   [☑ 处理中 2/5]   [😀😀 ··· 活跃中 2]      ← 输入框上方状态胶囊
+ *   [完全权限 ⌄]       [◔ 34%] [GLM-5.4 Max ⌄] ← 输入框底行权限配色 / 额度圆环 / 双栏模型面板
+ *   [4 轮 326 步] [334 tok/s] [¥ ≈¥4.07] [126M tok] [缓存命中 99.6%] [68%] ← 输入框下方 TPS / 花费 / 缓存 / 上下文
  *
  * - 待办胶囊：标签（处理中 / 待处理 / 已完成）+ 完成数，点开是完整待办列表。
- * - 活动胶囊（三态，见 deriveActivity；ZCode ConversationStatusPanel 的「明细 / 历史」模型）：
+ * - 活动胶囊（三态，见 deriveActivity）：
  *     live    有子智能体 / 后台任务 / 工作流在跑：运行中的头像 + 活跃中 N，点开是运行名册；
  *     summary 活动全部停下：本轮已结束的明细 + 更早的成功数 → 已完成 N（失败优先，其次已停止）。
  *             跟待办胶囊一样常驻：下一条消息只把明细收进历史，刷新 / 切会话后照旧；
  *     none    没有任何活动：不画。
  *   总结全部从会话的持久数据推导（子智能体目录投影 + 回合时间线 + 任务名册），不靠页面内存。
- *   状态切换时出场从输入框下方弹上来、退场沉回输入框之下（ZCode ConversationBottomDockTransition）；
- *   页面加载 / 切会话时直接就位、不播入场（ZCode AnimatePresence initial={false}）。
  * - 对话流：以 priority −1 接管 `tool.call.toolview` 的 subagent / subagent_fork，
- *   在派发子代理的那一步渲染带实时头像与计时的卡片；派发瞬间卡片到场（ZCode .wf-arrive）。
+ *   在派发子代理的那一步渲染带实时头像与计时的卡片；并接管 `conversation.chat.node` 的 `turn-trigger`。
  * - 权限模式配色：在 `conversation.input.permission` 的同一选举格里包一层宿主自己的触发器，
- *   按 ZCode display.tsx 的规则给「完全权限」等着色（见 renderPermissionSeat）。
- * - 模型座位：接管 `conversation.input.model`，ZCode 双栏面板 + 思考强度滑杆 + 团队协作开关（见 ModelSeat）。
- * - 额度圆环：模型触发器左侧，5 小时窗口的已用百分比（环的几何借 ZCode 的 context 环）；悬停 / 聚焦 /
- *   点击打开额度面板（5 小时 / 每周 / 工具）。只在当前模型走 GLM Coding Plan 路由时出现，其余 provider 零请求。
+ *   按当前权限档位着色（见 renderPermissionSeat）。
+ * - 模型座位：接管 `conversation.input.model`，双栏模型面板 + 思考强度滑杆 + 团队协作开关（见 ModelSeat）。
+ * - 额度圆环：模型触发器左侧，同心双环（外环 5 小时 / 内环每周）；悬停 / 聚焦 / 点击打开额度面板。
+ *   只在当前模型走 GLM Coding Plan 路由时出现，其余 provider 零请求。
+ * - 极光 TPS 状态条：以 priority −1 覆盖 `conversation.composer.dock` 的 `activity` / `usage` 两格，
+ *   提供最近 20 次采样的滚动 TPS 色阶（>300 tok/s 极光 + 星屑 + 越线光环）、本会话估算花费、
+ *   缓存命中色阶、轮次/步数与总 token 软胶囊，并给原生 ContextMeter 套上胶囊外壳与 50%/70% 告警色；
+ *   实时响应 `ui-chat.performanceUsage` 的 compact / detailed 切换（compact 收起轮次/步数，保留总 token）。
  *
- * 接入方式：ui-conversation 把内置 Todo dock 注册在 list slot
- * `conversation.input.dock`、id 为 `todo`。list slot 按 priority 升序排列、
- * 再按 id 去重（先出现者渲染），所以这里用同一个 id 加更低的 priority 注册，
- * 即可干净地遮蔽内置面板；本插件被禁用时内置 Todo dock 自动回到原位。
- * 渲染出错由条目级错误边界接住并显示最简兜底胶囊（8 秒自动重试），
- * 兜底本身再崩才会 abdicate、由内置 Todo dock 回位。
- *
- * - 额度圆环的数据来自 Host 半边（index.js）注册的经鉴权路由 `GET /api/dsh-zui/quota`：API key 由
- *   Host 按引用名解析、只用于上游请求，不出 Host 进程；这条路由不在时（Host 半边还没随重启加载）
- *   退回同形的 `/api/glm-quota`（dsh-glm-quota-dock 注册的）。这是本插件唯一一条自有的 HTTP 路由。
+ * - 额度圆环的数据来自 Host 半边（index.js）注册的经鉴权路由 `GET /api/dsh-visor/quota`：API key 由
+ *   Host 按引用名解析、只用于上游请求，不出 Host 进程；这条路由不在时退回同形的 `/api/glm-quota`。
+ *   这是本插件唯一一条自有的 HTTP 路由。
  *
  * 其余数据全部来自现成的标准来源，不新增任何 RPC：
  * - `useProjection("todos")`                      待办列表（tool-todo 投影）
+ * - `useProjection("sessionStats"|"tokenUsage"|"modelSelection"|"contextPressure")`  TPS / 缓存 / 花费 / 上下文
  * - `useSessions(s => s.projectionsBySession)`    各会话的 `subagentCatalog` 投影（持久、无上限）
  * - `useSessions(s => s.byId)`                    子会话摘要（标题、耗时、完成状态）
  * - `useSessionStatus()`                          各会话运行状态（头像的在跑 / 停下）
  * - `useProjection("permissions")`                当前权限模式
- * - `useConversation(s => s.views.get("chat"))`   对话节点里的 workflow-run / 工具调用记录，
- *                                                 以及回合时间线（timeline：每个回合的起止与状态）
+ * - `useConversation(s => s.views.get("chat"))`   对话节点里的 workflow-run / 工具调用记录与回合时间线
+ * - `ctx.configForms`（可选）                      `ui-chat.performanceUsage`（compact / detailed）
  * - `ctx.jobs`（可选）                             后台任务名册
- * - `remote.agentTeams.setEnabled`（可选）         模型面板底部团队协作开关的写入（官方同名 RPC；服务不在的宿主上不画开关）
+ * - `remote.agentTeams.setEnabled`（可选）         模型面板底部团队协作开关的写入
  *
- * 视觉与动效参考 ZCode（Apache-2.0，见 NOTICE.md）。
+ * 第三方许可与局部动效参考见 NOTICE.md。
  */
 (function () {
   'use strict';
 
-  const PLUGIN_ID = 'dsh-zui';
-  const NS = 'dsh-zui';
+  const PLUGIN_ID = 'dsh-visor';
+  const NS = 'dsh-visor';
   const SLOT = 'conversation.input.dock';
   /** 与 ui-conversation 内置 Todo dock 相同的 id：更低 priority 的同 id 条目会遮蔽它。 */
   const TODO_ID = 'todo';
@@ -172,6 +169,30 @@
       'trigger.plugin': '插件唤醒',
       'trigger.github': 'GitHub 触发',
       'trigger.webhook': 'Webhook 触发',
+      'tps.counts': '{turns} 轮 {steps} 步',
+      'tps.counts.tooltip': '会话统计：{turns} 轮、{steps} 步。\n步数含完成、失败和取消的步骤。',
+      'tps.tokens': '{value} tok',
+      'tps.tokens.tooltip': '本会话 token 总量：{total}\n输入 {input} · 输出 {output} · 其中缓存命中 {cache}',
+      'tps.cache.hit': '缓存命中 {percent}%',
+      'tps.cache.tooltip': '缓存命中率：{percent}%\n缓存读取 token ÷ 计费输入 token。95% 及以上为绿色，85% 及以上为黄色，其余为红色。',
+      'tps.speed.tooltip': '近期输出速度：{tps} tok/s（{tier}）\n最近 {samples} 次采样累计 {steps} 个已完成步骤：解码输出 token ÷ 解码用时；不含首 token 等待。\n全程平均：{average} tok/s',
+      'tps.speed.tooltip.session': '全程平均输出速度：{tps} tok/s（{tier}）\n解码输出 token ÷ 解码用时；不含首 token 等待。',
+      'tps.tier.red': '低速',
+      'tps.tier.amber': '平稳',
+      'tps.tier.green': '流畅',
+      'tps.tier.blue': '飞快',
+      'tps.tier.violet': '狂飙',
+      'tps.tier.ultra': '极光',
+      'tps.session.label': '本会话',
+      'tps.session.cost': '≈ {amount}',
+      'tps.session.unknown': '≈ —',
+      'tps.session.nomodel': '未知模型',
+      'tps.session.rate': '单价（元/百万 token）：未命中输入 {input} · 缓存命中 {hit} · 输出 {output}',
+      'tps.session.tooltip': '本会话估算花费：{amount}\n模型：{model} · {period}\n{rate}\n实际以官方账单为准。',
+      'tps.session.period.peak': '高峰时段价',
+      'tps.session.period.offPeak': '空闲时段价',
+      'tps.session.period.list': '按 $1≈¥7.2 折算价',
+      'tps.session.norate.tooltip': '本会话估算花费：—\n模型：{model}\n暂无此模型价目，无法估算。',
     },
     en: {
       'todo.running': 'In progress',
@@ -276,6 +297,30 @@
       'trigger.plugin': 'Plugin woke the session',
       'trigger.github': 'GitHub trigger',
       'trigger.webhook': 'Webhook trigger',
+      'tps.counts': '{turns} turns · {steps} steps',
+      'tps.counts.tooltip': 'Session totals: {turns} turns · {steps} steps.\nSteps include completed, failed, and cancelled steps.',
+      'tps.tokens': '{value} tok',
+      'tps.tokens.tooltip': 'Session token total: {total}\nInput {input} · output {output} · cache hits {cache}',
+      'tps.cache.hit': 'Cache hit {percent}%',
+      'tps.cache.tooltip': 'Cache hit rate: {percent}%\nCache reads ÷ billed input tokens. Green at 95%+, yellow at 85%+, red below.',
+      'tps.speed.tooltip': 'Recent output speed: {tps} tok/s ({tier})\nToken-weighted across {samples} recent samples covering {steps} completed steps: decode tokens ÷ decode time (excludes time to first token).\nWhole-session average: {average} tok/s',
+      'tps.speed.tooltip.session': 'Whole-session average output speed: {tps} tok/s ({tier})\nDecode tokens ÷ decode time; excludes time to first token.',
+      'tps.tier.red': 'slow',
+      'tps.tier.amber': 'steady',
+      'tps.tier.green': 'quick',
+      'tps.tier.blue': 'fast',
+      'tps.tier.violet': 'blazing',
+      'tps.tier.ultra': 'aurora',
+      'tps.session.label': 'session',
+      'tps.session.cost': '≈ {amount}',
+      'tps.session.unknown': '≈ —',
+      'tps.session.nomodel': 'unknown model',
+      'tps.session.rate': 'Price per million tokens: input {input} · cache {hit} · output {output}',
+      'tps.session.tooltip': 'Estimated session cost: {amount}\nModel: {model} · {period}\n{rate}\nEstimate only; the official bill is authoritative.',
+      'tps.session.period.peak': 'peak-hour price',
+      'tps.session.period.offPeak': 'off-peak price',
+      'tps.session.period.list': 'USD list price × ¥7.2 per $1',
+      'tps.session.norate.tooltip': 'Estimated session cost: —\nModel: {model}\nNo price available for this model.',
     },
   };
 
@@ -593,12 +638,20 @@
     // 不能用 --dsw-alias-brand-primary 代替：DSH 的 brand 是深色，渐变会发黑。
     '.dsc-slider-fill[data-highspeed=true]::before{background:linear-gradient(90deg in oklab,#3b82f6 0%,#a855f7 100%)}',
     '.dsc-slider-fill[data-max=true]::before{opacity:1}',
-    // 气泡：外层满宽做位移动画（104%→-4% 是相对满宽，不是气泡自身宽），内层才是白色圆点；
-    // 只有最高档且可用时才渲染（ZCode 同款）。
-    '.dsc-slider-bubbles{position:absolute;inset:0;overflow:hidden}',
-    '.dsc-slider-bubble{position:absolute;left:0;right:0;opacity:0;animation:dsc-bubble-flow linear infinite}',
-    '.dsc-slider-dot{display:block;border-radius:50%;background:#fff}',
-    '@keyframes dsc-bubble-flow{0%{transform:translateX(104%);opacity:0}15%,80%{opacity:.4}100%{transform:translateX(-4%);opacity:0}}',
+    // 最高档流光粒子：.dsc-slider-bubbles 位于 14px 高的轨道填充层内（y=0..14，中线 y=7），
+    // 每条粒子容器高度为 0、top 为粒子视觉中心 y，内部 .dsc-slider-dot 用 translateY(-50%) 居中对齐，
+    // 保证上下对称且不裁边；外层 mask 在左右两端做柔和淡入淡出，三层粒子（微尘 / 柔光点 / 流光尾迹）+ 扫光叠出纵深。
+    '.dsc-slider-bubbles{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 84%,transparent 100%)}',
+    '.dsc-slider-bubbles::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 26%,rgba(255,255,255,.18) 48%,rgba(255,255,255,.28) 52%,transparent 74%);transform:translateX(110%);animation:dsc-slider-sheen 2.8s cubic-bezier(.4,0,.2,1) infinite}',
+    '.dsc-slider-fill[data-highspeed=true] .dsc-slider-bubbles::after{animation-duration:1.45s;background:linear-gradient(105deg,transparent 22%,rgba(224,231,255,.22) 48%,rgba(255,255,255,.36) 52%,transparent 78%)}',
+    '.dsc-slider-bubble{position:absolute;left:0;right:0;height:0;opacity:0;will-change:transform,opacity;animation:dsc-bubble-flow linear infinite}',
+    '.dsc-slider-dot{position:absolute;left:0;top:0;display:block;border-radius:999px;transform:translateY(-50%);background:#fff}',
+    '.dsc-slider-dot[data-kind=dust]{background:rgba(255,255,255,.88)}',
+    '.dsc-slider-dot[data-kind=mote]{background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.82) 56%,rgba(255,255,255,0) 100%);box-shadow:0 0 4px rgba(255,255,255,.62)}',
+    '.dsc-slider-dot[data-kind=streak]{background:linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.5) 42%,rgba(255,255,255,0) 100%);box-shadow:-1px 0 4px rgba(255,255,255,.45)}',
+    '.dsc-slider-fill[data-highspeed=true] .dsc-slider-dot[data-kind=streak]{background:linear-gradient(90deg,#fff 0%,rgba(224,231,255,.55) 46%,rgba(224,231,255,0) 100%);box-shadow:-1px 0 5px rgba(199,210,254,.65)}',
+    '@keyframes dsc-bubble-flow{0%{transform:translate3d(104%,0,0);opacity:0}12%{opacity:var(--dsc-op,.55)}50%{transform:translate3d(48%,var(--dsc-sway,0px),0);opacity:var(--dsc-op,.55)}88%{opacity:var(--dsc-op,.55)}100%{transform:translate3d(-8%,0,0);opacity:0}}',
+    '@keyframes dsc-slider-sheen{0%{transform:translateX(110%);opacity:0}25%,75%{opacity:1}100%{transform:translateX(-110%);opacity:0}}',
     '.dsc-slider-stops{position:absolute;left:11px;right:11px;top:0;bottom:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}',
     '.dsc-slider-stop{flex:none;width:3px;height:3px;border-radius:50%;background:var(--dsw-alias-label-tertiary,rgba(127,127,127,.7));transition:background 120ms ease-out,opacity 120ms ease-out}',
     '.dsc-slider-stop[data-filled=true]{background:#fff;opacity:.4}',
@@ -626,6 +679,51 @@
     // ---- 焦点 ----
     '.dsc-capsule:focus-visible,.dsc-item-hit:focus-visible,.dsc-item--clickable:focus-visible,.dsc-back:focus-visible,.dsc-stop:focus-visible,.dsc-chevron:focus-visible{outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
     '.dsc-quota:focus-visible,.dsc-quota-refresh:focus-visible,.dsc-quota-link:focus-visible{outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+    // ---- 输入框下方 TPS / 花费 / 缓存 / 上下文 HUD（conversation.composer.dock）----
+    '.dsc-tps-root{--dsc-tps-red:#c92a3a;--dsc-tps-amber:#936000;--dsc-tps-green:#087f5b;--dsc-tps-blue:#1668dc;--dsc-tps-violet:#7a4bd6;--dsc-tps-gold:#8a5a00;display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsw-alias-label-tertiary,#8a8a8a);font-family:inherit;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;vertical-align:middle}',
+    'body[data-ds-dark-theme] .dsc-tps-root{--dsc-tps-red:#ff8b93;--dsc-tps-amber:#ffd166;--dsc-tps-green:#5ee6a8;--dsc-tps-blue:#80c0ff;--dsc-tps-violet:#c9a7ff;--dsc-tps-gold:#ffd58b}',
+    '.dsc-tps-icon{display:block;width:14px;height:14px;flex:none;opacity:.78}',
+    '.dsc-tps-soft{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 6px;border-radius:999px;background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 10%,transparent);color:var(--dsw-alias-label-secondary,#555);font-weight:500;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
+    '.dsc-tps-soft .dsc-tps-icon{width:13px;height:13px;opacity:.58}',
+    // 原生 ContextMeter 与我们的条目在同一 dock 内相邻；套同款胶囊壳并按 data-context-tier 着色（>50% 黄，≥70% 红脉冲）。
+    '[data-composer-dock] button[aria-haspopup="dialog"]{box-sizing:border-box;gap:5px;height:20px;padding:0 8px 0 6px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 24%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe));font-family:inherit;font-size:12px;font-weight:500;line-height:20px;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
+    '[data-composer-dock] button[aria-haspopup="dialog"]:hover{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 32%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock] button[aria-haspopup="dialog"][aria-expanded="true"]{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 36%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock] button[aria-haspopup="dialog"] svg circle:first-of-type{stroke:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 22%,transparent)}',
+    '[data-composer-dock] button[aria-haspopup="dialog"] svg circle:last-of-type{stroke:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#087f5b}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#936000}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#c92a3a;animation:dsc-tps-context-alert 2.6s ease-in-out infinite}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#5ee6a8}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#ffd166}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#ff8b93}',
+    '@keyframes dsc-tps-context-alert{0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx) 28%,transparent)}50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx) 46%,transparent),0 0 0 3px color-mix(in srgb,var(--dsc-tps-ctx) 16%,transparent)}}',
+    '.dsc-tps-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:20px;padding:0 8px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-c) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 25%,transparent);color:var(--dsc-tps-c);font:inherit;line-height:20px;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
+    '@media (hover:hover){.dsc-tps-chip:hover{background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent)}}',
+    '.dsc-tps-speed{position:relative;gap:4px;padding:0 8px 0 7px;isolation:isolate}',
+    '.dsc-tps-speed::before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:var(--dsc-tps-c);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsc-tps-c) 18%,transparent)}',
+    '.dsc-tps-speed-num{font-size:12px;font-weight:650;letter-spacing:.01em}',
+    '.dsc-tps-speed-unit{margin-left:-1px;font-size:10px;font-weight:600;letter-spacing:.03em;opacity:.76}',
+    '.dsc-tps-cache{gap:4px;padding:0 8px 0 7px}',
+    '.dsc-tps-cache::before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:var(--dsc-tps-c);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsc-tps-c) 18%,transparent)}',
+    '.dsc-tps-cache-val{font-weight:650;letter-spacing:.01em}',
+    '.dsc-tps-cost{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 5px;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-gold) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 20%,transparent);color:var(--dsc-tps-gold);white-space:nowrap}',
+    '.dsc-tps-coin{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;border-radius:50%;background:linear-gradient(145deg,#ffe8a3 0%,#efb33e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 1px rgba(123,83,0,.2);color:#513500;font-family:ui-sans-serif,system-ui,sans-serif;font-size:10px;font-weight:800;line-height:1}',
+    '.dsc-tps-cost-label{font-size:10.5px;font-weight:500;letter-spacing:.02em;opacity:.82}',
+    '.dsc-tps-cost-val{font-size:12px;font-weight:650;letter-spacing:.01em}',
+    '.dsc-tps-speed[data-tier="ultra"]{background-color:transparent;background-image:linear-gradient(105deg,#43238f 0%,#1e4ed8 26%,#0e7490 50%,#5b21b6 76%,#43238f 100%);background-size:200% 100%;color:#fff;box-shadow:0 0 0 1px rgba(165,180,252,.55),0 5px 18px -6px rgba(59,130,246,.9),inset 0 1px 0 rgba(255,255,255,.28);animation:dsc-tps-aurora 4.2s linear infinite}',
+    '.dsc-tps-speed[data-tier="ultra"]::before{background:#ecfeff;box-shadow:0 0 0 2px rgba(236,254,255,.22),0 0 9px #67e8f9}',
+    '.dsc-tps-speed[data-tier="ultra"] .dsc-tps-speed-unit{opacity:.9}',
+    '.dsc-tps-spark{position:absolute;z-index:2;pointer-events:none;color:#a5f3fc;font-size:9px;line-height:1;text-shadow:0 0 8px rgba(103,232,249,.95);animation:dsc-tps-spark 1.8s ease-in-out infinite}',
+    '.dsc-tps-spark-a{top:-7px;right:2px}',
+    '.dsc-tps-spark-b{bottom:-7px;left:9px;color:#e9d5ff;font-size:8px;animation-delay:.55s}',
+    '.dsc-tps-spark-c{top:0;right:-10px;color:#fde68a;font-size:7px;animation-delay:1.05s}',
+    '.dsc-tps-burst{position:absolute;inset:-3px;z-index:-1;border:1.5px solid rgba(147,197,253,.95);border-radius:999px;pointer-events:none;animation:dsc-tps-burst .9s ease-out both}',
+    '@keyframes dsc-tps-aurora{from{background-position:0% 50%}to{background-position:200% 50%}}',
+    '@keyframes dsc-tps-spark{0%,100%{opacity:0;transform:translateY(1px) scale(.55) rotate(0deg)}40%{opacity:1;transform:translateY(-1px) scale(1) rotate(15deg)}70%{opacity:.65;transform:translateY(0) scale(.82) rotate(30deg)}}',
+    '@keyframes dsc-tps-burst{from{opacity:.85;transform:scale(.96)}to{opacity:0;transform:scale(1.25)}}',
+    '@media (max-width:760px){.dsc-tps-cost-label{display:none}}',
+    '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{animation:none}}',
   ].join('');
 
   window.__ModuleLoader__.load({
@@ -2010,7 +2108,7 @@
           setBusy(false);
           setFailed(true);
           setReason(failure === null ? '' : stopFailureReason(failure));
-          if (failure !== null) console.warn('[dsh-zui] stop failed', failure);
+          if (failure !== null) console.warn('[' + PLUGIN_ID + '] stop failed', failure);
         };
         return [busy, failed, reason, run];
       }
@@ -2159,10 +2257,10 @@
       // ------------------------------------------------------------------
 
       /**
-       * 两条路由的 payload 同形（Host 半边见 index.js）：先打 `/api/dsh-zui/quota`，
+       * 两条路由的 payload 同形（Host 半边见 index.js）：先打 `/api/dsh-visor/quota`，
        * 404 / 非 JSON / 未配置时退到第三方插件 dsh-glm-quota-dock 的 `/api/glm-quota`；两条都不在才算没有可用路由。
        */
-      const QUOTA_ROUTES = ['/api/dsh-zui/quota', '/api/glm-quota'];
+      const QUOTA_ROUTES = ['/api/dsh-visor/quota', '/api/glm-quota'];
       /** 官方用量页：与 dsh-glm-quota-dock 的入口同一地址、同一打开方式（新标签页 + noopener）。 */
       const QUOTA_USAGE_URL = 'https://bigmodel.cn/coding-plan/personal/usage';
       /** 刷新节奏：页面可见且活跃时 60 秒一轮；5 分钟没有操作算闲置，降到 5 分钟一轮；页面隐藏即停。 */
@@ -2564,7 +2662,7 @@
       function QuotaRing({ quota, t, lang }) {
         const anchorRef = useRef(null);
         // 这一份双环的渐变 id 前缀：挂上时取一个，之后重渲染不变；页面上有多份也不重名。
-        const [gradient] = useState(() => 'zui-quota-g' + ++quotaGradientSeq);
+        const [gradient] = useState(() => 'visor-quota-g' + ++quotaGradientSeq);
         const [reason, setReason] = useState(null);
         const reasonRef = useRef(null);
         const hoverTimer = useRef(null);
@@ -3142,32 +3240,56 @@
         return /glm/i.test(name) && /highspeed|flashx/i.test(name);
       }
 
-      // ZCode 开源（zai-org/zcode，Apache-2.0）composer-thought-slider 的移植：
-      // 渐变只在最高档浮现、气泡从右向左流动、档位圆点、白色圆形滑块。
+      // 最高档流光粒子：轨道高 14px（y=0..14，中线 y=7），按视觉中心 y 上下对称分层，
+      // 避开贴边与裁切（y ∈ [3.0, 11.0]，均值严格等于 7.0）。
+      // 三层纵深：dust（远景微尘，慢） / mote（中景柔光点） / streak（近景流光尾迹，快）。
       const EFFORT_BUBBLES = [
-        { top: 4, size: 2, duration: 2.6, delay: -0.4 },
-        { top: 14, size: 3, duration: 3.2, delay: -2.1 },
-        { top: 8, size: 4, duration: 2.8, delay: -1.1 },
-        { top: 18, size: 2, duration: 3.6, delay: -0.8 },
-        { top: 3, size: 3, duration: 3, delay: -2.5 },
-        { top: 12, size: 2, duration: 3.4, delay: -1.7 },
-        { top: 6, size: 3, duration: 3.1, delay: -0.9 },
-        { top: 17, size: 4, duration: 2.9, delay: -2.3 },
-        { top: 10, size: 2, duration: 3.5, delay: -0.2 },
-        { top: 2, size: 2, duration: 2.7, delay: -1.8 },
-        { top: 15, size: 3, duration: 3.3, delay: -1.2 },
-        { top: 7, size: 4, duration: 3.6, delay: -3.1 },
+        // 远景微尘（6 粒，3 对上下对称）
+        { y: 3.4, w: 1.6, h: 1.6, kind: 'dust', opacity: 0.36, sway: 0.4, duration: 3.7, delay: -0.35 },
+        { y: 10.6, w: 1.6, h: 1.6, kind: 'dust', opacity: 0.36, sway: -0.4, duration: 3.5, delay: -2.15 },
+        { y: 4.6, w: 1.8, h: 1.8, kind: 'dust', opacity: 0.42, sway: -0.5, duration: 3.3, delay: -1.15 },
+        { y: 9.4, w: 1.8, h: 1.8, kind: 'dust', opacity: 0.42, sway: 0.5, duration: 3.6, delay: -2.85 },
+        { y: 6.0, w: 1.6, h: 1.6, kind: 'dust', opacity: 0.34, sway: 0.3, duration: 3.9, delay: -1.65 },
+        { y: 8.0, w: 1.6, h: 1.6, kind: 'dust', opacity: 0.34, sway: -0.3, duration: 3.2, delay: -0.75 },
+        // 中景柔光点（6 粒，3 对上下对称）
+        { y: 3.8, w: 2.4, h: 2.4, kind: 'mote', opacity: 0.62, sway: 0.5, duration: 2.7, delay: -0.95 },
+        { y: 10.2, w: 2.4, h: 2.4, kind: 'mote', opacity: 0.62, sway: -0.5, duration: 2.8, delay: -2.25 },
+        { y: 5.4, w: 2.6, h: 2.6, kind: 'mote', opacity: 0.68, sway: -0.4, duration: 2.4, delay: -0.2 },
+        { y: 8.6, w: 2.6, h: 2.6, kind: 'mote', opacity: 0.68, sway: 0.4, duration: 2.5, delay: -1.55 },
+        { y: 6.4, w: 2.2, h: 2.2, kind: 'mote', opacity: 0.56, sway: 0.3, duration: 2.9, delay: -2.6 },
+        { y: 7.6, w: 2.2, h: 2.2, kind: 'mote', opacity: 0.56, sway: -0.3, duration: 2.6, delay: -1.25 },
+        // 近景流光尾迹（4 粒，2 对上下对称）
+        { y: 4.2, w: 9.5, h: 1.8, kind: 'streak', opacity: 0.78, sway: 0.25, duration: 1.95, delay: -0.45 },
+        { y: 9.8, w: 9.5, h: 1.8, kind: 'streak', opacity: 0.78, sway: -0.25, duration: 2.05, delay: -1.45 },
+        { y: 5.8, w: 11.5, h: 2.0, kind: 'streak', opacity: 0.84, sway: -0.2, duration: 1.75, delay: -0.95 },
+        { y: 8.2, w: 11.5, h: 2.0, kind: 'streak', opacity: 0.84, sway: 0.2, duration: 1.85, delay: -0.1 },
       ];
-      // ZCode 高速档（FlashX / Highspeed）：32 粒气泡、0.8~1.2s 的快速流动——
-      // 直观表达「输出很快」；尺寸循环复用常规种子。
-      const HIGHSPEED_BUBBLES = Array.from({ length: 32 }, (_, index) => ({
-        ...EFFORT_BUBBLES[index % EFFORT_BUBBLES.length],
-        duration: (8 + (index % 5)) / 10,
-        delay: -index * 0.137,
-      }));
+      // 高速档（GLM FlashX / Highspeed）：32 粒对称分层，更多细长平直流光（sway=0），0.72~1.35s 疾速掠过，利落不糊。
+      // 相位按黄金分割散开，避免同一时刻在某一小段扎堆。
+      const HIGHSPEED_LANES = [3.1, 10.9, 4.0, 10.0, 4.9, 9.1, 5.8, 8.2, 6.5, 7.5, 3.5, 10.5, 4.5, 9.5, 5.4, 8.6];
+      const HIGHSPEED_BUBBLES = Array.from({ length: 32 }, (_, index) => {
+        const y = HIGHSPEED_LANES[index % HIGHSPEED_LANES.length];
+        const phase = (index * 0.61803398875) % 1;
+        const tier = index % 3;
+        if (tier === 0) {
+          // 疾速流光尾迹（11 粒）
+          const w = 9 + (index % 4) * 1.8;
+          const duration = Number((0.72 + (index % 5) * 0.06).toFixed(2));
+          return { y, w, h: 1.7, kind: 'streak', opacity: 0.78, sway: 0, duration, delay: Number((-phase * duration).toFixed(3)) };
+        }
+        if (tier === 1) {
+          // 中景电光点（11 粒）
+          const size = index % 2 === 0 ? 2.1 : 1.8;
+          const duration = Number((0.92 + (index % 4) * 0.07).toFixed(2));
+          return { y, w: size, h: size, kind: 'mote', opacity: 0.56, sway: 0, duration, delay: Number((-phase * duration).toFixed(3)) };
+        }
+        // 远景细微尘（10 粒）
+        const duration = Number((1.12 + (index % 4) * 0.08).toFixed(2));
+        return { y, w: 1.5, h: 1.5, kind: 'dust', opacity: 0.34, sway: 0, duration, delay: Number((-phase * duration).toFixed(3)) };
+      });
 
       /**
-       * 思考强度滑杆——ZCode composer-thought-slider 移植（紧凑档：28px 交互区、14px 轨道、22px 滑块）。
+       * 思考强度滑杆（紧凑档：28px 交互区、14px 轨道、22px 滑块）。
        * 交互协议（乐观 UI + 回滚）：
        *   onChange → onPreview（本地 pending 档位，滑块立即跟手）；
        *   pointerup/keyup → onCommit（提交 RPC，面板保持打开）。
@@ -3191,7 +3313,7 @@
               h('div', {
                 className: 'dsc-slider-fill',
                 'data-max': filled && atMax ? 'true' : undefined,
-                // 高速档模型在所有档位都是蓝底（ZCode data-highspeed），最高档再叠蓝→紫渐变层（data-max）。
+                // 高速档模型在所有档位都是蓝底（data-highspeed），最高档再叠蓝→紫渐变层（data-max）。
                 'data-highspeed': filled && highspeed ? 'true' : undefined,
                 style: { width: 'calc(11px + (100% - 22px) * ' + frac + ')' },
               },
@@ -3202,12 +3324,17 @@
                           key: index,
                           className: 'dsc-slider-bubble',
                           style: {
-                            top: Math.round(7 + bubble.top * (14 / 24)) + 'px',
-                            height: Math.min(3, bubble.size) + 'px',
+                            top: bubble.y + 'px',
+                            '--dsc-op': String(bubble.opacity),
+                            '--dsc-sway': bubble.sway + 'px',
                             animationDuration: bubble.duration + 's',
                             animationDelay: bubble.delay + 's',
                           },
-                        }, h('span', { className: 'dsc-slider-dot', style: { width: Math.min(3, bubble.size) + 'px', height: Math.min(3, bubble.size) + 'px' } }))),
+                        }, h('span', {
+                          className: 'dsc-slider-dot',
+                          'data-kind': bubble.kind,
+                          style: { width: bubble.w + 'px', height: bubble.h + 'px' },
+                        }))),
                     )
                   : null,
               ),
@@ -4066,12 +4193,438 @@
       }
 
       // ------------------------------------------------------------------
+      // 输入框下方 TPS / 花费 / 缓存 / 上下文 HUD（conversation.composer.dock）
+      // ------------------------------------------------------------------
+
+      const RECENT_TPS_STEPS = 20;
+      const CONTEXT_WARN_PERCENT = 50;
+      const CONTEXT_DANGER_PERCENT = 70;
+      const USD_CNY = 7.2;
+      const usdPrice = (input, hit, output) => ({
+        input: Number((input * USD_CNY).toFixed(4)),
+        hit: Number((hit * USD_CNY).toFixed(4)),
+        output: Number((output * USD_CNY).toFixed(4)),
+      });
+      // DeepSeek 官方人民币价目（元/百万 token，空闲价；高峰翻倍），其余内置模型按 models.dev 美元挂牌价 × 7.2 折算。
+      const TPS_PRICES = {
+        'deepseek-flash': { input: 1, hit: 0.02, output: 4, deepseek: true },
+        'deepseek-v4-pro': { input: 4.5, hit: 0.15, output: 13.5, deepseek: true },
+        'glm-5.3': usdPrice(1.4, 0.26, 4.4),
+        'glm-5.3-flash': usdPrice(0.15, 0.03, 0.5),
+        'glm-5.3-flashx': usdPrice(0.37, 0.075, 1.25),
+        'glm-5.4': usdPrice(1.4, 0.26, 4.4),
+        'glm-5.2': usdPrice(1.4, 0.26, 4.4),
+        'glm-5.1': usdPrice(1.4, 0.26, 4.4),
+        'glm-5': usdPrice(1, 0.2, 3.2),
+        'glm-5-turbo': usdPrice(1.2, 0.24, 4),
+        'glm-4.7': usdPrice(0.6, 0.11, 2.2),
+        'glm-4.7-flashx': usdPrice(0.07, 0.01, 0.4),
+        'mimo-v2.6-pro': usdPrice(0.435, 0.0036, 0.87),
+        'mimo-v2.6-pro-ultraspeed': usdPrice(4.35, 0.036, 8.7),
+        'mimo-v2.6-flash': usdPrice(0.14, 0.0028, 0.28),
+      };
+      const TPS_MODEL_ALIASES = {
+        'deepseek-v4-flash': 'deepseek-flash',
+        'deepseek-v4-flash-vision-exp': 'deepseek-flash',
+        'deepseek-v4.1-flash': 'deepseek-flash',
+        'deepseek-v4.1-flash-1017': 'deepseek-flash',
+        'deepseek-v4.1-flash-1214': 'deepseek-flash',
+        'deepseek-v4-pro-0813': 'deepseek-v4-pro',
+      };
+
+      function normalizeModel(model) {
+        return String(model).trim().toLowerCase().replace(/^.*\//, '');
+      }
+
+      function canonicalModel(model) {
+        const key = normalizeModel(model);
+        return TPS_MODEL_ALIASES[key] ?? key;
+      }
+
+      /** DeepSeek 官方高峰时段（UTC 周一至周五 01–04、06–10）。 */
+      function isDeepSeekPeak(date = new Date()) {
+        const day = date.getUTCDay();
+        if (day === 0 || day === 6) return false;
+        const hour = date.getUTCHours();
+        return (hour >= 1 && hour < 4) || (hour >= 6 && hour < 10);
+      }
+
+      function priceFor(model, peak = false) {
+        if (!model) return null;
+        const base = TPS_PRICES[canonicalModel(model)];
+        if (!base) return null;
+        const factor = base.deepseek && peak ? 2 : 1;
+        return {
+          input: base.input * factor,
+          hit: base.hit * factor,
+          output: base.output * factor,
+          deepseek: Boolean(base.deepseek),
+          peakApplied: factor === 2,
+        };
+      }
+
+      function computeCost(usage, rate) {
+        if (!usage || !rate) return null;
+        const inputTokens = (usage.uncachedInputTokens ?? 0) + (usage.cacheWriteTokens ?? 0);
+        return (
+          inputTokens * rate.input
+          + (usage.cacheReadTokens ?? 0) * rate.hit
+          + (usage.outputTokens ?? 0) * rate.output
+        ) / 1_000_000;
+      }
+
+      function cacheHitPercent(usage) {
+        if (!usage) return null;
+        const billed = (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0);
+        if (!(billed > 0)) return null;
+        const percent = Math.min(100, Math.max(0, (usage.cacheReadTokens ?? 0) / billed * 100));
+        return Math.round(percent * 10) / 10;
+      }
+
+      function cacheTier(percent) {
+        if (percent >= 95) return 'green';
+        if (percent >= 85) return 'amber';
+        return 'red';
+      }
+
+      /** 与原生 ContextMeter 同口径（优先 projectedTokens，其次 pressureTokens，四舍五入百分比）。 */
+      function contextUsagePercent(pressure) {
+        if (!pressure) return null;
+        const used = pressure.projectedTokens ?? pressure.pressureTokens;
+        const capacity = pressure.contextWindow;
+        if (typeof used !== 'number' || typeof capacity !== 'number' || !(capacity > 0)) return null;
+        return Math.min(100, Math.round(used / capacity * 100));
+      }
+
+      function contextTier(percent) {
+        if (percent === null || percent === undefined) return null;
+        if (percent >= CONTEXT_DANGER_PERCENT) return 'red';
+        if (percent > CONTEXT_WARN_PERCENT) return 'amber';
+        return 'green';
+      }
+
+      function tpsTier(value) {
+        if (value > 300) return 'ultra';
+        if (value >= 250) return 'violet';
+        if (value >= 180) return 'blue';
+        if (value >= 120) return 'green';
+        if (value >= 70) return 'amber';
+        return 'red';
+      }
+
+      function formatTpsNumber(value) {
+        const clamped = Math.max(0, value);
+        return clamped >= 10 ? Math.round(clamped) : Math.round(clamped * 10) / 10;
+      }
+
+      const emptyRolling = () => ({ lastTokens: null, lastMs: null, lastSteps: null, records: [] });
+      const rollingCache = new Map();
+
+      function advanceRollingState(state, stats) {
+        const base = state ?? emptyRolling();
+        if (!stats) return base;
+        const tokens = stats.decodeTokens ?? 0;
+        const ms = stats.decodeMs ?? 0;
+        const steps = stats.steps ?? 0;
+        if (base.lastTokens === null || base.lastMs === null || base.lastSteps === null) {
+          return { ...base, lastTokens: tokens, lastMs: ms, lastSteps: steps };
+        }
+        const same = tokens === base.lastTokens && ms === base.lastMs && steps === base.lastSteps;
+        if (same) return base;
+        if (tokens > base.lastTokens && ms > base.lastMs) {
+          const record = {
+            tokens: tokens - base.lastTokens,
+            ms: ms - base.lastMs,
+            steps: Math.max(1, steps - base.lastSteps),
+          };
+          return {
+            lastTokens: tokens,
+            lastMs: ms,
+            lastSteps: steps,
+            records: [...base.records, record].slice(-RECENT_TPS_STEPS),
+          };
+        }
+        return { ...base, lastTokens: tokens, lastMs: ms, lastSteps: steps };
+      }
+
+      function rollingFromState(state) {
+        const records = state?.records ?? [];
+        if (records.length === 0) return null;
+        let tokens = 0;
+        let ms = 0;
+        let steps = 0;
+        for (const record of records) {
+          tokens += record.tokens;
+          ms += record.ms;
+          steps += record.steps;
+        }
+        if (!(ms > 0)) return null;
+        return { tps: tokens / (ms / 1000), steps, samples: records.length, tokens, ms };
+      }
+
+      function rollingKey(sessionId) {
+        return PLUGIN_ID + ':rolling:v1:' + sessionId;
+      }
+
+      function loadRolling(sessionId) {
+        const cached = rollingCache.get(sessionId);
+        if (cached) return cached;
+        let state = emptyRolling();
+        try {
+          const raw = window.localStorage.getItem(rollingKey(sessionId))
+            ?? window.localStorage.getItem('dsh-tps-aurora:rolling:v1:' + sessionId);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (
+              saved && Array.isArray(saved.records)
+              && saved.records.every((record) =>
+                record && Number.isFinite(record.tokens) && record.tokens >= 0
+                && Number.isFinite(record.ms) && record.ms >= 0
+                && Number.isFinite(record.steps) && record.steps >= 0)
+            ) state = { ...emptyRolling(), ...saved };
+          }
+        } catch (error) { /* localStorage 不可用时退回内存 */ }
+        rollingCache.set(sessionId, state);
+        return state;
+      }
+
+      function observeRolling(sessionId, stats) {
+        if (!sessionId) return emptyRolling();
+        const previous = loadRolling(sessionId);
+        const next = advanceRollingState(previous, stats);
+        if (next !== previous) {
+          rollingCache.set(sessionId, next);
+          try {
+            window.localStorage.setItem(rollingKey(sessionId), JSON.stringify(next));
+          } catch (error) { /* 存储配额满时静默 */ }
+        }
+        return next;
+      }
+
+      function formatPercent(value) {
+        const rounded = Math.round(value * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      function formatCompact(value) {
+        const scaled = (candidate) => (candidate >= 100 ? String(Math.round(candidate)) : String(Math.round(candidate * 10) / 10));
+        if (value < 1_000) return String(value);
+        if (value < 1_000_000) return scaled(value / 1_000) + 'K';
+        return scaled(value / 1_000_000) + 'M';
+      }
+
+      function formatCny(value) {
+        if (!Number.isFinite(value) || value <= 0) return '¥0.00';
+        if (value >= 1) return '¥' + value.toFixed(2);
+        if (value >= 0.01) return '¥' + value.toFixed(3);
+        return '¥' + value.toFixed(4);
+      }
+
+      function formatRate(value) {
+        return String(Number(value.toFixed(2)));
+      }
+
+      function tierStyle(tier) {
+        return { '--dsc-tps-c': 'var(--dsc-tps-' + (tier === 'ultra' ? 'violet' : tier) + ')' };
+      }
+
+      function GaugeIcon() {
+        return h(
+          'svg',
+          { className: 'dsc-tps-icon', viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', 'aria-hidden': 'true' },
+          h('path', { d: 'M2.5 10.6a5.7 5.7 0 1 1 11 0', stroke: 'currentColor', strokeWidth: 1.35, strokeLinecap: 'round' }),
+          h('path', { d: 'M8 9.3 10.9 5.5', stroke: 'currentColor', strokeWidth: 1.45, strokeLinecap: 'round' }),
+          h('circle', { cx: 8, cy: 9.3, r: 1.15, fill: 'currentColor' }),
+        );
+      }
+
+      function DatabaseIcon() {
+        return h(
+          'svg',
+          { className: 'dsc-tps-icon', viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', 'aria-hidden': 'true' },
+          h('ellipse', { cx: 8, cy: 3.8, rx: 4.5, ry: 1.9, stroke: 'currentColor', strokeWidth: 1.25 }),
+          h('path', { d: 'M3.5 3.8v4.1c0 1.1 2 1.9 4.5 1.9s4.5-.8 4.5-1.9V3.8', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round' }),
+          h('path', { d: 'M3.5 7.9v4.1c0 1.1 2 1.9 4.5 1.9s4.5-.8 4.5-1.9V7.9', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round' }),
+        );
+      }
+
+      function ActivityHud(props) {
+        const useProjection = props.useProjection;
+        const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
+        const perfStore = props.performanceUsage;
+        const performanceMode = useSyncExternalStore(perfStore.subscribe, perfStore.getSnapshot);
+        const stats = useProjection('sessionStats');
+        const usage = useProjection('tokenUsage');
+        const selection = useProjection('modelSelection');
+        const pressure = useProjection('contextPressure');
+        const compact = performanceMode === 'compact';
+
+        const recent = rollingFromState(observeRolling(props.sessionId, stats));
+        const sessionTps = stats && stats.decodeMs > 0 ? stats.decodeTokens / (stats.decodeMs / 1000) : null;
+        const tps = recent ? recent.tps : sessionTps;
+        const tpsNumber = tps === null ? null : formatTpsNumber(tps);
+        const tier = tpsNumber === null ? null : tpsTier(tpsNumber);
+        const ultra = tier === 'ultra';
+
+        const wasUltra = useRef(false);
+        const [burstKey, setBurstKey] = useState(0);
+        useEffect(() => {
+          if (ultra && !wasUltra.current) setBurstKey((key) => key + 1);
+          wasUltra.current = ultra;
+        }, [ultra]);
+
+        if (!stats || stats.steps === 0) return null;
+
+        const contextPercent = contextUsagePercent(pressure);
+        const contextLevel = contextTier(contextPercent);
+        const countsText = t('tps.counts', { turns: stats.turns, steps: stats.steps });
+        const countsTitle = t('tps.counts.tooltip', { turns: stats.turns, steps: stats.steps });
+        const speedTitle = tpsNumber === null ? undefined : recent
+          ? t('tps.speed.tooltip', {
+              tps: tpsNumber,
+              tier: t('tps.tier.' + tier),
+              steps: recent.steps,
+              samples: recent.samples,
+              average: sessionTps === null ? '—' : formatTpsNumber(sessionTps),
+            })
+          : t('tps.speed.tooltip.session', { tps: tpsNumber, tier: t('tps.tier.' + tier) });
+
+        let costChip = null;
+        if (usage) {
+          const model = selection?.lastUsed ?? selection?.next ?? null;
+          const peak = isDeepSeekPeak();
+          const rate = model ? priceFor(model.model, peak) : null;
+          const cost = rate ? computeCost(usage, rate) : null;
+          const modelName = model?.model ?? t('tps.session.nomodel');
+          const period = rate
+            ? t(rate.peakApplied ? 'tps.session.period.peak' : rate.deepseek ? 'tps.session.period.offPeak' : 'tps.session.period.list')
+            : '';
+          const title = rate
+            ? t('tps.session.tooltip', {
+                amount: t('tps.session.cost', { amount: formatCny(cost) }),
+                model: modelName,
+                period,
+                rate: t('tps.session.rate', {
+                  input: formatRate(rate.input),
+                  hit: formatRate(rate.hit),
+                  output: formatRate(rate.output),
+                }),
+              })
+            : t('tps.session.norate.tooltip', { model: modelName });
+          costChip = h(
+            'span',
+            { className: 'dsc-tps-cost', title, 'data-cost-known': cost !== null ? 'true' : 'false' },
+            h('span', { className: 'dsc-tps-coin', 'aria-hidden': 'true' }, '¥'),
+            h('span', { className: 'dsc-tps-cost-label' }, t('tps.session.label')),
+            h(
+              'span',
+              { className: 'dsc-tps-cost-val' },
+              cost === null ? t('tps.session.unknown') : t('tps.session.cost', { amount: formatCny(cost) }),
+            ),
+          );
+        }
+
+        return h(
+          'span',
+          {
+            className: 'dsc-tps-root',
+            'data-dsc-hud': 'activity',
+            'data-context-tier': contextLevel ?? undefined,
+            'data-performance-usage': compact ? 'compact' : 'detailed',
+          },
+          compact
+            ? null
+            : h(
+                'span',
+                { className: 'dsc-tps-soft', 'data-tps-part': 'counts', title: countsTitle },
+                h(GaugeIcon),
+                h('span', null, countsText),
+              ),
+          tpsNumber !== null
+            ? h(
+                'span',
+                {
+                  className: 'dsc-tps-chip dsc-tps-speed',
+                  'data-tier': tier,
+                  style: tierStyle(tier),
+                  title: speedTitle,
+                  'aria-label': speedTitle,
+                },
+                ultra && burstKey > 0
+                  ? h('span', { key: burstKey, className: 'dsc-tps-burst', 'aria-hidden': 'true' })
+                  : null,
+                h('span', { className: 'dsc-tps-speed-num' }, tpsNumber),
+                h('span', { className: 'dsc-tps-speed-unit' }, 'tok/s'),
+                ultra
+                  ? [
+                      h('span', { key: 'a', className: 'dsc-tps-spark dsc-tps-spark-a', 'aria-hidden': 'true' }, '✦'),
+                      h('span', { key: 'b', className: 'dsc-tps-spark dsc-tps-spark-b', 'aria-hidden': 'true' }, '✧'),
+                      h('span', { key: 'c', className: 'dsc-tps-spark dsc-tps-spark-c', 'aria-hidden': 'true' }, '✦'),
+                    ]
+                  : null,
+              )
+            : null,
+          costChip,
+        );
+      }
+
+      function UsageHud(props) {
+        const useProjection = props.useProjection;
+        const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
+        const usage = useProjection('tokenUsage');
+        if (!usage) return null;
+
+        const billed = (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0);
+        const total = billed + (usage.outputTokens ?? 0);
+        if (total === 0) return null;
+
+        const percent = cacheHitPercent(usage);
+        const percentText = percent === null ? null : formatPercent(percent);
+        const tier = percent === null ? null : cacheTier(percent);
+        const cacheTitle = percent === null ? undefined : t('tps.cache.tooltip', { percent: percentText });
+        const tokenText = t('tps.tokens', { value: formatCompact(total) });
+        const tokensTitle = t('tps.tokens.tooltip', {
+          total: tokenText,
+          input: formatCompact(billed),
+          output: formatCompact(usage.outputTokens ?? 0),
+          cache: formatCompact(usage.cacheReadTokens ?? 0),
+        });
+
+        return h(
+          'span',
+          {
+            className: 'dsc-tps-root',
+            'data-dsc-hud': 'usage',
+          },
+          h(
+            'span',
+            { className: 'dsc-tps-soft', 'data-tps-part': 'total', title: tokensTitle },
+            h(DatabaseIcon),
+            h('span', null, tokenText),
+          ),
+          percent === null
+            ? null
+            : h(
+                'span',
+                {
+                  className: 'dsc-tps-chip dsc-tps-cache',
+                  'data-tier': tier,
+                  style: tierStyle(tier),
+                  title: cacheTitle,
+                  'aria-label': cacheTitle,
+                },
+                h('span', { className: 'dsc-tps-cache-val' }, t('tps.cache.hit', { percent: percentText })),
+              ),
+        );
+      }
+
+      // ------------------------------------------------------------------
       // 插件装配
       // ------------------------------------------------------------------
 
       return {
-        // 只把缺了就跑不起来的服务列为必需；remote / sidebarRight / modelDirectories / jobs 都是可选项，
-        // 缺席的宿主上对应功能不出现，其余部分照常（见 apply 里的 ctx.inject）。
+        // 只把缺了就跑不起来的服务列为必需；remote / sidebarRight / modelDirectories / jobs / configForms 都是可选项，
+        // 缺席的宿主上对应功能退回缺省或不出现，其余部分照常（见 apply 里的 ctx.inject）。
         inject: ['slots', 'sessions', 'uiWorkspace', 'locale'],
         apply(ctx) {
           // 可选服务的落点：到位 / 撤离时由 ctx.inject 更新，使用处一律判空。
@@ -4087,6 +4640,46 @@
             return () => {
               services.sidebarRight = undefined;
             };
+          });
+          // ui-chat.performanceUsage（compact / detailed）：订阅 configForms 的 ui-chat 表单，缺席时默认 detailed。
+          const performanceUsageStore = (() => {
+            let currentForm = null;
+            let unsubForm = null;
+            const listeners = new Set();
+            const notify = () => {
+              listeners.forEach((fn) => {
+                try { fn(); } catch (error) { /* ignore */ }
+              });
+            };
+            return {
+              setForm(form) {
+                if (currentForm === form) return;
+                if (typeof unsubForm === 'function') {
+                  try { unsubForm(); } catch (error) { /* ignore */ }
+                  unsubForm = null;
+                }
+                currentForm = form ?? null;
+                if (currentForm && typeof currentForm.subscribe === 'function') {
+                  unsubForm = currentForm.subscribe(notify);
+                }
+                notify();
+              },
+              getSnapshot() {
+                return currentForm?.getSnapshot?.()?.value?.performanceUsage ?? 'detailed';
+              },
+              subscribe(listener) {
+                listeners.add(listener);
+                return () => listeners.delete(listener);
+              },
+            };
+          })();
+          if (typeof ctx.configForms?.get === 'function') {
+            performanceUsageStore.setForm(ctx.configForms.get('ui-chat') ?? null);
+          }
+          ctx.inject(['configForms'], (scope) => {
+            const forms = scope.configForms;
+            performanceUsageStore.setForm(typeof forms?.get === 'function' ? forms.get('ui-chat') ?? null : null);
+            return () => performanceUsageStore.setForm(null);
           });
           let lang = 'zh';
           try {
@@ -4291,6 +4884,41 @@
               return undefined;
             }
           });
+          // 输入框下方状态条：以 priority −1 覆盖 conversation.composer.dock 的 activity / usage 两格。
+          ctx.slots.inject('conversation.composer.dock', () => {
+            const disposeActivity = ctx.slots.register(
+              { name: 'conversation.composer.dock', id: 'activity', order: 0, priority: -1, locale: NS },
+              (props) => h(ActivityHud, { ...props, lang: currentLang(), performanceUsage: performanceUsageStore }),
+            );
+            const disposeUsage = ctx.slots.register(
+              { name: 'conversation.composer.dock', id: 'usage', order: 1, priority: -1, locale: NS },
+              (props) => h(UsageHud, { ...props, lang: currentLang() }),
+            );
+            return () => {
+              if (typeof disposeActivity === 'function') disposeActivity();
+              if (typeof disposeUsage === 'function') disposeUsage();
+            };
+          });
+        },
+        __logic: {
+          tpsTier,
+          cacheTier,
+          cacheHitPercent,
+          contextUsagePercent,
+          contextTier,
+          formatTpsNumber,
+          advanceRollingState,
+          rollingFromState,
+          formatPercent,
+          formatCompact,
+          formatCny,
+          formatRate,
+          priceFor,
+          computeCost,
+          isDeepSeekPeak,
+          canonicalModel,
+          EFFORT_BUBBLES,
+          HIGHSPEED_BUBBLES,
         },
       };
     },

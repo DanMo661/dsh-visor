@@ -1,4 +1,4 @@
-/* DSH-Zui 离线测试台：用 React 渲染插件本体，宿主服务（slots / sessions / jobs / locale）全部 Mock。
+/* DSH Visor 离线测试台：用 React 渲染插件本体，宿主服务（slots / sessions / jobs / locale / configForms）全部 Mock。
  * 页面暴露 window.__h：set / reset 改状态，capsule / seek / faceLog 做断言取证。 */
 (function () {
   'use strict';
@@ -176,8 +176,22 @@
       throw new Error('sidebarRight: tab type "subagentchat" refuses "' + resource + '"');
     }
   }
+  // ---- configForms 替身：ui-chat 的 performanceUsage（compact / detailed）----
+  var chatFormSnapshot = { value: { performanceUsage: 'detailed' } };
+  var chatFormListeners = new Set();
+  var chatForm = {
+    getSnapshot: function () { return chatFormSnapshot; },
+    subscribe: function (fn) {
+      chatFormListeners.add(fn);
+      return function () { chatFormListeners.delete(fn); };
+    },
+  };
+  var configFormsService = {
+    get: function (name) { return name === 'ui-chat' ? chatForm : null; },
+  };
   var services = {
     jobs: null,
+    configForms: configFormsService,
     remote: {
       subagents: { interruptByUser: function (id) { calls.session.push(['stop', id]); return Promise.resolve({ accepted: true }); } },
       // 命名空间 remote.agentTeams（与宿主同一个带点的服务名）：模型面板的团队开关靠它接线。
@@ -205,6 +219,10 @@
       // agentTeam 投影在场、且 remote.agentTeams 服务到位（真实接线，见 services.remote.agentTeams）→ 面板底部出现
       // 团队协作开关；缺任何一样都不画。
       agentTeam: { enabled: false },
+      sessionStats: undefined,
+      tokenUsage: undefined,
+      modelSelection: undefined,
+      contextPressure: undefined,
     };
   }
   var state = defaults();
@@ -429,6 +447,7 @@
     sidebarRight: services.sidebarRight,
     // 可选服务 modelDirectories 的直接读取（名册行上的模型标签用它把型号 id 翻成显示名）；__h.directoryFor 可临时替换。
     modelDirectories: services.modelDirectories,
+    configForms: services.configForms,
     // 可选服务注入（见 runInject）：名字到位就带真实替身调用回调，缺席给空对象；名字可以带点（'remote.agentTeams'）。
     inject: function (names, cb) {
       return runInject(names, cb);
@@ -798,9 +817,36 @@
     return h('div', { id: 'stage', className: 'shot-stage' }, h('div', { id: 'toolstack', className: 'toolstack' }, rows));
   }
 
+  // 输入框下方状态条场景：conversation.composer.dock 的 activity / usage 两格 + 相邻的原生 ContextMeter 按钮替身。
+  function TpsDock() {
+    var base = useStandardProps();
+    var winners = ctx.slots.entriesOfSlot('conversation.composer.dock').slice().sort(function (a, b) {
+      return (a.options.order ?? 0) - (b.options.order ?? 0);
+    });
+    var pressure = base.useProjection('contextPressure');
+    var used = pressure ? (pressure.projectedTokens ?? pressure.pressureTokens) : null;
+    var pct = typeof used === 'number' && typeof pressure?.contextWindow === 'number' && pressure.contextWindow > 0
+      ? Math.min(100, Math.round((used / pressure.contextWindow) * 100))
+      : null;
+    return h(
+      'div',
+      { id: 'tps-dock', 'data-composer-dock': '', style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '12px' } },
+      winners.map(function (entry) {
+        var entryProps = Object.assign({}, base, { t: ctx.locale.bind(entry.options.locale) });
+        return h(entry.component, Object.assign({ key: entry.options.id || entry.options.order }, entryProps));
+      }),
+      h(
+        'button',
+        { type: 'button', id: 'ctx-meter', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' },
+        h('svg', { viewBox: '0 0 16 16', width: 14, height: 14 }, h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', strokeWidth: 2 }), h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', strokeWidth: 2 })),
+        h('span', null, pct === null ? '0%' : pct + '%'),
+      ),
+    );
+  }
+
   function render(scenario) {
     // blank：把 dock 卸掉——模拟「切走会话」（账本保留在模块里，重挂时走 rejoin）。
-    var view = scenario === 'perm' ? Perm : scenario === 'tool' ? Tool : scenario === 'model' ? Model : scenario === 'blank' ? function Blank() { return h('div', { id: 'blank' }, 'blank'); } : scenario === 'composer' ? Composer : scenario === 'permgrid' ? PermGrid : scenario === 'tools' ? Tools : Dock;
+    var view = scenario === 'perm' ? Perm : scenario === 'tool' ? Tool : scenario === 'model' ? Model : scenario === 'tps' ? TpsDock : scenario === 'blank' ? function Blank() { return h('div', { id: 'blank' }, 'blank'); } : scenario === 'composer' ? Composer : scenario === 'permgrid' ? PermGrid : scenario === 'tools' ? Tools : Dock;
     if (!root) root = ReactDOM.createRoot(document.getElementById('root'));
     // 每次 mount 换 key：等价于一次全新的挂载（模拟页面加载 / 流式新插入的节点）。
     root.render(h(view, { key: mountKey }));
@@ -1054,11 +1100,15 @@
     // 可选服务晚到 / 撤离（见 reenter）：先跑上一次注入的 disposer，再按现在的服务状态重新注入（与 cordis 作用域重入同义）。
     // 名字可以带点：__h.provide('jobs')、__h.provide('remote.agentTeams')（各自用对应的替身）、__h.withdraw('remote.agentTeams')。
     provide: function (name) {
-      const stubs = { jobs: jobsService, 'remote.agentTeams': agentTeamsService };
+      const stubs = { jobs: jobsService, 'remote.agentTeams': agentTeamsService, configForms: configFormsService };
       return Object.prototype.hasOwnProperty.call(stubs, name) ? reenter(name, stubs[name]) : false;
     },
     withdraw: function (name) {
       return reenter(name, null);
+    },
+    setPerformanceUsage: function (mode) {
+      chatFormSnapshot = { value: { performanceUsage: mode } };
+      chatFormListeners.forEach(function (fn) { fn(); });
     },
     // 把 dropHost 撤掉的宿主权限条目恢复在场。
     restoreHost: function () {

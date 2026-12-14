@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DSH-Zui",
-    "description": "A ZCode-style UI pack for DSH: a two-pane model picker with a thought-effort slider, status capsules that show which subagents are running or done, a GLM Coding Plan quota ring, colored permission modes and live subagent cards.",
+    "title": "DSH Visor",
+    "description": "Composer-area controls and live readouts for DeepSeek Harness: a two-pane model picker with a thought-effort slider, colour-coded TPS/cache/cost/context pills with an aurora effect above 300 tok/s, status capsules and live subagent cards, GLM quota rings, and colored permission modes.",
     "detail": "docs/DETAIL.md"
   }
 }

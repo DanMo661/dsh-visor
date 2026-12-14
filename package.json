@@ -1,19 +1,20 @@
 {
-  "name": "dsh-zui",
-  "version": "0.8.3",
-  "description": "DSH-Zui · ZCode 风格的 DSH 界面增强：模型选择双栏面板 + 思考强度滑杆、状态胶囊（子智能体活跃中 → 已完成）、GLM Coding Plan 额度圆环、权限模式配色、子智能体实时卡片。 A ZCode-style UI pack for DSH: a two-pane model picker with the thought-effort slider, status capsules (active subagents to a done summary), a GLM Coding Plan quota ring, colored permission modes and live subagent cards.",
+  "name": "dsh-visor",
+  "version": "0.9.0",
+  "description": "DSH Visor · 给 DeepSeek Harness 输入框附近的一套界面与状态增强：双栏模型面板与思考强度滑杆、极光 TPS / 缓存命中 / 本会话花费 / 上下文告警状态条、子智能体状态胶囊与实时卡片、GLM 额度双环、权限模式配色。 Composer-area UI and live telemetry for DeepSeek Harness: two-pane model picker with thought-effort slider, colour-coded TPS/cache/cost/context dock with >300 aurora effect, status capsules and live subagent cards, GLM quota rings, and permission mode colors.",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "todo",
+    "composer",
+    "tps",
+    "aurora",
+    "cost",
+    "quota",
     "subagent",
     "status",
     "capsule",
-    "pulse",
-    "permission",
-    "composer",
-    "zcode"
+    "permission"
   ],
   "type": "module",
   "main": "index.js",
@@ -21,10 +22,12 @@
   "author": "DanMo661",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DanMo661/DSH-Zui.git"
+    "url": "git+https://github.com/DanMo661/dsh-visor.git"
   },
-  "homepage": "https://github.com/DanMo661/DSH-Zui#readme",
-  "bugs": "https://github.com/DanMo661/DSH-Zui/issues",
+  "homepage": "https://github.com/DanMo661/dsh-visor#readme",
+  "bugs": {
+    "url": "https://github.com/DanMo661/dsh-visor/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -36,6 +39,7 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "screenshots.json",
     "icon.svg",
     "docs",
     "README.md",
@@ -53,7 +57,10 @@
       "platform": "web",
       "immediately": true,
       "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
       ]
     }
   },

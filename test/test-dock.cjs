@@ -495,7 +495,7 @@ async function suite1() {
     await sleep(600);
     const done2 = await page.evaluate('({ calls: window.__stopFault.calls.slice(), view: window.__stopView(), warns: window.__warns.slice() })');
     const line = 'boom '.repeat(12);
-    check('subagent stop throws twice → retried once, then the subtitle reads 停止失败：<first line of the last error, 60 chars at most>, title carries the reason, exactly one warn with the whole error', wait2.calls === 1 && !wait2.text.includes('停止失败') && done2.calls.join() === 'r2,r2' && done2.view.text === '停止失败：' + line && done2.view.title === line && done2.view.error === true && done2.warns.length === 1 && done2.warns[0][0] === '[dsh-zui] stop failed' && done2.warns[0][1].includes('second line is dropped'), { wait2, done2 });
+    check('subagent stop throws twice → retried once, then the subtitle reads 停止失败：<first line of the last error, 60 chars at most>, title carries the reason, exactly one warn with the whole error', wait2.calls === 1 && !wait2.text.includes('停止失败') && done2.calls.join() === 'r2,r2' && done2.view.text === '停止失败：' + line && done2.view.title === line && done2.view.error === true && done2.warns.length === 1 && done2.warns[0][0] === '[dsh-visor] stop failed' && done2.warns[0][1].includes('second line is dropped'), { wait2, done2 });
 
     // S26d 后台任务走同一个 hook（两击确认后才会发请求）：两次都抛 → 副标题带原因（这里错误有 code，取 code）。
     await page.evaluate(ESCAPE);
@@ -523,7 +523,7 @@ async function suite1() {
     await page.evaluate("document.querySelector('.dsc-popover .dsc-stop').click()");
     await sleep(600);
     const killed = await page.evaluate('({ calls: window.__killFault.calls, view: window.__stopView(), real: window.__h.calls.job.length, warns: window.__warns.slice() })');
-    check('job stop throws twice → retried once, then the subtitle reads 停止失败：E_JOB_GONE with the code as title; one more warn', killed.calls === 2 && killed.view.text === '停止失败：E_JOB_GONE' && killed.view.title === 'E_JOB_GONE' && killed.view.error === true && killed.real === 0 && killed.warns.length === 1 && killed.warns[0][0] === '[dsh-zui] stop failed', killed);
+    check('job stop throws twice → retried once, then the subtitle reads 停止失败：E_JOB_GONE with the code as title; one more warn', killed.calls === 2 && killed.view.text === '停止失败：E_JOB_GONE' && killed.view.title === 'E_JOB_GONE' && killed.view.error === true && killed.real === 0 && killed.warns.length === 1 && killed.warns[0][0] === '[dsh-visor] stop failed', killed);
     // 对方只是回了个否（{ ok:false }，没抛错）：不重试、不打日志，提示退回不带原因的「停止失败」。
     await page.evaluate("window.__killFault.mode = 'refuse'; document.querySelector('.dsc-popover .dsc-stop').click()");
     await sleep(60);

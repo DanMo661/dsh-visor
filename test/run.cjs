@@ -10,7 +10,7 @@ const { ensure } = require('./setup.cjs');
   await ensure();
   const lint = spawnSync(process.execPath, [path.join(__dirname, 'lint.cjs')], { encoding: 'utf8', stdio: 'inherit' });
   let failed = lint.status === 0 ? 0 : 1;
-  for (const suite of ['test-host.cjs', 'test-dock.cjs', 'test-quota.cjs', 'test-tool.cjs', 'test-toolcard.cjs', 'test-perm.cjs', 'test-model.cjs']) {
+  for (const suite of ['test-host.cjs', 'test-tps.cjs', 'test-dock.cjs', 'test-quota.cjs', 'test-tool.cjs', 'test-toolcard.cjs', 'test-perm.cjs', 'test-model.cjs']) {
     const run = spawnSync(process.execPath, [path.join(__dirname, suite)], { encoding: 'utf8' });
     const lines = (run.stdout + run.stderr).split(/\r?\n/).filter((line) => /^(PASS|FAIL|\d+\/\d+ passed|Error|TypeError|\s{3,})/.test(line));
     process.stdout.write('===== ' + suite + '\n' + lines.join('\n') + '\n');

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DSH-Zui",
-    "description": "ZCode 风格的 DSH 界面增强：双栏模型选择面板与思考强度滑杆、显示子智能体运行与完成情况的状态胶囊、GLM Coding Plan 额度圆环、权限模式配色、子智能体实时卡片。",
+    "title": "DSH Visor",
+    "description": "给 DeepSeek Harness 输入框周围加一套实用仪表与控件：双栏模型选择与思考强度滑杆、极光 TPS / 缓存命中 / 本会话花费 / 上下文告警状态条、子智能体状态胶囊与实时卡片、GLM 额度双环和权限模式配色。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

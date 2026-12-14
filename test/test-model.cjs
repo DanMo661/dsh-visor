@@ -188,6 +188,53 @@ const { motion } = require('./motion.cjs');
     const plain = await sliderLook();
     check('regular model keeps its green fill below max (unchanged)', plain.base === GREEN && plain.highspeed === undefined && plain.opacity === '0', plain);
 
+    // ---- 最高档流光粒子垂直几何与 reduced-motion ----
+    // 轨道高 14px（y=0..14，中线 y=7）：粒子中心必须围绕中线上下对称分布，且上下不越界裁切；
+    // 三层粒子（dust / mote / streak）齐全；prefers-reduced-motion 下整层隐藏。
+    const particleGeo = async (modelSpec) => {
+      await openPanel(modelSpec);
+      return page.evaluate(`(() => {
+        for (const a of document.getAnimations()) { a.pause(); a.currentTime = 1200; }
+        const track = document.querySelector('.dsc-popover .dsc-slider-track');
+        const tr = track.getBoundingClientRect();
+        const dots = Array.from(document.querySelectorAll('.dsc-popover .dsc-slider-dot'));
+        const kinds = Array.from(new Set(dots.map((el) => el.dataset.kind))).sort();
+        const rels = dots.map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            relY: (r.top + r.height / 2) - (tr.top + tr.height / 2),
+            top: r.top - tr.top,
+            bottom: r.bottom - tr.top,
+          };
+        });
+        const avgRelY = rels.reduce((s, x) => s + x.relY, 0) / (rels.length || 1);
+        return {
+          count: dots.length,
+          trackHeight: tr.height,
+          kinds,
+          avgRelY: Math.round(avgRelY * 100) / 100,
+          minTop: Math.round(Math.min(...rels.map((x) => x.top)) * 100) / 100,
+          maxBot: Math.round(Math.max(...rels.map((x) => x.bottom)) * 100) / 100,
+        };
+      })()`);
+    };
+    const regGeo = await particleGeo(GLM);
+    check(
+      'max slider particles (regular): 16 layered particles centered on the 14px track midline with top/bottom margin',
+      regGeo.count === 16 && regGeo.trackHeight === 14 && Math.abs(regGeo.avgRelY) <= 0.5 && regGeo.minTop >= 1 && regGeo.maxBot <= 13 && regGeo.kinds.join() === 'dust,mote,streak',
+      regGeo,
+    );
+    const hsGeo = await particleGeo(FLASHX);
+    check(
+      'max slider particles (highspeed): 32 layered particles centered on the 14px track midline without bottom clipping',
+      hsGeo.count === 32 && hsGeo.trackHeight === 14 && Math.abs(hsGeo.avgRelY) <= 0.5 && hsGeo.minTop >= 1 && hsGeo.maxBot <= 13 && hsGeo.kinds.join() === 'dust,mote,streak',
+      hsGeo,
+    );
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const reducedDisplay = await page.evaluate("getComputedStyle(document.querySelector('.dsc-popover .dsc-slider-bubbles')).display");
+    await page.send('Emulation.setEmulatedMedia', { features: [] });
+    check('prefers-reduced-motion hides the max slider particle layer', reducedDisplay === 'none', reducedDisplay);
+
     // ---- 团队协作开关：走真实接线（apply → ctx.inject(['remote', 'remote.agentTeams']) → 模型座位 → ModelSeat）----
     // 回归点：开关曾经只看投影就画、onTeamToggle 却从来没人传——点击即同步抛错，teamPending 永远不复位
     // （「不管智能体团队协作是开还是关，只要一点开关就卡死」）。测试台不再替座位塞空的 onTeamToggle：接线一断，

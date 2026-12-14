@@ -6,7 +6,7 @@
 const { open, check, summary, sleep, finish } = require('./cdp.cjs');
 const { motion } = require('./motion.cjs');
 
-const PRIMARY = '/api/dsh-zui/quota';
+const PRIMARY = '/api/dsh-visor/quota';
 const FALLBACK = '/api/glm-quota';
 const RING = '#model .dsc-quota';
 const C = 2 * Math.PI * 9.9; // 外环（5 小时）的周长：viewBox 24 里 r 9.9

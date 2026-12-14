@@ -312,7 +312,7 @@ async function showcase(page, lang) {
   await page.evaluate(`(() => {
     const base = window.__fx.agents([Object.assign({}, ${q(REVIEWER)}, { running: true }), Object.assign({}, ${q(TESTER)}, { running: true })]);
     window.__h.reset({ sessions: base.sessions, statuses: new Map([['s1', { running: true }]].concat(base.pairs)), todos: ${q(TODOS)}, permissions: { currentValue: 'danger-full-access' } });
-    window.__h.fetch.set('/api/dsh-zui/quota', { json: ${q(QUOTA)} });
+    window.__h.fetch.set('/api/dsh-visor/quota', { json: ${q(QUOTA)} });
   })()`);
   await page.evaluate(`window.__h.lang = ${q(lang)}; window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, lines: ${q(lang === 'en' ? LINES_EN : LINES)} }; window.__h.mount('composer')`);
   await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc'))");
@@ -442,7 +442,7 @@ async function hero(page, theme) {
   await page.evaluate(`(() => {
     const base = window.__fx.agents([Object.assign({}, ${q(REVIEWER)}, { running: true }), Object.assign({}, ${q(TESTER)}, { running: true })]);
     window.__h.reset({ sessions: base.sessions, statuses: new Map([['s1', { running: true }]].concat(base.pairs)), todos: ${q(TODOS)}, permissions: { currentValue: 'danger-full-access' } });
-    window.__h.fetch.set('/api/dsh-zui/quota', { json: ${q(QUOTA)} });
+    window.__h.fetch.set('/api/dsh-visor/quota', { json: ${q(QUOTA)} });
   })()`);
   await page.evaluate("window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, lines: " + q(LINES) + " }; window.__h.mount('composer')");
   await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc'))");
@@ -466,7 +466,7 @@ async function picker(page, theme) {
 /** 额度面板打开：5 小时 34% / 每周 12% / 工具 3%，下面是输入区底行，露出圆环和模型触发器。 */
 async function quota(page, theme) {
   await page.evaluate(`window.__shot.theme(${q(theme)})`);
-  await page.evaluate("window.__h.fetch.clear(); window.__h.fetch.set('/api/dsh-zui/quota', { json: " + q(QUOTA) + " })");
+  await page.evaluate("window.__h.fetch.clear(); window.__h.fetch.set('/api/dsh-visor/quota', { json: " + q(QUOTA) + " })");
   await mountComposer(page, { width: 460, dock: false }, { permissions: { currentValue: 'read-only' } }, { provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' });
   await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc'))");
   await sleep(250);

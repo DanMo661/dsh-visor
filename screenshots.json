@@ -1,10 +1,14 @@
 [
   "assets/model-picker-light.png",
+  "assets/tps-hud-aurora.png",
+  "assets/tps-hud-compact.png",
   "assets/capsule-live.png",
   "assets/quota-ring-light.png",
   "assets/tool-cards.png",
   "assets/capsule-directory.png",
   "assets/permission-modes-light.png",
   "assets/hero-light.png",
-  "assets/capsule-summary.png"
+  "assets/capsule-summary.png",
+  "assets/tps-hud-violet.png",
+  "assets/tps-hud-overview.png"
 ]
