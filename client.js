@@ -484,6 +484,10 @@
     '.dsc-modelpop-main{flex:1 1 0;width:auto;max-width:100%;min-width:0;max-height:min(280px,38dvh);overflow:hidden auto;display:flex;flex-direction:column;gap:1px}',
     '.dsc-modelpop-main .dsc-mrow{width:auto}',
     '.dsc-modelpop .dsc-mrow{min-height:26px;padding:2px 6px}',
+    // 模型列收窄后放不下 badge：当前模型名优先完整显示，元数据仍在触发器 / title 里。
+    '.dsc-modelpop-main .dsc-mrow-name .dsc-badge{display:none}',
+    '.dsc-modelpop-main .dsc-mrow{gap:2px;padding:2px 4px}',
+    '.dsc-modelpop-main .dsc-mrow-check{width:14px}',
     '.dsc-mrow{box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:28px;margin:0;padding:3px 8px;border:0;border-radius:var(--dsw-radius-md);background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:19px;text-align:left;cursor:pointer}',
     '@media(hover:hover){.dsc-mrow:hover:not([aria-disabled=true]){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}',
     '.dsc-mrow[aria-checked=true],.dsc-mrow[aria-selected=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}',
