@@ -1,102 +1,95 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="v-base" x1="12" y1="6" x2="116" y2="124" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#192342"/>
-      <stop offset="48%" stop-color="#0E1429"/>
-      <stop offset="100%" stop-color="#070A14"/>
+    <linearGradient id="dv-bg" x1="10" y1="6" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4468FF"/>
+      <stop offset="52%" stop-color="#645AF9"/>
+      <stop offset="100%" stop-color="#8A55F6"/>
     </linearGradient>
-    <radialGradient id="v-glow-top" cx="32%" cy="18%" r="65%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30"/>
-      <stop offset="55%" stop-color="#4D6BFE" stop-opacity="0.10"/>
+    <radialGradient id="dv-glow" cx="24%" cy="14%" r="58%">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#4D6BFE" stop-opacity="0.03"/>
       <stop offset="100%" stop-color="#4D6BFE" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="v-glow-bot" cx="76%" cy="84%" r="58%">
-      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#6366F1" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="v-rim" x1="20" y1="6" x2="108" y2="122" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
-      <stop offset="38%" stop-color="#7DD3FC" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.22"/>
+    <linearGradient id="dv-rim" x1="64" y1="0" x2="64" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.12"/>
     </linearGradient>
-    <linearGradient id="v-aurora" x1="18" y1="64" x2="110" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22D3EE"/>
-      <stop offset="38%" stop-color="#4D6BFE"/>
+    <linearGradient id="dv-aurora" x1="13" y1="101.5" x2="115" y2="101.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="40%" stop-color="#3B82F6"/>
       <stop offset="76%" stop-color="#8B5CF6"/>
       <stop offset="100%" stop-color="#D946EF"/>
     </linearGradient>
-    <linearGradient id="v-lens" x1="64" y1="36" x2="64" y2="92" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E3A5F" stop-opacity="0.92"/>
-      <stop offset="35%" stop-color="#111C3D" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#070B1A" stop-opacity="0.98"/>
-    </linearGradient>
-    <linearGradient id="v-sheen" x1="24" y1="36" x2="88" y2="74" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.36"/>
-      <stop offset="48%" stop-color="#BAE6FD" stop-opacity="0.10"/>
+    <linearGradient id="dv-sheen" x1="64" y1="90" x2="64" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="v-beam" x1="26" y1="64" x2="102" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.15"/>
-      <stop offset="22%" stop-color="#38BDF8" stop-opacity="0.95"/>
-      <stop offset="55%" stop-color="#818CF8" stop-opacity="1"/>
-      <stop offset="82%" stop-color="#C084FC" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#E879F9" stop-opacity="0.15"/>
-    </linearGradient>
-    <filter id="v-softglow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <clipPath id="v-visor-clip">
-      <path d="M22 57 C22 43 34 37 64 37 C94 37 106 43 106 57 L106 67 C106 80 96 87 82 87 C73 87 69 81 64 81 C59 81 55 87 46 87 C32 87 22 80 22 67 Z"/>
+    <clipPath id="dv-aurora-clip">
+      <rect x="13" y="90" width="102" height="23" rx="11.5"/>
     </clipPath>
+    <filter id="dv-shadow" x="-14%" y="-14%" width="128%" height="140%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#1E1B4B" flood-opacity="0.22"/>
+    </filter>
   </defs>
 
-  <!-- Squircle obsidian body -->
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#v-base)"/>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#v-glow-top)"/>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#v-glow-bot)"/>
-  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="url(#v-rim)" stroke-width="1.5"/>
+  <!-- Vibrant DeepSeek blue-to-violet squircle -->
+  <rect width="128" height="128" rx="28" fill="url(#dv-bg)"/>
+  <rect width="128" height="128" rx="28" fill="url(#dv-glow)"/>
+  <rect x="0.75" y="0.75" width="126.5" height="126.5" rx="27.25" fill="none" stroke="url(#dv-rim)" stroke-width="1.5"/>
 
-  <!-- Subtle outer visor halo -->
-  <path d="M22 57 C22 43 34 37 64 37 C94 37 106 43 106 57 L106 67 C106 80 96 87 82 87 C73 87 69 81 64 81 C59 81 55 87 46 87 C32 87 22 80 22 67 Z"
-        fill="none" stroke="url(#v-aurora)" stroke-width="5" stroke-opacity="0.24" filter="url(#v-softglow)"/>
-
-  <!-- Panoramic HUD Visor glass -->
-  <path d="M22 57 C22 43 34 37 64 37 C94 37 106 43 106 57 L106 67 C106 80 96 87 82 87 C73 87 69 81 64 81 C59 81 55 87 46 87 C32 87 22 80 22 67 Z"
-        fill="url(#v-lens)"/>
-
-  <!-- Interior optical HUD elements clipped to visor -->
-  <g clip-path="url(#v-visor-clip)">
-    <!-- Soft aurora band glow inside lens -->
-    <ellipse cx="64" cy="63" rx="44" ry="12" fill="url(#v-aurora)" fill-opacity="0.22" filter="url(#v-softglow)"/>
-    <!-- Curved glass specular reflection -->
-    <path d="M18 35 H108 V50 C88 45 50 47 18 62 Z" fill="url(#v-sheen)"/>
-    <!-- Precision workflow / telemetry horizon rail -->
-    <path d="M27 63 H101" stroke="url(#v-beam)" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- Subtle parallel arc above horizon (echoing ZCode workflow arc) -->
-    <path d="M44 63 C50 51 78 51 84 63" fill="none" stroke="url(#v-aurora)" stroke-width="1.6" stroke-opacity="0.72" stroke-linecap="round"/>
-    <!-- Three glowing HUD nodes (Capsules · Aurora TPS · Workflow phases) -->
-    <circle cx="44" cy="63" r="4.2" fill="#22D3EE" filter="url(#v-softglow)"/>
-    <circle cx="44" cy="63" r="2.1" fill="#ECFEFF"/>
-    <circle cx="64" cy="63" r="4.8" fill="#60A5FA" filter="url(#v-softglow)"/>
-    <circle cx="64" cy="63" r="2.3" fill="#FFFFFF"/>
-    <circle cx="84" cy="63" r="4.2" fill="#C084FC" filter="url(#v-softglow)"/>
-    <circle cx="84" cy="63" r="2.1" fill="#FAF5FF"/>
+  <!-- Row 1 Left: Todo Capsule (待办胶囊) -->
+  <g filter="url(#dv-shadow)">
+    <rect x="13" y="15" width="52" height="29" rx="14.5" fill="#FFFFFF" fill-opacity="0.98"/>
+    <path d="M21.2 24.8 l2.5 2.5 4.8-5.0" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21.2 34.0 l2.5 2.5 4.8-5.0" fill="none" stroke="#4D6BFE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="32.2" y="23.1" width="23.5" height="3.7" rx="1.85" fill="#4D6BFE" fill-opacity="0.62"/>
+    <rect x="32.2" y="32.3" width="16" height="3.7" rx="1.85" fill="#4D6BFE" fill-opacity="0.28"/>
   </g>
 
-  <!-- Crisp beveled visor rim -->
-  <path d="M22 57 C22 43 34 37 64 37 C94 37 106 43 106 57 L106 67 C106 80 96 87 82 87 C73 87 69 81 64 81 C59 81 55 87 46 87 C32 87 22 80 22 67 Z"
-        fill="none" stroke="url(#v-aurora)" stroke-width="2.2"/>
+  <!-- Row 1 Right: Workflow 1->2 Branching DAG Capsule (工作流分支) -->
+  <g filter="url(#dv-shadow)">
+    <rect x="71" y="15" width="44" height="29" rx="12.5" fill="#FFFFFF" fill-opacity="0.98"/>
+    <path d="M93 25.1 V27.5 C93 29.0 91.9 29.6 90.2 29.6 H86 C84.3 29.6 83.2 30.4 83.2 31.9 V32.5" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M93 27.5 C93 29.0 94.1 29.6 95.8 29.6 H100 C101.7 29.6 102.8 30.4 102.8 31.9 V32.5" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="86" y="18.6" width="14" height="6.8" rx="2.5" fill="#4D6BFE"/>
+    <rect x="77.2" y="32.3" width="12" height="6.6" rx="2.5" fill="#06B6D4"/>
+    <rect x="96.8" y="32.3" width="12" height="6.6" rx="2.5" fill="#8B5CF6"/>
+  </g>
 
-  <!-- Subtle bottom telemetry dock ticks beneath visor -->
-  <rect x="41" y="97" width="14" height="3.2" rx="1.6" fill="#38BDF8" fill-opacity="0.85"/>
-  <rect x="59" y="97" width="10" height="3.2" rx="1.6" fill="#818CF8" fill-opacity="0.75"/>
-  <rect x="73" y="97" width="14" height="3.2" rx="1.6" fill="#C084FC" fill-opacity="0.85"/>
+  <!-- Row 2 Left: GLM Quota Dual-Ring Capsule (额度双环) -->
+  <g filter="url(#dv-shadow)">
+    <rect x="13" y="51" width="31" height="31" rx="15.5" fill="#FFFFFF" fill-opacity="0.98"/>
+    <circle cx="28.5" cy="66.5" r="9.8" fill="none" stroke="#E2E8F0" stroke-width="2.9"/>
+    <circle cx="28.5" cy="66.5" r="9.8" fill="none" stroke="#3B82F6" stroke-width="2.9" stroke-linecap="round" stroke-dasharray="43 65" transform="rotate(-90 28.5 66.5)"/>
+    <circle cx="28.5" cy="66.5" r="5.3" fill="none" stroke="#FEF3C7" stroke-width="2.7"/>
+    <circle cx="28.5" cy="66.5" r="5.3" fill="none" stroke="#F59E0B" stroke-width="2.7" stroke-linecap="round" stroke-dasharray="18.5 35" transform="rotate(-90 28.5 66.5)"/>
+  </g>
 
-  <!-- Top-right optical star glint -->
-  <path d="M97 26 L98.8 31.2 L104 33 L98.8 34.8 L97 40 L95.2 34.8 L90 33 L95.2 31.2 Z" fill="#E0F2FE" fill-opacity="0.92"/>
+  <!-- Row 2 Right: Subagent Stack Capsule (子智能体胶囊) -->
+  <g filter="url(#dv-shadow)">
+    <rect x="50" y="51" width="65" height="31" rx="15.5" fill="#FFFFFF" fill-opacity="0.98"/>
+    <rect x="56.2" y="57.5" width="18" height="18" rx="5.5" fill="#EB4699" stroke="#FFFFFF" stroke-width="2.1"/>
+    <rect x="64.0" y="57.5" width="18" height="18" rx="5.5" fill="#F19D38" stroke="#FFFFFF" stroke-width="2.1"/>
+    <rect x="71.8" y="57.5" width="18" height="18" rx="5.5" fill="#5BC67A" stroke="#FFFFFF" stroke-width="2.1"/>
+    <circle cx="77.8" cy="65.7" r="1.5" fill="#FFFFFF"/>
+    <circle cx="83.8" cy="65.7" r="1.5" fill="#FFFFFF"/>
+    <circle cx="88.6" cy="74.0" r="4.6" fill="#10B981" stroke="#FFFFFF" stroke-width="1.8"/>
+    <path d="M86.5 74.0 l1.4 1.4 2.8-2.9" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="96.2" y="61.5" width="11.8" height="3.7" rx="1.85" fill="#4D6BFE" fill-opacity="0.58"/>
+    <rect x="96.2" y="68.0" width="8.0" height="3.7" rx="1.85" fill="#4D6BFE" fill-opacity="0.28"/>
+  </g>
+
+  <!-- Row 3 Full-Width: Aurora TPS & Cache Hit Dock (极光 TPS + 缓存命中) -->
+  <g filter="url(#dv-shadow)">
+    <rect x="13" y="90" width="102" height="23" rx="11.5" fill="url(#dv-aurora)"/>
+    <rect x="13" y="90" width="102" height="12" fill="url(#dv-sheen)" clip-path="url(#dv-aurora-clip)"/>
+    <rect x="13.75" y="90.75" width="100.5" height="21.5" rx="10.75" fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.5"/>
+    <path d="M29.4 94.8 L23.6 102.0 H27.8 L26.2 108.4 L32.8 100.5 H28.5 Z" fill="#FFFFFF"/>
+    <rect x="37.5" y="97.8" width="27" height="3.6" rx="1.8" fill="#FFFFFF" fill-opacity="0.95"/>
+    <rect x="37.5" y="103.5" width="17" height="3.1" rx="1.55" fill="#E0F2FE" fill-opacity="0.72"/>
+    <rect x="74" y="94.5" width="35" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.95"/>
+    <circle cx="81.5" cy="101.5" r="3.4" fill="#10B981"/>
+    <rect x="88" y="99.7" width="14.5" height="3.6" rx="1.8" fill="#10B981" fill-opacity="0.82"/>
+  </g>
 </svg>
