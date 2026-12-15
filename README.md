@@ -4,12 +4,12 @@
 
 # DSH Visor
 
-**DeepSeek Harness 输入区的一套自用界面与状态增强**
+**DeepSeek Harness 一体化界面、工作流与实时状态增强**
 
-上方状态胶囊与子智能体卡片 · 中间双栏模型面板、思考滑杆、额度双环与权限着色 · 下方极光 TPS、缓存命中、会话花费与上下文告警
+上方状态胶囊与子智能体卡片 · 中间双栏模型面板、思考滑杆、额度双环与权限着色 · 下方极光 TPS、缓存命中、会话花费与上下文告警 · 对话流与侧栏集成 ZCode 风格已保存工作流
 
 [![License](https://img.shields.io/badge/license-MIT-2da442)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-4D6BFE)](package.json)
+[![Version](https://img.shields.io/badge/version-1.0.0-4D6BFE)](package.json)
 
 **简体中文** · [English](README.en.md)
 
@@ -32,6 +32,7 @@
 | 输入框上方 | [状态胶囊](#状态胶囊) | 子智能体活跃中 / 已完成常驻汇总，点开直接看名册、停止任务或进目录 |
 | 对话流内 | [子智能体卡片](#子智能体卡片) | 每次派发子智能体都有实时状态、计时和固定配色的小表情卡 |
 | 输入框左下 | [权限模式配色](#权限模式配色) | 四种权限模式按颜色区分，高权限一眼看得出来 |
+| 对话流 / 侧栏 | [ZCode 风格工作流](#zcode-风格工作流) | 已保存工作流中心、横向阶段运行卡、流式草稿卡、活动胶囊时间线抽屉与 `/workflow` 命令 |
 
 ## 极光 TPS 与会话仪表
 
@@ -107,6 +108,15 @@
   <img src="assets/permission-modes-dark.png" width="49%" alt="深色主题下的四种权限模式" />
 </div>
 
+## ZCode 风格工作流
+
+v1.0.0 起把原独立的 `dsh-workflows` 完整并入 DSH Visor，并按 ZCode 最新工作流界面继续补齐：
+
+- **已保存工作流中心**：在「自动化任务」旁集成「工作流」页签（页面结构不可用时自动退回独立侧栏入口）。全局工作流置顶、项目工作流随后（带 `当前` 徽标）按双栏卡片网格排布，带最近运行状态 `LastRunBadge` 与参数标签（超出 3 个折叠为 `+N`）。无参项目工作流点「运行」一键直跑；全局或带参工作流弹出运行框并支持 `Run in` 指定目标项目；卡片 `⋯` 菜单支持「移至项目…」、在对话里修订、AI 泛化提升为全局与导出 `.dwf.js`；详情页支持「定义 | 历史」切换与 `MetaEditor` 内联编辑元信息，工具栏支持 `.dwf.js`（零 token 直存）与 `.dwf.ts`（AI 协助移植）导入。
+- **对话内 `WorkflowRunCard` 与 `WorkflowToolView`**：工具调用流式起草阶段时，`WorkflowToolView` 先以 `WorkflowDraftCard` 实时展示探测到的 `phase()` 阶段，一旦正式运行卡挂载或工具结算立即折叠为单行摘要并保留 `[脚本]` 展开开关。`WorkflowRunCard` 采用 ZCode 横向阶段轨道（按 `(title, titleOrdinal)` 分列、重入同一阶段不合并）、并行与回环 SVG 弧线、中性停止态（`cancelled`/`interrupted`/`stopped` 不标红错）、结算统计条（耗时、实时聚合子会话 token 总量、子智能体数、阶段数），以及零消耗一键「保存」气泡（200ms 防抖 `/check-name` 冲突与遮蔽提示 → `已保存` 芯片）。
+- **活动胶囊联动 `RunTimeline` 抽屉**：在输入框上方活动胶囊的「工作流」目录里点击任意运行行，直接拉出右侧 `RunTimeline` 抽屉（带来源徽标、SSE 实时推送、纵向阶段脊柱、点击子智能体药丸打开右侧边栏、运行中可就地停止），点右上「管理」直达工作流中心。
+- **`/workflow` 命令与数据兼容**：完整支持 `/workflow`（`list`、`<name> key=value`、`save [--global] [--force]`、`delete`、`import`），直接读取现有的 `<项目>/.dsh/workflows/` 与 `~/.dsh/workflows/`（或 `<DSH_HOME>/workflows/`）文件与运行记录，零迁移成本。
+
 ## 安装
 
 **直接让 DSH 里的 Agent 帮着装**：
@@ -123,7 +133,7 @@
 dsh plugin --profile desktop add github:DanMo661/dsh-visor
 ```
 
-装完重启 DSH 并刷新页面即可。卸载或禁用后，所有改动都会还原成内置界面。如果你之前单独装过旧名 `dsh-zui` 或 `dsh-tps-aurora`，启用本包前请先把那两个禁用/卸载，避免抢同一个槽位。
+装完重启 DSH 并刷新页面即可。卸载或禁用后，所有改动都会还原成内置界面。如果你之前单独装过旧名 `dsh-zui`、`dsh-tps-aurora` 或独立的 `dsh-workflows`，启用 `dsh-visor` v1.0.0 前请先把它们禁用或卸载，避免抢占同一套槽位、`/workflow` 命令或 `/api/dsh-workflows/*` 路由。
 
 ## 兼容性与说明
 
@@ -136,4 +146,4 @@ dsh plugin --profile desktop add github:DanMo661/dsh-visor
 
 本项目以 MIT 协议开源，见 [LICENSE](LICENSE)。
 
-部分动效思路有参考外部开源作品：子智能体的方块脸动作、胶囊进出场过渡，以及最高推理档滑杆的粒子概念参考了智谱开源的 [ZCode](https://github.com/zai-org/ZCode)（Apache-2.0，其中最高档粒子已重写）；Host 侧 GLM 额度查询路由参考了 [Everglow28/dsh-glm-quota-dock](https://github.com/Everglow28/dsh-glm-quota-dock)（MIT）。详细归属与改编清单见 [NOTICE.md](NOTICE.md)。
+部分动效、工作流界面交互与局部架构参考了外部开源作品：子智能体的方块脸动作、胶囊进出场过渡、最高推理档滑杆的粒子概念，以及工作流中心、横向阶段运行卡与时间线抽屉的交互设计参考了智谱开源的 [ZCode](https://github.com/zai-org/ZCode)（Apache-2.0，其中最高档粒子已重写）；工作流子系统由原自研插件 [DSH-Workflows](https://github.com/DanMo661/DSH-Workflows) 并入；Host 侧 GLM 额度查询路由参考了 [Everglow28/dsh-glm-quota-dock](https://github.com/Everglow28/dsh-glm-quota-dock)（MIT）。详细归属与改编清单见 [NOTICE.md](NOTICE.md)。

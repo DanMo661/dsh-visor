@@ -1,31 +1,23 @@
 /**
  * dsh-visor —— Host 半边。
  *
- * 界面全部在浏览器半边 `client.js`（由 package.json 的 `dsh.client` 声明被发现和加载，
- * 不依赖本文件）。Host 侧只做一件浏览器做不了的事：代浏览器去查 GLM Coding Plan 的
- * 额度。API key 由 DSH 的凭据服务按引用名保管（默认 `ZAI_CODING_CN_API_KEY`，与
- * `zai-coding-cn` 路由读的是同一条），只在 Host 进程内拼进上游请求头，绝不进入下发
- * 的 payload、日志或错误文本。
+ * 1. GLM Coding Plan 额度代理路由（GET /api/dsh-visor/quota[?force=1]）：
+ *    API key 由 DSH 的凭据服务按引用名保管（默认 `ZAI_CODING_CN_API_KEY`，与
+ *    `zai-coding-cn` 路由读的是同一条），只在 Host 进程内拼进上游请求头，绝不进入下发
+ *    的 payload、日志或错误文本。
  *
- * 注册一条经鉴权的精确路由（在 /api 信任栅栏与浏览器鉴权之后，只有 owner 可达）：
- *
- *   GET /api/dsh-visor/quota[?force=1]
- *
- * HTTP 恒 200、`cache-control: no-store`。payload 五种形状（浏览器半边用同一个解析器消费）：
- *   新鲜成功        { ok:true, configured:true, quota:<上游 data 或 null>, fetchedAt:<ms>, cached:false }
- *   命中缓存        同上，cached:true（fetchedAt 仍是上次成功拉取的时刻）
- *   上游失败有缓存  上次成功 payload + cached:true, stale:true, lastError:<string>
- *   上游失败无缓存  { ok:false, configured:true, error:<string>, fetchedAt:<ms> }
- *   凭据未配置      { ok:false, configured:false, error:<string>, fetchedAt:<ms> }
- *
- * 60 秒内存缓存（`minIntervalSec`，下限 30 秒）+ 并发去重（同一时刻只打一次上游）；
- * `?force=1` 跳过新鲜度判断。每次刷新都重新解析 key：凭据改了，下一次请求就生效。
- *
- * connection 服务缺席时不让插件加载失败（浏览器半边的功能不依赖它）：console.warn 一次，
- * 返回空的 disposer。
+ * 2. ZCode 风格的工作流引擎与管理中枢后端（/workflow 命令 + /api/dsh-workflows/* 路由 +
+ *    workflow/* 时间线监听 + 运行记录持久化 + SSE 实时推送）：
+ *    通过 `ctx.inject(['commands', 'tools'], ...)` 挂载，在没有 `commands`/`tools` 的测试或
+ *    最小环境中自动跳过而不影响额度路由。
  *
  * 做法参考了 Everglow28/dsh-glm-quota-dock（MIT），改编说明见 NOTICE.md。
  */
+import { createRequire } from 'node:module';
+import { applyWorkflows } from './lib/workflows/plugin.js';
+
+const require = createRequire(import.meta.url);
+const { version } = require('./package.json');
 
 const TAG = 'dsh-visor';
 const DEFAULT_ENDPOINT = 'https://open.bigmodel.cn';
@@ -122,8 +114,8 @@ function isHttpUrl(text) {
 export const inject = ['connection', 'credentials'];
 
 /**
- * Host 插件：注册经鉴权的 /api/dsh-visor/quota 精确 Fetch 路由，返回它的 disposer；
- * connection 服务缺席时 warn 一次、返回空的 disposer（见文件头）。
+ * Host 插件：注册经鉴权的 /api/dsh-visor/quota 精确 Fetch 路由，并在支持时挂载工作流子系统；
+ * 返回组合 disposer。connection 服务缺席时 warn 一次、返回安全的 disposer。
  */
 export function apply(ctx, config) {
   const validated = validateConfig(config);
@@ -132,22 +124,60 @@ export function apply(ctx, config) {
   }
   const settings = validated.value;
 
-  const connection = ctx?.get?.('connection');
+  let connection;
+  try {
+    connection = ctx?.get?.('connection');
+  } catch {
+    connection = undefined;
+  }
+
+  let quotaDispose = NOOP;
   if (typeof connection?.fetch?.register !== 'function') {
     console.warn(`${TAG}: connection service is unavailable; GET ${ROUTE_PATH} is not served (the UI is unaffected)`);
-    return NOOP;
+  } else {
+    if (settings.apiKey) {
+      console.warn(`${TAG}: config.apiKey is set in plain config; prefer a credential reference (apiKeyRef)`);
+    }
+    // 缓存与去重状态属于这一次 apply：配置变更重启插件时自然清空，不同实例互不串味。
+    const state = { cached: null, inflight: null };
+    quotaDispose = connection.fetch.register({
+      path: ROUTE_PATH,
+      methods: ['GET'],
+      requestBody: 'buffered',
+      fetch: (request) => serve(ctx, settings, state, request),
+    });
   }
-  if (settings.apiKey) {
-    console.warn(`${TAG}: config.apiKey is set in plain config; prefer a credential reference (apiKeyRef)`);
+
+  if (typeof ctx?.inject !== 'function') {
+    return quotaDispose;
   }
-  // 缓存与去重状态属于这一次 apply：配置变更重启插件时自然清空，不同实例互不串味。
-  const state = { cached: null, inflight: null };
-  return connection.fetch.register({
-    path: ROUTE_PATH,
-    methods: ['GET'],
-    requestBody: 'buffered',
-    fetch: (request) => serve(ctx, settings, state, request),
+
+  let wfDispose;
+  const wfHandle = ctx.inject(['commands', 'tools'], (wfCtx) => {
+    wfDispose = applyWorkflows(wfCtx, {
+      version,
+      rootCtx: ctx,
+      connectionFallback: connection,
+    });
   });
+
+  return () => {
+    let quotaResult;
+    let wfResult;
+    try {
+      if (typeof quotaDispose === 'function') quotaResult = quotaDispose();
+      else if (typeof quotaDispose?.dispose === 'function') quotaResult = quotaDispose.dispose();
+    } catch { /* ignore */ }
+    try {
+      if (typeof wfHandle === 'function') wfResult = wfHandle();
+      else if (typeof wfHandle?.dispose === 'function') wfResult = wfHandle.dispose();
+      else if (typeof wfDispose === 'function') wfResult = wfDispose();
+    } catch { /* ignore */ }
+    if (quotaResult && typeof quotaResult.then === 'function' || wfResult && typeof wfResult.then === 'function') {
+      return Promise.allSettled([quotaResult, wfResult]);
+    }
+    return undefined;
+  };
 }
 
 /** 路由处理：任何情况下都是 HTTP 200 的 JSON（内部异常也不例外）。 */

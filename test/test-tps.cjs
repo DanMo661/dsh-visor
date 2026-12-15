@@ -145,6 +145,7 @@ function runPureLogicChecks() {
     modelDirectories: { directoryFor() { return { store: { getSnapshot() { return {}; }, subscribe() { return () => {}; } }, load() { return Promise.resolve(); }, select() { return Promise.resolve(); } }; } },
     jobs: { state: { getSnapshot() { return { rows: {} }; }, subscribe() { return () => {}; } }, watchRows() { return () => {}; } },
     remote: { subagents: {}, agentTeams: { setEnabled() { return Promise.resolve({ ok: true }); } } },
+    'remote.subagents': {},
     'remote.agentTeams': { setEnabled() { return Promise.resolve({ ok: true }); } },
     sidebarRight: { openResource() {} },
   };
@@ -182,14 +183,22 @@ function runPureLogicChecks() {
     applyError = err;
   }
   const slotNames = registered.map((r) => r.name + (r.id ? '#' + r.id : r.key ? ':' + r.key : ''));
-  check('Cordis strict inject contract: apply() never reads uninjected ctx properties and registers all 8 slots',
+  check('Cordis strict inject contract: apply() never reads uninjected ctx properties and registers all 13 slots',
     applyError === null
-    && registered.length === 8
+    && registered.length === 13
     && slotNames.includes('conversation.composer.dock#activity')
     && slotNames.includes('conversation.composer.dock#usage')
     && slotNames.includes('conversation.input.model')
     && slotNames.includes('conversation.input.dock#todo')
-    && slotNames.includes('conversation.input.permission'),
+    && slotNames.includes('conversation.input.permission')
+    && slotNames.includes('tool.call.toolview:subagent')
+    && slotNames.includes('tool.call.toolview:subagent_fork')
+    && slotNames.includes('conversation.chat.node:turn-trigger')
+    && slotNames.includes('conversation.chat.node:workflow-run')
+    && slotNames.includes('tool.call.toolview:workflow')
+    && slotNames.includes('main:workflows')
+    && slotNames.includes('shell.overlay#dsh-visor-workflows-integrator')
+    && slotNames.includes('shell.overlay#dsh-visor-workflows-sidebar'),
     applyError ? applyError.message : slotNames);
 }
 

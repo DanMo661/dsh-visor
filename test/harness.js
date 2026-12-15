@@ -17,7 +17,7 @@
   var listeners = new Set();
   var localeRegistry = {};
   var slotEntries = [];
-  var calls = { job: [], session: [], select: [], model: [], fetch: [], links: [], team: [] };
+  var calls = { job: [], session: [], select: [], model: [], fetch: [], links: [], team: [], panel: [] };
 
   // ---- remote.agentTeams 替身：模型面板底部「启用智能体团队协作」开关的对端（官方 setEnabled(sessionId, enabled)）----
   // 每次调用记进 __h.calls.team：[sessionId, enabled]。应答由 __h.team.respond(spec) 配置，缺省 { result: { ok: true } }：
@@ -224,6 +224,7 @@
       tokenUsage: undefined,
       modelSelection: undefined,
       contextPressure: undefined,
+      workspaces: { items: [] },
     };
   }
   var state = defaults();
@@ -359,7 +360,7 @@
     var path = String(url);
     var route = path.split('?')[0];
     var nth = calls.fetch.filter(function (call) { return call.route === route; }).length + 1;
-    calls.fetch.push({ url: path, route: route, force: path.indexOf('force=1') >= 0, accept: (init && init.headers && init.headers.accept) || null, nth: nth, at: Date.now() });
+    calls.fetch.push({ url: path, route: route, method: (init && init.method) || 'GET', body: (init && init.body) || null, force: path.indexOf('force=1') >= 0, accept: (init && init.headers && init.headers.accept) || null, nth: nth, at: Date.now() });
     var spec = fetchRoutes[route];
     if (typeof spec === 'function') spec = spec(path, init, nth);
     return new Promise(function (resolve, reject) {
@@ -462,6 +463,9 @@
         calls.session.push(['open', address]);
         // 故障注入：window.__hOpenFail = true → 主区也打不开（如 sessions.retain 认不出这个会话）。
         if (window.__hOpenFail === true) throw new Error('sessions.retain: unknown session');
+      },
+      openPanel: function (id) {
+        calls.panel.push(id);
       },
     },
     sidebarRight: services.sidebarRight,
@@ -605,6 +609,11 @@
       useConversation: function (selector) {
         return useStore(function (s) {
           return selector(s.conversation);
+        });
+      },
+      useWorkspaces: function (selector) {
+        return useStore(function (s) {
+          return selector(s.workspaces);
         });
       },
       lang: lang(),
@@ -865,9 +874,93 @@
     );
   }
 
+  // 工作流集成测试场景：按 window.__h.wfSpec 挂载 WorkflowsPage / WorkflowRunCard / WorkflowToolView / Dock + SchedulesIntegrator 抽屉浮层。
+  function WorkflowsStage() {
+    var spec = (window.__h && window.__h.wfSpec) || {};
+    var base = useStandardProps();
+    var integratorEntry = entryOf('shell.overlay', function (e) {
+      return e.options.id === 'dsh-visor-workflows-integrator';
+    });
+    var cardEntry = entryOf('conversation.chat.node', function (e) {
+      return e.options.key === 'workflow-run';
+    });
+    var toolEntry = entryOf('tool.call.toolview', function (e) {
+      return e.options.key === 'workflow';
+    });
+    var hubEntry = entryOf('main', function (e) {
+      return e.options.key === 'workflows';
+    });
+    var integratorProps = integratorEntry
+      ? Object.assign({}, base, integratorEntry.inject(), {
+        usePanelInfo: function (selector) { return selector({ activePanelId: null }); },
+        t: ctx.locale.bind(integratorEntry.options.locale),
+      })
+      : null;
+    var toolProps = spec.toolBlock && toolEntry
+      ? {
+        toolName: 'workflow',
+        block: spec.toolBlock,
+        phase: spec.toolPhase || 'preparing',
+        sessionId: SID,
+        useSessions: base.useSessions,
+        useSessionStatus: base.useSessionStatus,
+        t: ctx.locale.bind(toolEntry.options.locale),
+        lang: lang(),
+      }
+      : null;
+    var cardProps = spec.runNode && cardEntry
+      ? Object.assign({}, base, cardEntry.inject(), {
+        node: spec.runNode,
+        cwd: spec.cwd,
+        t: ctx.locale.bind(cardEntry.options.locale),
+      })
+      : null;
+    var hubProps = spec.hub && hubEntry
+      ? Object.assign({}, base, hubEntry.inject(), {
+        t: ctx.locale.bind(hubEntry.options.locale),
+      })
+      : null;
+    return h(
+      'div',
+      { id: 'workflows-stage' },
+      integratorEntry ? h(integratorEntry.component, integratorProps) : null,
+      spec.dock ? h(Dock) : null,
+      toolProps ? h('div', { id: 'wf-tool' }, h(toolEntry.component, toolProps)) : null,
+      cardProps ? h('div', { id: 'wf-card' }, h(cardEntry.component, cardProps)) : null,
+      hubProps ? h('div', { id: 'wf-hub', style: { height: '640px', display: 'flex' } }, h(hubEntry.component, hubProps)) : null,
+    );
+  }
+
+  var realEventSource = window.EventSource;
+  var sseClients = new Set();
+  function MockEventSource(url) {
+    var self = this;
+    this.url = url;
+    this.readyState = 0;
+    this.listeners = new Map();
+    sseClients.add(this);
+    setTimeout(function () {
+      if (self.readyState === 2) return;
+      self.readyState = 1;
+      if (typeof self.onopen === 'function') self.onopen(new Event('open'));
+    }, 0);
+  }
+  MockEventSource.prototype.addEventListener = function (type, fn) {
+    if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+    this.listeners.get(type).add(fn);
+  };
+  MockEventSource.prototype.removeEventListener = function (type, fn) {
+    var set = this.listeners.get(type);
+    if (set) set.delete(fn);
+  };
+  MockEventSource.prototype.close = function () {
+    this.readyState = 2;
+    sseClients.delete(this);
+  };
+
   function render(scenario) {
     // blank：把 dock 卸掉——模拟「切走会话」（账本保留在模块里，重挂时走 rejoin）。
-    var view = scenario === 'perm' ? Perm : scenario === 'tool' ? Tool : scenario === 'model' ? Model : scenario === 'tps' ? TpsDock : scenario === 'blank' ? function Blank() { return h('div', { id: 'blank' }, 'blank'); } : scenario === 'composer' ? Composer : scenario === 'permgrid' ? PermGrid : scenario === 'tools' ? Tools : Dock;
+    var view = scenario === 'perm' ? Perm : scenario === 'tool' ? Tool : scenario === 'model' ? Model : scenario === 'tps' ? TpsDock : scenario === 'workflows' ? WorkflowsStage : scenario === 'blank' ? function Blank() { return h('div', { id: 'blank' }, 'blank'); } : scenario === 'composer' ? Composer : scenario === 'permgrid' ? PermGrid : scenario === 'tools' ? Tools : Dock;
     if (!root) root = ReactDOM.createRoot(document.getElementById('root'));
     // 每次 mount 换 key：等价于一次全新的挂载（模拟页面加载 / 流式新插入的节点）。
     root.render(h(view, { key: mountKey }));
@@ -984,6 +1077,7 @@
       calls.fetch.length = 0;
       calls.links.length = 0;
       calls.team.length = 0;
+      calls.panel.length = 0;
       emit();
     },
     set: function (patch) {
@@ -1094,6 +1188,21 @@
         due.forEach(function (held) { held.fire(); });
         return due.length;
       },
+    },
+    mockSSE: function (enabled) {
+      if (enabled) window.EventSource = MockEventSource;
+      else {
+        sseClients.forEach(function (client) { client.close(); });
+        window.EventSource = realEventSource;
+      }
+    },
+    emitSSE: function (payload) {
+      var data = typeof payload === 'string' ? payload : JSON.stringify(payload);
+      var msg = { data: data };
+      sseClients.forEach(function (client) {
+        if (client.readyState !== 1) return;
+        if (typeof client.onmessage === 'function') client.onmessage(msg);
+      });
     },
     // 快进定时器：≥ 30 秒的延时（只有额度的轮询 / 退避会用到）按 scale 倍缩短；更短的（动画、Toast）原样。
     fastTimers: function (scale) {

@@ -1,6 +1,6 @@
 # NOTICE
 
-本插件（DSH Visor / `dsh-visor`）以 MIT 许可证发布（见 `LICENSE`）。以下局部设计、动效或实现思路参考了第三方开源项目；其余部分（包括输入框下方的极光 TPS / 缓存命中 / 本会话花费 / 上下文状态条、重做后的最高档流光粒子动画、同心双环额度水润质感与悬浮面板、模型面板防抖定位与团队开关接线等）均为本项目自实现。
+本插件（DSH Visor / `dsh-visor` v1.0.0）以 MIT 许可证发布（见 `LICENSE`）。自 v1.0.0 起吸收并整合了原独立工作流插件 `dsh-workflows`（`DanMo661/DSH-Workflows`，同为本作者以 MIT 开源）与 `dsh-tps-aurora`。以下局部设计、动效或实现思路参考了第三方开源项目；其余部分（包括输入框下方的极光 TPS / 缓存命中 / 本会话花费 / 上下文状态条、重做后的最高档流光粒子动画、同心双环额度水润质感与悬浮面板、模型面板防抖定位与团队开关接线、工作流 Host 运行引擎与存储/SSE 路由等）均为本项目自实现。
 
 ## ZCode — 局部动效与界面参考
 
@@ -17,6 +17,9 @@
   - 状态胶囊的「明细 / 历史」收口口径参考 `ConversationStatusPanel.tsx` 与 `docs/ui/chat-summary-panel.md`，数据侧完全基于 DSH 持久投影自实现；
   - 权限模式里高权限保持 warning 色、guarded 用蓝色的约定参考 `display.tsx`（「仅可查看」绿与「自动审查」紫为自定）；
   - 额度圆环最初的 12 点起画圆环几何借自 `context.tsx`（该文件头注明派生自 `vercel/ai-elements`，Copyright 2023 Vercel, Inc.，Apache License 2.0），同心双环、水润高光层、面板与阈值色为自实现。
+- **ZCode 风格工作流中心、运行卡与时间线交互**（原 `dsh-workflows` 并入）：
+  - 对话流横向运行卡（`WorkflowRunCard`、`.dwf-rc-*`、`timelineLayout`、`assignArcLanes`、`arcTerminalOffsets`、`arcGeometry`、`foldStations`）与流式草稿扫参（`scanWorkflowDraft`）参照了 ZCode 工作流实现中的 `WorkflowRunDigest.tsx`、`WorkflowCompletionCard.tsx`、`WorkflowTimeline.tsx`、`WorkflowTimelineTracks.tsx`、`WorkflowTimelineArcs.tsx`、`WorkflowTimelineLedge.tsx`、`WorkflowAgentPill.tsx`、`timeline-model.ts`、`timeline-geometry.ts`、`timeline-ledge.ts`、`roster-model.ts` 与 `draft-scan.ts` 的视觉规格与几何布局思路；
+  - 已保存工作流管理中心（`WorkflowsPage`、全局置顶+项目双栏分组卡片、`LastRunBadge`、零参一键运行、`Run in` 目标选择、`Definition | History` 切换与 `MetaEditor`）、一键保存气泡（`WorkflowSavePopover`）、`.dwf.js` 头部约定与命名校验规则（`isValidWorkflowName` / `isValidName`）参照了 ZCode 的 `saved-workflow.ts` 与工作流管理界面设计；全部浏览器端 DOM/CSS 规则与 Host 侧存储/运行器/SSE 路由均以零第三方依赖方式自实现，并在 v1.0.0 中修复了阶段重入分桶、中性取消态、并行/回环弧线绘制及子智能体右侧边栏跳转等缺陷。
 
 未复制 ZCode 的数据模型、浮层框架或整套样式体系；界面主题色跟随 DSH 自身的 `--dsw-alias-*` 变量。
 

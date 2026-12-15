@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DSH Visor",
-    "description": "给 DeepSeek Harness 输入框周围加一套实用仪表与控件：双栏模型选择与思考强度滑杆、极光 TPS / 缓存命中 / 本会话花费 / 上下文告警状态条、子智能体状态胶囊与实时卡片、GLM 额度双环和权限模式配色。",
+    "description": "给 DeepSeek Harness 加上一体化工作流管理与输入区仪表：ZCode 风格已保存工作流中心与实时运行卡（/workflow）、双栏模型选择与思考强度滑杆、极光 TPS / 缓存命中 / 本会话花费 / 上下文告警状态条、子智能体状态胶囊与实时卡片、GLM 额度双环和权限模式配色。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

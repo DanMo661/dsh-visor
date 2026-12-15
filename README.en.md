@@ -4,12 +4,12 @@
 
 # DSH Visor
 
-**Composer-area UI controls and live readouts for DeepSeek Harness**
+**All-in-one UI controls, ZCode-style workflows, and live telemetry for DeepSeek Harness**
 
-Status capsules & subagent cards above · two-pane model picker, effort slider, GLM quota rings & permission colors inside · rolling aurora TPS, cache hit, session cost & context alerts underneath
+Status capsules & subagent cards above · two-pane model picker, effort slider, GLM quota rings & permission colors inside · rolling aurora TPS, cache hit, session cost & context alerts underneath · ZCode-style saved workflows hub & horizontal run cards across chat and sidebar
 
 [![License](https://img.shields.io/badge/license-MIT-2da442)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-4D6BFE)](package.json)
+[![Version](https://img.shields.io/badge/version-1.0.0-4D6BFE)](package.json)
 
 [简体中文](README.md) · **English**
 
@@ -32,6 +32,7 @@ It only touches the area right around the input box—the message timeline and t
 | Above composer | [Status capsules](#status-capsules) | Active / Done summary capsules with live roster, in-place stop, and directories |
 | In timeline | [Subagent cards](#subagent-cards) | Compact live cards with status, elapsed time, and consistent color per subagent |
 | Bottom left | [Permission mode colors](#permission-mode-colors) | Four distinct colors so full-access mode stands out immediately |
+| Chat & sidebar | [ZCode-style workflows](#zcode-style-workflows) | Saved workflows hub, horizontal phase run cards, streaming draft toolview, capsule-linked timeline drawer & `/workflow` command |
 
 ## Aurora TPS & session dock
 
@@ -107,6 +108,15 @@ The permission trigger at the bottom left takes its color from the active mode: 
   <img src="assets/permission-modes-dark.png" width="49%" alt="Four permission modes in dark theme" />
 </div>
 
+## ZCode-style workflows
+
+Starting in v1.0.0, standalone `dsh-workflows` is absorbed into DSH Visor with full ZCode workflow UI/UX parity:
+
+- **Saved Workflows Hub**: integrates a "Workflows" tab next to Automations (automatically falling back to a standalone sidebar entry if the host layout changes). Renders a 2-column grouped card grid with Global workflows pinned on top and Project workflows below (`Current` badge), `LastRunBadge` status/relative time, and argument chips (up to 3 + `+N` overflow). 0-arg project workflows launch in one click without opening `RunDialog`; global or parameterized workflows open `RunDialog` with a `Run in` workspace picker. The `⋯` menu supports `Move to project…`, `Revise in chat`, Copy / AI `Generalize to global`, and `.dwf.js` export; the Detail view switches between `Definition | History` with an inline `MetaEditor`, and the toolbar supports importing `.dwf.js` (0-token direct save) and `.dwf.ts` (AI conversion handoff).
+- **In-chat `WorkflowRunCard` & `WorkflowToolView`**: while a workflow call is streaming, `WorkflowToolView` displays a live `WorkflowDraftCard` with detected `phase()` pills, then collapses into a 1-line summary with a `[Script]` toggle as soon as the run card mounts or settles. `WorkflowRunCard` renders ZCode's horizontal phase track (keyed by `(title, titleOrdinal)` so re-entered phases stay distinct), parallel & re-entry SVG arcs, neutral `cancelled` / `interrupted` / `stopped` styling, settled completion metrics (duration, aggregated child session tokens, subagents, phases), and a 1-click 0-token `Save` popover (200ms debounced `/check-name` conflict/shadowing warnings → `Saved` chip).
+- **Activity Capsule → `RunTimeline` Drawer**: clicking any run in `ActivityCapsule -> WorkflowDirectory` opens the right-side `RunTimeline` drawer (provenance badge, live SSE updates, vertical phase spine, subagent right-sidebar jumps, inline Stop), with a `Manage` shortcut straight to the Workflows Hub.
+- **`/workflow` Slash Command & Data Compatibility**: supports `list`, `<name> key=value`, `save [--global] [--force]`, `delete`, and `import`, reading existing `<project>/.dsh/workflows/` and `~/.dsh/workflows/` (or `<DSH_HOME>/workflows/`) files and run records seamlessly.
+
 ## Install
 
 **Ask the agent inside a DSH session**:
@@ -123,7 +133,7 @@ Please install https://github.com/DanMo661/dsh-visor with plugin_manager install
 dsh plugin --profile desktop add github:DanMo661/dsh-visor
 ```
 
-Restart DSH and reload the page after installing. Disabling or uninstalling restores the stock UI cleanly. If you previously installed `dsh-zui` or `dsh-tps-aurora`, disable or uninstall them first so they do not compete for the same slots.
+Restart DSH and reload the page after installing. Disabling or uninstalling restores the stock UI cleanly. If you previously installed `dsh-zui`, `dsh-tps-aurora`, or standalone `dsh-workflows`, disable or uninstall them before enabling `dsh-visor` v1.0.0 so they do not compete for the same slots, `/workflow` command, or `/api/dsh-workflows/*` routes.
 
 ## Compatibility & notes
 
@@ -136,4 +146,4 @@ Restart DSH and reload the page after installing. Disabling or uninstalling rest
 
 MIT License — see [LICENSE](LICENSE).
 
-A few motion ideas and patterns drew partial reference from other open-source projects: the subagent face animations, dock enter/exit curve, and the original max-effort slider particle idea referenced [ZCode](https://github.com/zai-org/ZCode) (Apache-2.0; the max-effort particle animation itself has been rewritten here), and the Host-side GLM quota route adapted the approach from [Everglow28/dsh-glm-quota-dock](https://github.com/Everglow28/dsh-glm-quota-dock) (MIT). Full attribution and adaptation details are in [NOTICE.md](NOTICE.md).
+A few motion ideas, workflow UI/UX patterns, and local adapters drew partial reference from other open-source projects: the subagent face animations, dock enter/exit curve, the original max-effort slider particle idea, and the ZCode-style workflows hub, horizontal phase run card, and timeline drawer patterns referenced [ZCode](https://github.com/zai-org/ZCode) (Apache-2.0; the max-effort particle animation itself has been rewritten here); the workflow subsystem was absorbed from standalone [DSH-Workflows](https://github.com/DanMo661/DSH-Workflows); and the Host-side GLM quota route adapted the approach from [Everglow28/dsh-glm-quota-dock](https://github.com/Everglow28/dsh-glm-quota-dock) (MIT). Full attribution and adaptation details are in [NOTICE.md](NOTICE.md).
