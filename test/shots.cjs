@@ -21,7 +21,7 @@ const LIMIT = 150 * 1024; // 每张 PNG 的上限。
 const FIXED = Date.parse('2026-11-29T14:32:00+08:00'); // 页面时钟钉在这里（时区见 withPage）。
 const q = JSON.stringify;
 // README.md / README.en.md 里引用的文件名（不带 .png），收尾时逐个核对。
-const FILES = ['hero-light', 'hero-dark', 'model-picker-light', 'model-picker-dark', 'quota-ring-light', 'quota-ring-dark', 'capsule-live', 'capsule-summary', 'capsule-directory', 'tool-cards', 'permission-modes-light', 'permission-modes-dark', 'workflow-hub-light', 'workflow-hub-dark', 'workflow-card-light', 'workflow-card-dark', 'workflow-drawer-light', 'workflow-drawer-dark'];
+const FILES = ['hero-light', 'hero-dark', 'model-picker-light', 'model-picker-dark', 'quota-ring-light', 'quota-ring-dark', 'capsule-live', 'capsule-summary', 'capsule-directory', 'tool-cards', 'permission-modes-light', 'permission-modes-dark', 'tps-hud-aurora', 'tps-hud-compact', 'workflow-hub-light', 'workflow-hub-dark', 'workflow-card-light', 'workflow-card-dark', 'workflow-drawer-light', 'workflow-drawer-dark', 'icon-256'];
 
 // ---- 示例数据（全是编的）----
 const LINES = ['帮我把 README 的配图重新出一遍，统一成 5:3 的卡片，浅色深色各一套。', '出完逐张检查留白和截断，再跑一遍测试。'];
@@ -56,7 +56,11 @@ const QUOTA = {
 
 // ---- 页面侧工具：钉时钟、铺画布、量主角、定格动画 ----
 const STAGE = `(() => {
-  Date.now = () => ${FIXED};
+  const RealDate = Date;
+  window.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [${FIXED}])); }
+    static now() { return ${FIXED}; }
+  };
   const style = document.createElement('style');
   style.id = '__shot-style';
   style.textContent = [
@@ -65,7 +69,7 @@ const STAGE = `(() => {
     '#root{width:auto}',
     // 出图时按「减少动效」模拟：脸不眨眼、入场不播、转圈不停转，帧帧一样。静止态要和动效里的常态一致：
     // 最高档的气泡照画（由 still() 定格），进行中的转圈不压暗。
-    '@media (prefers-reduced-motion:reduce){.dsc-slider-bubbles{display:block!important}.dsc-todo-spin{opacity:1!important}}',
+    '@media (prefers-reduced-motion:reduce){.dsc-slider-bubbles,.dsc-tps-spark{display:block!important}.dsc-tps-speed[data-tier="ultra"]{animation:dsc-tps-aurora 4.2s linear infinite!important}.dsc-todo-spin{opacity:1!important}}',
     // 输入卡片离开测试台的白底之后要有一点浮起来的投影（测试台的卡片只有一圈内描边）。
     // 深色下不加投影：近黑的影子落在近黑的底上只剩几级色阶，会看成一圈一圈的灰带，靠描边区分就够了。
     '.composer-card{box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2),0 1px 2px rgba(13,13,13,.04),0 12px 32px rgba(13,13,13,.08)}',
@@ -437,21 +441,83 @@ async function mountCallCard(page, lang, width) {
 
 // ---- 各张图 ----
 
-/** 主视觉：完整的输入区——上方 [处理中 2/5][活跃中 2]，卡片里两行示例文字，底行左 [＋][完全权限]，右 [34%][GLM-5.4 Max ⌄][↑]。 */
+/** 主视觉：完整的输入区——上方 [处理中 2/5][活跃中 2]，卡片里两行示例文字，底行左 [＋][完全权限]，右 [34%][GLM-5.4 Max ⌄][↑]，下方 Aurora TPS HUD。 */
 async function hero(page, theme) {
   await page.evaluate(`window.__shot.theme(${q(theme)})`);
   await page.evaluate(`(() => {
+    window.localStorage.clear();
+    window.__h.setPerformanceUsage('detailed');
     const base = window.__fx.agents([Object.assign({}, ${q(REVIEWER)}, { running: true }), Object.assign({}, ${q(TESTER)}, { running: true })]);
-    window.__h.reset({ sessions: base.sessions, statuses: new Map([['s1', { running: true }]].concat(base.pairs)), todos: ${q(TODOS)}, permissions: { currentValue: 'danger-full-access' } });
+    window.__h.reset({
+      sessions: base.sessions,
+      statuses: new Map([['s1', { running: true }]].concat(base.pairs)),
+      todos: ${q(TODOS)},
+      permissions: { currentValue: 'danger-full-access' },
+      sessionStats: { turns: 4, steps: 326, decodeTokens: 33400, decodeMs: 100000 },
+      tokenUsage: { uncachedInputTokens: 500_000, cacheReadTokens: 125_000_000, cacheWriteTokens: 0, outputTokens: 267_500 },
+      modelSelection: { lastUsed: { provider: 'deepseek', model: 'DeepSeek-V4.1-Flash' }, next: null },
+      contextPressure: { projectedTokens: 680, contextWindow: 1000 },
+    });
     window.__h.fetch.set('/api/dsh-visor/quota', { json: ${q(QUOTA)} });
   })()`);
-  await page.evaluate("window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, lines: " + q(LINES) + " }; window.__h.mount('composer')");
-  await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc'))");
-  // 主角等比放大 1.25 倍：780 的卡片在 1200 宽的画布里占八成，README 缩到 49% 宽时文字还认得出。
-  await page.evaluate('window.__shot.zoom(1.25)');
+  await page.evaluate("window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, hud: true, lines: " + q(LINES) + " }; window.__h.mount('composer')");
+  await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc')) && Boolean(document.querySelector('.dsc-tps-speed[data-tier=\"ultra\"]'))");
+  // 主角等比放大 1.15 倍：780 的卡片在 1080 宽的画布里占 83%，2x 位图约 2160px 宽且文件大小稳妥低于 150 KB。
+  await page.evaluate('window.__shot.zoom(1.15)');
   await sleep(250);
-  await shoot(page, 'hero-' + theme, ['#composer'], theme, { minWidth: 1200, pad: PAD * 1.25 });
+  await shoot(page, 'hero-' + theme, ['#composer'], theme, { minWidth: 1080, pad: PAD * 1.15, still: 1800 });
   await page.evaluate('window.__shot.zoom(1)');
+}
+
+/** TPS HUD 实拍：完整输入卡片（不含上方胶囊）+ 下方 conversation.composer.dock 实时仪表条。 */
+async function tpsHud(page, spec) {
+  await page.evaluate(`window.__shot.theme(${q(spec.theme)})`);
+  await page.evaluate(`(() => {
+    window.localStorage.clear();
+    window.__h.setPerformanceUsage(${q(spec.perfMode)});
+    window.__h.reset({
+      todos: [],
+      permissions: { currentValue: ${q(spec.permission)} },
+      sessionStats: ${q(spec.sessionStats)},
+      tokenUsage: ${q(spec.tokenUsage)},
+      modelSelection: { lastUsed: { provider: 'deepseek', model: 'DeepSeek-V4.1-Flash' }, next: null },
+      contextPressure: ${q(spec.contextPressure)},
+    });
+    window.__h.fetch.set('/api/dsh-visor/quota', { json: ${q(QUOTA)} });
+  })()`);
+  await page.evaluate(`window.__h.model(${q(spec.model)}); window.__h.composerSpec = { width: 780, dock: false, hud: true, lines: ${q([spec.line])} }; window.__h.mount('composer')`);
+  await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc')) && Boolean(document.querySelector('[data-dsc-hud=\"activity\"]'))");
+  await page.evaluate('window.__shot.zoom(1.28)');
+  await sleep(250);
+  await shoot(page, spec.name, ['#composer'], spec.theme, { minWidth: 1120, pad: PAD * 1.28, still: spec.still || 0 });
+  await page.evaluate('window.__shot.zoom(1)');
+}
+
+/** 将根目录 icon.svg 栅格化为 256×256 透明圆角底 PNG（assets/icon-256.png）。 */
+async function iconShot() {
+  const page = await open('shots', { scale: 2 });
+  try {
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 128, height: 128, deviceScaleFactor: 2, mobile: false });
+    await page.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+    const svg = fs.readFileSync(path.join(__dirname, '..', 'icon.svg'), 'utf8');
+    await page.evaluate(`(() => {
+      document.head.innerHTML = '';
+      document.body.style.cssText = 'margin:0;padding:0;background:transparent;width:128px;height:128px;overflow:hidden';
+      document.body.innerHTML = ${q(svg)};
+      const el = document.body.querySelector('svg');
+      if (el) el.style.display = 'block';
+    })()`);
+    await sleep(100);
+    const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 128, height: 128, scale: 1 } });
+    const png = Buffer.from(data, 'base64');
+    fs.mkdirSync(ASSETS, { recursive: true });
+    fs.writeFileSync(path.join(ASSETS, 'icon-256.png'), png);
+    const px = png.readUInt32BE(16) + '×' + png.readUInt32BE(20);
+    report.push({ name: 'icon-256', css: '128×128', px, bytes: png.length });
+    console.log('assets/icon-256.png  128×128 css → ' + px + ' px  ' + Math.round(png.length / 1024) + ' KB');
+  } finally {
+    await page.close();
+  }
 }
 
 /** 模型选择面板：双栏 provider / 模型、思考强度滑杆在最高档（蓝→绿渐变 + 气泡）、团队协作开关。当前是 zai-coding-cn 下的 GLM-5.4。只截面板本身。 */
@@ -975,7 +1041,7 @@ async function workflowDrawer(page, theme) {
 
 (async () => {
   // 输入区一家的图共用一页（模型目录改过一次就都在）。
-  if (['hero', 'model-picker', 'quota-ring'].some(wanted)) {
+  if (['hero', 'model-picker', 'quota-ring', 'tps-hud-aurora', 'tps-hud-compact'].some(wanted)) {
     await withPage(async (page) => {
       await directory(page);
       for (const theme of ['light', 'dark']) {
@@ -983,7 +1049,38 @@ async function workflowDrawer(page, theme) {
         if (wanted('model-picker')) await picker(page, theme);
         if (wanted('quota-ring')) await quota(page, theme);
       }
+      if (wanted('tps-hud-aurora')) {
+        await tpsHud(page, {
+          name: 'tps-hud-aurora',
+          theme: 'light',
+          perfMode: 'detailed',
+          permission: 'workspace-write',
+          model: { provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' },
+          line: '检查一下最近 20 步滚动 TPS 与缓存命中率，确认是否保持在极光档。',
+          sessionStats: { turns: 4, steps: 326, decodeTokens: 33400, decodeMs: 100000 },
+          tokenUsage: { uncachedInputTokens: 500_000, cacheReadTokens: 125_000_000, cacheWriteTokens: 0, outputTokens: 267_500 },
+          contextPressure: { projectedTokens: 680, contextWindow: 1000 },
+          still: 1800,
+        });
+      }
+      if (wanted('tps-hud-compact')) {
+        await tpsHud(page, {
+          name: 'tps-hud-compact',
+          theme: 'dark',
+          perfMode: 'compact',
+          permission: 'auto',
+          model: { provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'high' },
+          line: '简洁模式收起轮次与步数，保留总 token 与上下文红色告警提醒。',
+          sessionStats: { turns: 3, steps: 214, decodeTokens: 26800, decodeMs: 100000 },
+          tokenUsage: { uncachedInputTokens: 380_000, cacheReadTokens: 75_820_000, cacheWriteTokens: 0, outputTokens: 171_000 },
+          contextPressure: { projectedTokens: 740, contextWindow: 1000 },
+          still: 0,
+        });
+      }
     });
+  }
+  if (wanted('icon-256')) {
+    await iconShot();
   }
   if (['capsule', 'tool-cards'].some(wanted)) {
     await withPage(async (page) => {

@@ -739,11 +739,53 @@
   //   width   卡片宽度（缺省 780，与宿主 composer 的最大宽度一致）
   //   dock    是否画上方的状态胶囊行（缺省 true）
   //   card    是否画输入卡片（缺省 true）
+  //   hud     是否在卡片下方画 conversation.composer.dock 状态条 + ContextMeter（缺省 false）
   //   lines   输入框里的示例文字，一行一个元素（空数组 = 空输入框）
   //   add / perm  卡片底行左侧的 ／ 权限座位 画不画（缺省都画）
   // 右侧固定是 [模型座位][发送按钮]，几何与 Model 场景同一套 .composer-row 规则。
+  function renderTpsDock(base, id, style) {
+    var winners = ctx.slots.entriesOfSlot('conversation.composer.dock').slice().sort(function (a, b) {
+      return (a.options.order ?? 0) - (b.options.order ?? 0);
+    });
+    var pressure = base.useProjection('contextPressure');
+    var used = pressure ? (pressure.projectedTokens ?? pressure.pressureTokens) : null;
+    var pct = typeof used === 'number' && typeof pressure?.contextWindow === 'number' && pressure.contextWindow > 0
+      ? Math.min(100, Math.round((used / pressure.contextWindow) * 100))
+      : null;
+    var ringLen = 2 * Math.PI * 6;
+    var ringOffset = ringLen * (1 - (pct === null ? 0 : pct / 100));
+    return h(
+      'div',
+      { id: id, 'data-composer-dock': '', style: style },
+      winners.map(function (entry) {
+        var entryProps = Object.assign({}, base, { t: ctx.locale.bind(entry.options.locale) });
+        return h(entry.component, Object.assign({ key: entry.options.id || entry.options.order }, entryProps));
+      }),
+      h(
+        'button',
+        { type: 'button', id: 'ctx-meter', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', style: { display: 'inline-flex', alignItems: 'center' } },
+        h(
+          'svg',
+          { viewBox: '0 0 16 16', width: 14, height: 14 },
+          h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', strokeWidth: 2 }),
+          h('circle', {
+            cx: 8,
+            cy: 8,
+            r: 6,
+            fill: 'none',
+            strokeWidth: 2,
+            strokeDasharray: ringLen.toFixed(2),
+            strokeDashoffset: ringOffset.toFixed(2),
+            strokeLinecap: 'round',
+            transform: 'rotate(-90 8 8)',
+          }),
+        ),
+        h('span', null, pct === null ? '0%' : pct + '%'),
+      ),
+    );
+  }
   function Composer() {
-    var spec = Object.assign({ width: 780, dock: true, card: true, lines: [], add: true, perm: true }, (window.__h && window.__h.composerSpec) || {});
+    var spec = Object.assign({ width: 780, dock: true, card: true, hud: false, lines: [], add: true, perm: true }, (window.__h && window.__h.composerSpec) || {});
     var base = useStandardProps();
     var locked = Boolean(window.__h && window.__h.locked);
     var dockEntry = ctx.slots.entriesOfSlot('conversation.input.dock').find(function (e) {
@@ -790,6 +832,7 @@
               ),
             )
           : null,
+        spec.hud ? renderTpsDock(base, 'composer-hud', { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', boxSizing: 'border-box', padding: '10px 4px 2px', flexWrap: 'wrap' }) : null,
       ),
     );
   }
@@ -849,29 +892,7 @@
 
   // 输入框下方状态条场景：conversation.composer.dock 的 activity / usage 两格 + 相邻的原生 ContextMeter 按钮替身。
   function TpsDock() {
-    var base = useStandardProps();
-    var winners = ctx.slots.entriesOfSlot('conversation.composer.dock').slice().sort(function (a, b) {
-      return (a.options.order ?? 0) - (b.options.order ?? 0);
-    });
-    var pressure = base.useProjection('contextPressure');
-    var used = pressure ? (pressure.projectedTokens ?? pressure.pressureTokens) : null;
-    var pct = typeof used === 'number' && typeof pressure?.contextWindow === 'number' && pressure.contextWindow > 0
-      ? Math.min(100, Math.round((used / pressure.contextWindow) * 100))
-      : null;
-    return h(
-      'div',
-      { id: 'tps-dock', 'data-composer-dock': '', style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '12px' } },
-      winners.map(function (entry) {
-        var entryProps = Object.assign({}, base, { t: ctx.locale.bind(entry.options.locale) });
-        return h(entry.component, Object.assign({ key: entry.options.id || entry.options.order }, entryProps));
-      }),
-      h(
-        'button',
-        { type: 'button', id: 'ctx-meter', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' },
-        h('svg', { viewBox: '0 0 16 16', width: 14, height: 14 }, h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', strokeWidth: 2 }), h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', strokeWidth: 2 })),
-        h('span', null, pct === null ? '0%' : pct + '%'),
-      ),
-    );
+    return renderTpsDock(useStandardProps(), 'tps-dock', { display: 'flex', alignItems: 'center', gap: '8px', padding: '12px' });
   }
 
   // 工作流集成测试场景：按 window.__h.wfSpec 挂载 WorkflowsPage / WorkflowRunCard / WorkflowToolView / Dock + SchedulesIntegrator 抽屉浮层。
