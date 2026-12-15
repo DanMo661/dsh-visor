@@ -1471,7 +1471,7 @@
     '.dwf-hub-groupBadge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--dsw-alias-state-business-tertiary,var(--dsw-alias-interactive-bg-hover));color:var(--dsw-alias-state-business-primary);font-size:11px;font-weight:500}',
     '.dwf-hub-emptyGroup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:.5px dashed var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-module-platform,var(--dsw-alias-interactive-bg-hover));color:var(--dsw-alias-label-tertiary);font-size:13px}',
     '.dwf-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:0;padding:0;list-style:none}',
-    '.dwf-hub-card{position:relative;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:14px 14px 12px;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);transition:border-color .15s,background-color .15s}',
+    '.dwf-hub-card{position:relative;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;height:100%;padding:14px 14px 12px;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);transition:border-color .15s,background-color .15s}',
     '@media (hover:hover){.dwf-hub-card:hover{border-color:var(--dsw-alias-border-l2)}}',
     '.dwf-hub-card--invalid{border-color:var(--dsw-alias-state-error-primary)}',
     '.dwf-hub-cardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}',
@@ -1671,6 +1671,7 @@
     '.dwf-rc-link{flex:1 1 auto;box-sizing:border-box;height:0;min-width:12px;margin:0 -6px 0 10px;border-top:1px solid var(--dsw-alias-label-primary);opacity:.3;pointer-events:none}',
     '.dwf-rc-link[data-deep]{opacity:.55}',
     '.dwf-rc-link[data-parallel]{border-top-style:dashed}',
+    '.dwf-rc-link[data-lit]{opacity:0}',
     '.dwf-rc-stub{flex:none;box-sizing:border-box;height:0;width:40px;margin-left:10px;border-top:1px dashed var(--dsw-alias-label-primary);opacity:.3;pointer-events:none;-webkit-mask-image:linear-gradient(to right,currentColor,transparent);mask-image:linear-gradient(to right,currentColor,transparent)}',
     '.dwf-rc-col{position:absolute;box-sizing:border-box}',
     '.dwf-rc-node{display:flex;align-items:center;gap:8px;box-sizing:border-box;height:24px;width:100%;min-width:0}',
@@ -1710,7 +1711,7 @@
     '@media (hover:hover){.dwf-rc-stop:hover{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-on-color,var(--dsw-alias-label-on-accent))}}',
     '@media (hover:hover){.dwf-rc-stop{opacity:0;pointer-events:none}.dwf-rc-chip-wrap:hover .dwf-rc-stop,.dwf-rc-stop:focus-visible{opacity:1;pointer-events:auto}.dwf-rc-chip-wrap:hover .dwf-rc-chip-state{opacity:0;transform:scale(.6)}.dwf-rc-chip-wrap:hover .dwf-rc-chip-go{opacity:1;transform:none}.dwf-rc-chip-wrap[data-stoppable]:hover .dwf-rc-chip-go{opacity:0}}',
     '.dwf-rc-stop[aria-busy=true]{opacity:.5;cursor:progress}',
-    '.dwf-rc-avatar{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:16px;height:16px;border-radius:6px;background:var(--dsw-alias-state-idle-primary,var(--dsw-alias-label-tertiary));color:var(--dsw-alias-hovercard-bg,var(--dsw-alias-bg-base))}',
+    '.dwf-rc-avatar{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:16px;height:16px;border-radius:6px;background:var(--dsw-alias-state-idle-primary,var(--dsw-alias-label-tertiary));color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-label-on-accent))}',
     '.dwf-rc-avatar[data-tone="0"]{background:var(--dsw-alias-state-business-primary)}',
     '.dwf-rc-avatar[data-tone="1"]{background:var(--dsw-alias-state-success-primary)}',
     '.dwf-rc-avatar[data-tone="2"]{background:var(--dsw-alias-state-warn-primary)}',
@@ -3066,7 +3067,8 @@
 
   function mountWorkflows(ctx, bridge, React, ReactDOM) {
     const h = React.createElement;
-    const { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore } = React;
+    const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useSyncExternalStore } = React;
+    const useIsoLayoutEffect = useLayoutEffect || useEffect;
 
     ctx.effect(() => ctx.locale.register(WF_NS, WF_DICTS), WF_PLUGIN_ID + ': dictionaries');
     let boundWt = null;
@@ -5010,12 +5012,29 @@
       const [dragging, setDragging] = useState(false);
       const [scrolling, setScrolling] = useState(false);
       const hold = useRef(null);
+      const linkRefs = useRef([]);
+      const [linkSpans, setLinkSpans] = useState([]);
+      const measureLinks = useCallback(() => {
+        const next = [];
+        for (let i = 0; i < phases.length - 1; i += 1) {
+          const el = linkRefs.current[i];
+          if (el && el.offsetWidth > 0) next[i] = { left: el.offsetLeft, width: el.offsetWidth };
+        }
+        setLinkSpans((prev) => {
+          if (prev.length === next.length && next.every((v, idx) => {
+            const p = prev[idx];
+            return Boolean(p) === Boolean(v) && (!v || (p.left === v.left && p.width === v.width));
+          })) return prev;
+          return next;
+        });
+      }, [phases.length]);
       const measure = useCallback(() => {
         const track = trackRef.current;
         if (!track) return;
         const next = { left: track.scrollLeft || 0, client: track.clientWidth || 0, span: track.scrollWidth || 0 };
         setView((prev) => (prev.left === next.left && prev.client === next.client && prev.span === next.span ? prev : next));
-      }, [trackRef]);
+        measureLinks();
+      }, [trackRef, measureLinks]);
       useEffect(() => {
         measure();
         const track = trackRef.current;
@@ -5024,7 +5043,7 @@
         observer.observe(track);
         return () => observer.disconnect();
       }, [measure]);
-      useEffect(measure, [measure, phases, open]);
+      useIsoLayoutEffect(() => { measure(); }, [measure, phases, open]);
       useEffect(() => () => { if (hold.current) clearTimeout(hold.current); }, []);
       const handleScroll = (event) => {
         if (typeof onScroll === 'function') onScroll(event);
@@ -5110,9 +5129,13 @@
               : null),
           !last
             ? h('span', {
-              key: 'rail', className: 'dwf-rc-link', 'aria-hidden': true,
+              key: 'rail',
+              ref: (el) => { linkRefs.current[index] = el; },
+              className: 'dwf-rc-link',
+              'aria-hidden': true,
               'data-deep': cardStarted(phase) && cardStarted(nextPhase) ? '' : undefined,
               'data-parallel': parallelAdj ? '' : undefined,
+              'data-lit': cardStarted(phase) && cardStarted(nextPhase) && linkSpans[index] ? '' : undefined,
             })
             : run.tailStub ? h('span', { key: 'stub', className: 'dwf-rc-stub', 'aria-hidden': true }) : null),
         open && !rolled
@@ -5136,11 +5159,18 @@
         const cur = phases[i];
         const nxt = phases[i + 1];
         if (!cardStarted(cur)) continue;
-        const x1 = lampX(i, inset) + 7;
-        const x2 = lampX(i + 1, inset) - 7;
+        const span = linkSpans[i];
+        const parallelAdj = Boolean(nxt && cur.stage && nxt.stage
+          && (cur.parallel.has(nxt.timelineKey) || nxt.parallel.has(cur.timelineKey)));
+        const x1 = span ? stationX(i, inset) + span.left : lampX(i, inset) + 7;
+        const x2 = span ? Math.min(x1 + span.width, lampX(i + 1, inset) - 7) : lampX(i + 1, inset) - 7;
         if (x2 <= x1) continue;
         if (cardStarted(nxt)) {
-          railSegments.push(h('line', { key: 'lit-' + i, className: 'dwf-rc-lit', x1, y1: railY, x2, y2: railY }));
+          railSegments.push(h('line', {
+            key: 'lit-' + i, className: 'dwf-rc-lit',
+            x1, y1: railY, x2, y2: railY,
+            ...(parallelAdj ? { strokeDasharray: '4 3' } : {}),
+          }));
         }
         if (run.status === 'running' && (cur.status === 'running' || nxt.status === 'running')) {
           railSegments.push(h('line', { key: 'march-' + i, className: 'dwf-rc-march', x1, y1: railY, x2, y2: railY }));

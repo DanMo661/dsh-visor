@@ -112,6 +112,21 @@
 
 v1.0.0 起把原独立的 `dsh-workflows` 完整并入 DSH Visor，并按 ZCode 最新工作流界面继续补齐：
 
+<div align="center">
+  <img src="assets/workflow-hub-light.png" width="49%" alt="浅色主题下的已保存工作流中心" />
+  <img src="assets/workflow-hub-dark.png" width="49%" alt="深色主题下的已保存工作流中心" />
+</div>
+
+<div align="center">
+  <img src="assets/workflow-card-light.png" width="49%" alt="浅色主题下的对话内横向工作流运行卡" />
+  <img src="assets/workflow-card-dark.png" width="49%" alt="深色主题下的对话内横向工作流运行卡" />
+</div>
+
+<div align="center">
+  <img src="assets/workflow-drawer-light.png" width="49%" alt="浅色主题下的活动胶囊与右侧 RunTimeline 时间线抽屉" />
+  <img src="assets/workflow-drawer-dark.png" width="49%" alt="深色主题下的活动胶囊与右侧 RunTimeline 时间线抽屉" />
+</div>
+
 - **已保存工作流中心**：在「自动化任务」旁集成「工作流」页签（页面结构不可用时自动退回独立侧栏入口）。全局工作流置顶、项目工作流随后（带 `当前` 徽标）按双栏卡片网格排布，带最近运行状态 `LastRunBadge` 与参数标签（超出 3 个折叠为 `+N`）。无参项目工作流点「运行」一键直跑；全局或带参工作流弹出运行框并支持 `Run in` 指定目标项目；卡片 `⋯` 菜单支持「移至项目…」、在对话里修订、AI 泛化提升为全局与导出 `.dwf.js`；详情页支持「定义 | 历史」切换与 `MetaEditor` 内联编辑元信息，工具栏支持 `.dwf.js`（零 token 直存）与 `.dwf.ts`（AI 协助移植）导入。
 - **对话内 `WorkflowRunCard` 与 `WorkflowToolView`**：工具调用流式起草阶段时，`WorkflowToolView` 先以 `WorkflowDraftCard` 实时展示探测到的 `phase()` 阶段，一旦正式运行卡挂载或工具结算立即折叠为单行摘要并保留 `[脚本]` 展开开关。`WorkflowRunCard` 采用 ZCode 横向阶段轨道（按 `(title, titleOrdinal)` 分列、重入同一阶段不合并）、并行与回环 SVG 弧线、中性停止态（`cancelled`/`interrupted`/`stopped` 不标红错）、结算统计条（耗时、实时聚合子会话 token 总量、子智能体数、阶段数），以及零消耗一键「保存」气泡（200ms 防抖 `/check-name` 冲突与遮蔽提示 → `已保存` 芯片）。
 - **活动胶囊联动 `RunTimeline` 抽屉**：在输入框上方活动胶囊的「工作流」目录里点击任意运行行，直接拉出右侧 `RunTimeline` 抽屉（带来源徽标、SSE 实时推送、纵向阶段脊柱、点击子智能体药丸打开右侧边栏、运行中可就地停止），点右上「管理」直达工作流中心。

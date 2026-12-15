@@ -112,6 +112,21 @@ The permission trigger at the bottom left takes its color from the active mode: 
 
 Starting in v1.0.0, standalone `dsh-workflows` is absorbed into DSH Visor with full ZCode workflow UI/UX parity:
 
+<div align="center">
+  <img src="assets/workflow-hub-light.png" width="49%" alt="Saved Workflows Hub in light theme" />
+  <img src="assets/workflow-hub-dark.png" width="49%" alt="Saved Workflows Hub in dark theme" />
+</div>
+
+<div align="center">
+  <img src="assets/workflow-card-light.png" width="49%" alt="In-chat horizontal WorkflowRunCard in light theme" />
+  <img src="assets/workflow-card-dark.png" width="49%" alt="In-chat horizontal WorkflowRunCard in dark theme" />
+</div>
+
+<div align="center">
+  <img src="assets/workflow-drawer-light.png" width="49%" alt="RunTimeline side drawer in light theme" />
+  <img src="assets/workflow-drawer-dark.png" width="49%" alt="RunTimeline side drawer in dark theme" />
+</div>
+
 - **Saved Workflows Hub**: integrates a "Workflows" tab next to Automations (automatically falling back to a standalone sidebar entry if the host layout changes). Renders a 2-column grouped card grid with Global workflows pinned on top and Project workflows below (`Current` badge), `LastRunBadge` status/relative time, and argument chips (up to 3 + `+N` overflow). 0-arg project workflows launch in one click without opening `RunDialog`; global or parameterized workflows open `RunDialog` with a `Run in` workspace picker. The `⋯` menu supports `Move to project…`, `Revise in chat`, Copy / AI `Generalize to global`, and `.dwf.js` export; the Detail view switches between `Definition | History` with an inline `MetaEditor`, and the toolbar supports importing `.dwf.js` (0-token direct save) and `.dwf.ts` (AI conversion handoff).
 - **In-chat `WorkflowRunCard` & `WorkflowToolView`**: while a workflow call is streaming, `WorkflowToolView` displays a live `WorkflowDraftCard` with detected `phase()` pills, then collapses into a 1-line summary with a `[Script]` toggle as soon as the run card mounts or settles. `WorkflowRunCard` renders ZCode's horizontal phase track (keyed by `(title, titleOrdinal)` so re-entered phases stay distinct), parallel & re-entry SVG arcs, neutral `cancelled` / `interrupted` / `stopped` styling, settled completion metrics (duration, aggregated child session tokens, subagents, phases), and a 1-click 0-token `Save` popover (200ms debounced `/check-name` conflict/shadowing warnings → `Saved` chip).
 - **Activity Capsule → `RunTimeline` Drawer**: clicking any run in `ActivityCapsule -> WorkflowDirectory` opens the right-side `RunTimeline` drawer (provenance badge, live SSE updates, vertical phase spine, subagent right-sidebar jumps, inline Stop), with a `Manage` shortcut straight to the Workflows Hub.

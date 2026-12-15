@@ -21,7 +21,7 @@ const LIMIT = 150 * 1024; // 每张 PNG 的上限。
 const FIXED = Date.parse('2026-11-29T14:32:00+08:00'); // 页面时钟钉在这里（时区见 withPage）。
 const q = JSON.stringify;
 // README.md / README.en.md 里引用的文件名（不带 .png），收尾时逐个核对。
-const FILES = ['hero-light', 'hero-dark', 'model-picker-light', 'model-picker-dark', 'quota-ring-light', 'quota-ring-dark', 'capsule-live', 'capsule-summary', 'capsule-directory', 'tool-cards', 'permission-modes-light', 'permission-modes-dark'];
+const FILES = ['hero-light', 'hero-dark', 'model-picker-light', 'model-picker-dark', 'quota-ring-light', 'quota-ring-dark', 'capsule-live', 'capsule-summary', 'capsule-directory', 'tool-cards', 'permission-modes-light', 'permission-modes-dark', 'workflow-hub-light', 'workflow-hub-dark', 'workflow-card-light', 'workflow-card-dark', 'workflow-drawer-light', 'workflow-drawer-dark'];
 
 // ---- 示例数据（全是编的）----
 const LINES = ['帮我把 README 的配图重新出一遍，统一成 5:3 的卡片，浅色深色各一套。', '出完逐张检查留白和截断，再跑一遍测试。'];
@@ -128,6 +128,7 @@ async function shoot(page, name, selectors, theme, { minWidth = 0, pad = PAD, st
       const root = document.querySelector(selector);
       if (!root) continue;
       for (const el of root.querySelectorAll('*')) {
+        if (el.tagName === 'INPUT' && el.type === 'file') continue;
         if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis') out.push(el.className + ': ' + el.textContent);
       }
     }
@@ -578,6 +579,400 @@ async function permModes(page, theme) {
   await page.evaluate('window.__shot.zoom(1)');
 }
 
+async function setWorkflowShotStyle(page, css) {
+  await page.evaluate(`(() => {
+    let el = document.getElementById('__wf-shot-style');
+    if (!el) { el = document.createElement('style'); el.id = '__wf-shot-style'; document.head.appendChild(el); }
+    el.textContent = ${q(css)};
+  })()`);
+}
+
+function workflowHubSample() {
+  const iso = (ms) => new Date(ms).toISOString();
+  return {
+    listPayload: {
+      projectRoot: '/workspace/aurora-app',
+      globalRoot: '~/.dsh/workflows',
+      items: [
+        {
+          name: 'release-check',
+          scope: 'global',
+          description: '发布前自动体检：校验版本号与全量测试，生成清单。',
+          whenToUse: '准备发版或打 tag 前执行',
+          args: { branch: { type: 'string', default: 'main' }, tag: { type: 'string' } },
+          valid: true,
+          updatedAt: iso(FIXED - 3600_000),
+          path: '~/.dsh/workflows/release-check.dwf.js',
+        },
+        {
+          name: 'deps-audit',
+          scope: 'global',
+          description: '依赖许可与安全审计：排查许可证与高危漏洞。',
+          whenToUse: '新增或升级依赖后',
+          args: {},
+          valid: true,
+          updatedAt: iso(FIXED - 86400_000),
+          path: '~/.dsh/workflows/deps-audit.dwf.js',
+        },
+        {
+          name: 'code-review-flow',
+          scope: 'project',
+          description: '多代理并发审查：检查安全边界、性能与测试覆盖。',
+          whenToUse: '提交 PR 或合并主干前',
+          args: { target: { type: 'string' }, focus: { type: 'string' }, strict: { type: 'boolean' }, base: { type: 'string' } },
+          valid: true,
+          updatedAt: iso(FIXED - 1800_000),
+          path: '/workspace/aurora-app/.dsh/workflows/code-review-flow.dwf.js',
+        },
+        {
+          name: 'doc-pipeline',
+          scope: 'project',
+          description: '文档成稿与校验：同步双语 README 并核对链接。',
+          whenToUse: '版本功能定稿后更新文档',
+          args: { locale: { type: 'string', default: 'zh-CN' }, checkLinks: { type: 'boolean', default: true } },
+          valid: true,
+          updatedAt: iso(FIXED - 7200_000),
+          path: '/workspace/aurora-app/.dsh/workflows/doc-pipeline.dwf.js',
+        },
+      ],
+    },
+    runsPayload: {
+      items: [
+        {
+          id: 'hub-run-1',
+          runId: 'hub-run-1',
+          name: 'release-check',
+          status: 'completed',
+          source: 'hub',
+          workflowScope: 'global',
+          sessionId: 's1',
+          cwd: '/workspace/aurora-app',
+          args: { branch: 'main' },
+          startedAt: iso(FIXED - 13 * 60_000),
+          endedAt: iso(FIXED - 12 * 60_000),
+        },
+        {
+          id: 'hub-run-2',
+          runId: 'hub-run-2',
+          name: 'code-review-flow',
+          status: 'running',
+          source: 'chat',
+          workflowScope: 'project',
+          sessionId: 's1',
+          cwd: '/workspace/aurora-app',
+          args: { target: 'src/auth', focus: 'security' },
+          startedAt: iso(FIXED - 18_000),
+        },
+        {
+          id: 'hub-run-3',
+          runId: 'hub-run-3',
+          name: 'doc-pipeline',
+          status: 'completed',
+          source: 'command',
+          workflowScope: 'project',
+          sessionId: 's1',
+          cwd: '/workspace/aurora-app',
+          args: { locale: 'zh-CN' },
+          startedAt: iso(FIXED - 2 * 3600_000 - 90_000),
+          endedAt: iso(FIXED - 2 * 3600_000),
+        },
+      ],
+    },
+  };
+}
+
+/** 工作流中心：置顶「全局工作流」+「项目工作流（当前）」双栏卡片网格。 */
+async function workflowHub(page, theme) {
+  const { listPayload, runsPayload } = workflowHubSample();
+  await page.evaluate(`window.__shot.theme(${q(theme)})`);
+  await setWorkflowShotStyle(page, [
+    '#workflows-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}',
+    '#wf-hub{width:840px;height:auto!important;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2),0 1px 2px rgba(13,13,13,.04),0 10px 26px rgba(13,13,13,.07)}',
+    'body[data-ds-dark-theme] #wf-hub{box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l3)}',
+    '#wf-hub .dwf-page{height:auto}',
+    '#wf-hub .dwf-scroll{overflow:visible}',
+    '#wf-hub .dwf-content{max-width:none;padding:0 28px 20px}',
+    '#wf-hub .dwf-heading{padding-top:16px;margin-bottom:12px}',
+    '#wf-hub .dwf-toolbar{margin-bottom:10px}',
+    '#wf-hub .dwf-search{margin-bottom:12px}',
+    '#wf-hub .dwf-hub-groups{gap:14px}',
+    '#wf-hub .dwf-hub-card{padding:12px 14px 10px;gap:6px}',
+    '#wf-hub .dwf-hub-cardDesc{min-height:18px}',
+  ].join(''));
+  await page.evaluate(`(() => {
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/list', { json: ${q(listPayload)} });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { json: ${q(runsPayload)} });
+    window.__h.reset({
+      workspaces: {
+        items: [
+          { id: 'ws1', path: '/workspace/aurora-app', title: 'aurora-app', sessionIds: ['s1'] },
+          { id: 'ws2', path: '/workspace/visor-docs', title: 'visor-docs', sessionIds: [] },
+        ],
+      },
+      sessions: {
+        activeId: 's1',
+        items: [{ id: 's1', active: true }],
+        projectionsBySession: {},
+        byId: { s1: { cwd: '/workspace/aurora-app' } },
+      },
+    });
+    window.__h.wfSpec = { hub: true };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("document.querySelectorAll('#wf-hub .dwf-hub-card').length === 4");
+  await page.evaluate("document.getElementById('wf-hub').style.zoom = '0.92'");
+  await sleep(200);
+  await shoot(page, 'workflow-hub-' + theme, ['#wf-hub'], theme, { pad: PAD * 0.92 });
+  await page.evaluate("document.getElementById('wf-hub').style.zoom = ''");
+}
+
+/** 对话内工作流运行卡：顶部折叠的单行 WorkflowToolView 摘要 + 横向 4 阶段轨道、并行与回环弧线、子智能体状态脸、结算指标条与一键保存按钮。 */
+async function workflowCard(page, theme) {
+  const iso = (ms) => new Date(ms).toISOString();
+  const tl = {
+    runId: 'run-card-shot',
+    name: 'release-audit',
+    status: 'completed',
+    startedAt: iso(FIXED - 138_000),
+    endedAt: iso(FIXED),
+    phases: [
+      {
+        key: 'phase-1',
+        title: '静态门禁',
+        titleOrdinal: 1,
+        startedAt: iso(FIXED - 138_000),
+        endedAt: iso(FIXED - 110_000),
+        agents: [
+          { seq: 1, label: 'lint-gate', childId: 'ch-1', status: 'completed', startedAt: iso(FIXED - 136_000), endedAt: iso(FIXED - 112_000) },
+        ],
+      },
+      {
+        key: 'phase-2',
+        title: '安全审查',
+        titleOrdinal: 1,
+        parallelWith: ['phase-3'],
+        startedAt: iso(FIXED - 110_000),
+        endedAt: iso(FIXED - 46_000),
+        agents: [
+          { seq: 2, label: 'sec-audit', childId: 'ch-2', status: 'completed', startedAt: iso(FIXED - 108_000), endedAt: iso(FIXED - 58_000) },
+          { seq: 3, label: 'dep-check', childId: 'ch-3', status: 'completed', startedAt: iso(FIXED - 106_000), endedAt: iso(FIXED - 52_000) },
+          { seq: 4, label: 'auth-probe', childId: 'ch-6', status: 'completed', startedAt: iso(FIXED - 104_000), endedAt: iso(FIXED - 48_000) },
+        ],
+      },
+      {
+        key: 'phase-3',
+        title: '性能检查',
+        titleOrdinal: 1,
+        parallelWith: ['phase-2'],
+        startedAt: iso(FIXED - 108_000),
+        endedAt: iso(FIXED - 42_000),
+        agents: [
+          { seq: 5, label: 'perf-bench', childId: 'ch-4', status: 'completed', startedAt: iso(FIXED - 105_000), endedAt: iso(FIXED - 44_000) },
+          { seq: 6, label: 'trace-probe', childId: 'ch-5', status: 'cancelled', startedAt: iso(FIXED - 100_000), endedAt: iso(FIXED - 60_000) },
+        ],
+      },
+      {
+        key: 'phase-4',
+        title: '静态门禁',
+        titleOrdinal: 2,
+        startedAt: iso(FIXED - 42_000),
+        endedAt: iso(FIXED),
+        agents: [
+          { seq: 7, label: 'final-verify', childId: 'ch-7', status: 'completed', startedAt: iso(FIXED - 40_000), endedAt: iso(FIXED - 2_000) },
+        ],
+      },
+    ],
+    agents: [],
+    log: [{ t: iso(FIXED - 138_000), message: 'release-audit started' }],
+  };
+  await page.evaluate(`window.__shot.theme(${q(theme)})`);
+  await setWorkflowShotStyle(page, [
+    '#workflows-stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}',
+    '#wf-tool,#wf-card{width:780px}',
+    '#workflows-stage .dwf-rc,#workflows-stage .dwf-tv-summary{margin:0;box-shadow:0 1px 2px rgba(13,13,13,.04),0 8px 24px rgba(13,13,13,.06)}',
+    'body[data-ds-dark-theme] #workflows-stage .dwf-rc,body[data-ds-dark-theme] #workflows-stage .dwf-tv-summary{box-shadow:none}',
+  ].join(''));
+  await page.evaluate(`(() => {
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/timeline', { json: ${q(tl)} });
+    window.__h.fetch.set('/api/dsh-workflows/get', { status: 404, json: { error: { code: 'not_found', message: 'not found' } } });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { json: { items: [] } });
+    window.__h.reset({
+      sessions: {
+        projectionsBySession: {
+          'ch-1': { values: { tokenUsage: { totalTokens: 2800 } } },
+          'ch-2': { values: { tokenUsage: { totalTokens: 4200 } } },
+          'ch-3': { values: { tokenUsage: { totalTokens: 3100 } } },
+          'ch-4': { values: { tokenUsage: { totalTokens: 3900 } } },
+          'ch-5': { values: { tokenUsage: { totalTokens: 1400 } } },
+          'ch-6': { values: { tokenUsage: { totalTokens: 1800 } } },
+          'ch-7': { values: { tokenUsage: { totalTokens: 1200 } } },
+        },
+        byId: { s1: { cwd: '/workspace/aurora-app' } },
+      },
+    });
+    window.__h.wfSpec = {
+      cwd: '/workspace/aurora-app',
+      toolPhase: 'result',
+      toolBlock: {
+        argsRaw: JSON.stringify({
+          meta: { name: 'release-audit', description: '发布前静态门禁与并发审查' },
+          script: "phase('静态门禁');\\nagent('lint-gate');\\nparallel([() => phase('安全审查'), () => phase('性能检查')]);\\nphase('静态门禁');",
+        }),
+        meta: { runId: 'run-card-shot' },
+      },
+      runNode: {
+        id: 'run-card-shot',
+        key: 'run-card-shot',
+        kind: 'workflow-run',
+        data: {
+          name: 'release-audit',
+          status: 'completed',
+          startedAt: ${q(iso(FIXED - 138_000))},
+          endedAt: ${q(iso(FIXED))},
+          phases: [],
+          script: "phase('静态门禁');\\nreturn { ok: true };",
+        },
+      },
+    };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("document.querySelectorAll('#wf-card .dwf-rc-col').length === 4 && Boolean(document.querySelector('#wf-tool .dwf-tv-summary'))");
+  // 默认已结算卡片收起轨道，点击展开按钮展示横向阶段轨道与弧线。
+  await page.evaluate("if (!document.querySelector('#wf-card .dwf-rc[data-open]')) document.querySelector('#wf-card .dwf-rc-toggle').click()");
+  await sleep(450);
+  await shoot(page, 'workflow-card-' + theme, ['#wf-tool', '#wf-card'], theme, {
+    still: 1800,
+    async before(p) {
+      const overflow = await p.evaluate("(() => { const t = document.querySelector('#wf-card .dwf-rc-track'); return t ? t.scrollWidth > t.clientWidth + 1 : false; })()");
+      if (overflow) throw new Error('workflow-card-' + theme + ': phase track overflows horizontally');
+    },
+  });
+}
+
+/** 右侧 RunTimelineDrawer 抽屉：来源徽标、就地停止按钮、纵向阶段脊柱（发光运行灯）、可点击子智能体药丸、参数摘要与运行日志。 */
+async function workflowDrawer(page, theme) {
+  const { listPayload, runsPayload } = workflowHubSample();
+  // 背景只放 1 个全局 + 1 个项目工作流（左列完整可见、不被抽屉腰斩）。
+  const bgListPayload = {
+    ...listPayload,
+    items: [listPayload.items[0], listPayload.items[2]],
+  };
+  const iso = (ms) => new Date(ms).toISOString();
+  const drawerRun = {
+    id: 'run-drawer-shot',
+    runId: 'run-drawer-shot',
+    name: 'code-review-flow',
+    status: 'running',
+    source: 'hub',
+    workflowScope: 'project',
+    sessionId: 's1',
+    cwd: '/workspace/aurora-app',
+    args: { target: 'src/auth', focus: 'security' },
+    startedAt: iso(FIXED - 46_000),
+  };
+  const tl = {
+    runId: 'run-drawer-shot',
+    name: 'code-review-flow',
+    status: 'running',
+    startedAt: iso(FIXED - 46_000),
+    phases: [
+      {
+        key: 'phase-1',
+        title: '改动侦察与依赖梳理',
+        titleOrdinal: 1,
+        startedAt: iso(FIXED - 45_000),
+        endedAt: iso(FIXED - 32_000),
+        agents: [
+          { seq: 1, label: 'diff-scout', childId: 'ch-d1', status: 'completed', startedAt: iso(FIXED - 44_000), endedAt: iso(FIXED - 33_000) },
+        ],
+      },
+      {
+        key: 'phase-2',
+        title: '并发安全审查',
+        titleOrdinal: 1,
+        startedAt: iso(FIXED - 32_000),
+        agents: [
+          { seq: 2, label: 'sec-audit', childId: 'ch-d2', status: 'completed', startedAt: iso(FIXED - 31_000), endedAt: iso(FIXED - 13_000) },
+          { seq: 3, label: 'auth-probe', childId: 'ch-d3', status: 'running', startedAt: iso(FIXED - 29_000) },
+        ],
+      },
+    ],
+    agents: [],
+    log: [
+      { t: iso(FIXED - 45_000), message: '已启动 code-review-flow（target=src/auth）' },
+      { t: iso(FIXED - 33_000), message: 'diff-scout 完成，命中 12 个鉴权变更文件' },
+    ],
+  };
+  await page.evaluate(`window.__shot.theme(${q(theme)})`);
+  await setWorkflowShotStyle(page, [
+    '#workflows-stage{position:fixed;left:370px;top:308px;width:860px;height:484px;border-radius:16px;overflow:hidden}',
+    '#wf-hub{width:100%;height:100%!important}',
+    '#wf-hub .dwf-page{height:100%}',
+    '#wf-hub .dwf-scroll{overflow:hidden}',
+    '#wf-hub .dwf-content{max-width:none;padding:0 22px 16px}',
+    '#wf-hub .dwf-heading{padding-top:14px;margin-bottom:10px}',
+    '#wf-hub .dwf-toolbar{margin-bottom:8px}',
+    '#wf-hub .dwf-search{margin-bottom:10px}',
+    '#wf-hub .dwf-hub-groups{gap:10px}',
+    '#wf-hub .dwf-hub-card{padding:10px 12px 8px;gap:5px}',
+    '#wf-hub .dwf-hub-cardDesc{min-height:18px}',
+    '.dwf-drawer-backdrop{left:370px;top:308px;right:auto;bottom:auto;width:860px;height:484px;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2),0 1px 2px rgba(13,13,13,.04),0 8px 20px rgba(13,13,13,.06)}',
+    'body[data-ds-dark-theme] .dwf-drawer-backdrop{box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l3)}',
+    '.dwf-drawer-panel{width:430px}',
+    '.dwf-drawer-provenance{padding:10px 18px}',
+    '.dwf-drawer-panel .dwf-detailBar{--dwf-gutter:18px}',
+    '.dwf-drawer-panel .dwf-detailScroll{--dwf-gutter:18px;padding:14px 18px 18px}',
+  ].join(''));
+  await page.evaluate(`(() => {
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/list', { json: ${q(bgListPayload)} });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { json: ${q({ items: [drawerRun, ...runsPayload.items.filter((r) => r.runId !== 'hub-run-2')] })} });
+    window.__h.fetch.set('/api/dsh-workflows/timeline', { json: ${q(tl)} });
+    window.__h.fetch.set('/api/dsh-workflows/get', { status: 404, json: { error: { code: 'not_found', message: 'not found' } } });
+    const turns = new Map([[1, { turn: 1, start: { time: ${FIXED} - 60_000 }, status: 'open' }]]);
+    const nodes = new Map([
+      ['u1', { kind: 'user', data: { kind: 'user' }, location: { kind: 'turn', turn: turns.get(1) } }],
+      ['wf1', { id: 'run-drawer-shot', kind: 'workflow-run', data: { runId: 'run-drawer-shot', name: 'code-review-flow', status: 'running', phases: [] }, location: { kind: 'turn', turn: turns.get(1) } }],
+    ]);
+    window.__h.reset({
+      workspaces: {
+        items: [
+          { id: 'ws1', path: '/workspace/aurora-app', title: 'aurora-app', sessionIds: ['s1'] },
+          { id: 'ws2', path: '/workspace/visor-docs', title: 'visor-docs', sessionIds: [] },
+        ],
+      },
+      sessions: {
+        activeId: 's1',
+        items: [{ id: 's1', active: true }],
+        projectionsBySession: { s1: { values: { subagentCatalog: [] } } },
+        byId: { s1: { cwd: '/workspace/aurora-app' } },
+      },
+      statuses: new Map([['s1', { running: true }]]),
+      conversation: { views: new Map([['chat', { order: ['u1', 'wf1'], nodes, timeline: { turnOrder: [1], turns } }]]) },
+    });
+    window.__h.wfSpec = { dock: true };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("Boolean(document.querySelector('#dock .dsc-capsule'))");
+  await page.evaluate("document.querySelector('#dock .dsc-capsule').click()");
+  await page.waitFor("Boolean(document.querySelector('.dsc-popover [data-dsc-directory=\"workflows\"]'))");
+  await page.evaluate("document.querySelector('.dsc-popover [data-dsc-directory=\"workflows\"]').click()");
+  await page.waitFor("Boolean(document.querySelector('.dsc-popover .dwf-dir-manage'))");
+  await page.evaluate("(() => { const hit = Array.from(document.querySelectorAll('.dsc-popover .dsc-item-hit')).find((el) => (el.getAttribute('aria-label') || '').includes('code-review-flow')); if (hit) hit.click(); })()");
+  await page.waitFor("Boolean(document.querySelector('.dwf-drawer-panel .dwf-timelineSpine'))");
+  // 再把背后换成 WorkflowsPage（drawerStore 跨 mount 保持打开），使左侧呈现工作流中心半透底。
+  await page.evaluate("window.__h.wfSpec = { hub: true }; window.__h.mount('workflows')");
+  await page.waitFor("document.querySelectorAll('#wf-hub .dwf-hub-card').length === 2 && Boolean(document.querySelector('.dwf-drawer-panel .dwf-timelineSpine'))");
+  await page.evaluate("['#workflows-stage', '.dwf-drawer-backdrop'].forEach((s) => { const el = document.querySelector(s); if (el) el.style.zoom = '0.85'; })");
+  await sleep(250);
+  await shoot(page, 'workflow-drawer-' + theme, ['.dwf-drawer-backdrop'], theme, { pad: PAD * 0.85, still: 1800 });
+  await page.evaluate("['#workflows-stage', '.dwf-drawer-backdrop'].forEach((s) => { const el = document.querySelector(s); if (el) el.style.zoom = ''; })");
+  await page.evaluate("(() => { const close = document.querySelector('.dwf-drawer-actions button[aria-label]'); if (close) close.click(); })()");
+  await sleep(60);
+}
+
 (async () => {
   // 输入区一家的图共用一页（模型目录改过一次就都在）。
   if (['hero', 'model-picker', 'quota-ring'].some(wanted)) {
@@ -602,6 +997,20 @@ async function permModes(page, theme) {
   if (wanted('permission-modes')) {
     await withPage(async (page) => {
       for (const theme of ['light', 'dark']) await permModes(page, theme);
+    });
+  }
+  if (['workflow-hub', 'workflow-card', 'workflow-drawer'].some(wanted)) {
+    await withPage(async (page) => {
+      await page.evaluate('window.__h.mockSSE(true)');
+      try {
+        for (const theme of ['light', 'dark']) {
+          if (wanted('workflow-hub')) await workflowHub(page, theme);
+          if (wanted('workflow-card')) await workflowCard(page, theme);
+          if (wanted('workflow-drawer')) await workflowDrawer(page, theme);
+        }
+      } finally {
+        await page.evaluate('window.__h.mockSSE(false)').catch(() => {});
+      }
     });
   }
   if (wanted('showcase')) {
