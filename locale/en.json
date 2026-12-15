@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DSH Visor",
-    "description": "All-in-one workflow orchestration, composer controls, and live telemetry for DeepSeek Harness: ZCode-style saved workflows hub & run cards (/workflow), two-pane model picker with thought-effort slider, colour-coded TPS/cache/cost/context pills with >300 tok/s aurora effect, status capsules and live subagent cards, GLM quota rings, and colored permission modes.",
+    "description": "An all-in-one HUD and ZCode-style workflow suite for DeepSeek Harness: Aurora TPS & cost dock, saved workflows hub & timeline drawer, two-pane model picker with effort slider, GLM quota rings, status capsules, and colored permission modes.",
     "detail": "docs/DETAIL.md"
   }
 }

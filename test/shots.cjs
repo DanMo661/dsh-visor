@@ -189,17 +189,16 @@ async function directory(page) {
 }
 
 // ---- 插件市场展示图（docs/preview.svg、docs/preview.zh.svg）----
-// 市场详情页只收一张自包含的 SVG（640×300），里面就一张 2 倍位图。拼四块，全是测试台里的真界面：
-// 底部输入区全貌（上方一行胶囊，卡片底行是权限档位 / 额度圆环 / 模型触发器），右上模型选择面板
-// （右缘贴着模型触发器，像刚点开；去掉团队开关那一行），左上一列子智能体：运行中的调用卡，下面是子智能体目录浮层的顶部
-// （标题行 + 前三行，裁掉的底边抹圆）。左列两块同宽、同一倍率，整列高度贴满输入区上方那条水平带。
+// 市场详情页只收一张自包含的 SVG（640×300），里面就一张 2 倍位图。拼三块，全是测试台里的真界面：
+// 底部输入区全貌（上方状态胶囊 + 中间权限档位 / 额度双环 / 模型触发器 + 下方极光 TPS / 花费 / 缓存命中状态条），
+// 右上双栏模型选择面板（右缘贴着模型触发器，带思考强度滑杆），
+// 左上 ZCode 风格工作流运行卡（3 阶段横向轨道 + 并行弧线 + 子智能体状态脸 + 结算指标与一键保存）。
 // 浅色主题、圆角外透明，明暗页面都能看。
 const DOCS = path.join(__dirname, '..', 'docs');
-// columnGap：左列两块之间的距离；directoryRows：目录浮层留几行；cropRadius：裁口圆角的半径。都是画布像素。
-const SHOWCASE = { width: 640, height: 300, top: 32, side: 24, bottom: 24, gap: 12, stripZoom: 0.76, columnGap: 10, directoryRows: 2, cropRadius: 7 };
-const LINES_EN = ['Redo the README screenshots as 5:3 cards, in a light and a dark set.', 'Check each one for padding and clipping, then run the tests.'];
-// 左列的示例数据：调用卡与 toolCards() 的第一张是同一张（reviewer，运行中 48 秒），名册与 directoryShot() 逐行相同
-// （同 id → 同一种头像颜色）。英文的任务名换成一句短的英文。
+const SHOWCASE = { width: 640, height: 300, top: 14, bottom: 14, gap: 10, stripZoom: 0.76, cardWidth: 590, cardGap: 18 };
+const SHOWCASE_LINES_ZH = ['把发布前检查存成工作流，同时盯住实时 TPS、花费和子智能体进度。'];
+const SHOWCASE_LINES_EN = ['Save the release checklist as a workflow and track live TPS, cost, and subagents.'];
+// 保留常量供其他工具函数使用。
 const CALL_TITLE_EN = 'Check the model panel';
 const DIRECTORY = [
   { id: 'a1', label: 'reviewer', done: true, mode: 'one-shot' },
@@ -309,82 +308,92 @@ function writePreview(name, url) {
 }
 
 async function showcase(page, lang) {
-  const side = SHOWCASE.side;
   await page.evaluate(`window.__h.lang = ${q(lang)}; window.__shot.theme('light')`);
   await directory(page);
 
-  // 1) 输入区全貌：主视觉那套示例数据，缩到 0.76 倍，贴着底边摆。
+  // 1) 输入区全貌：上方状态胶囊 + 中间权限/额度双环/模型触发器 + 下方极光 TPS / 花费 / 缓存 / 上下文状态条，水平居中摆在底边。
   await page.evaluate(`(() => {
+    window.localStorage.clear();
+    window.__h.setPerformanceUsage('detailed');
     const base = window.__fx.agents([Object.assign({}, ${q(REVIEWER)}, { running: true }), Object.assign({}, ${q(TESTER)}, { running: true })]);
-    window.__h.reset({ sessions: base.sessions, statuses: new Map([['s1', { running: true }]].concat(base.pairs)), todos: ${q(TODOS)}, permissions: { currentValue: 'danger-full-access' } });
+    window.__h.reset({
+      sessions: base.sessions,
+      statuses: new Map([['s1', { running: true }]].concat(base.pairs)),
+      todos: ${q(TODOS)},
+      permissions: { currentValue: 'danger-full-access' },
+      sessionStats: { turns: 4, steps: 326, decodeTokens: 33400, decodeMs: 100000 },
+      tokenUsage: { uncachedInputTokens: 500_000, cacheReadTokens: 125_000_000, cacheWriteTokens: 0, outputTokens: 267_500 },
+      modelSelection: { lastUsed: { provider: 'deepseek', model: 'DeepSeek-V4.1-Flash' }, next: null },
+      contextPressure: { projectedTokens: 680, contextWindow: 1000 },
+    });
     window.__h.fetch.set('/api/dsh-visor/quota', { json: ${q(QUOTA)} });
   })()`);
-  await page.evaluate(`window.__h.lang = ${q(lang)}; window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, lines: ${q(lang === 'en' ? LINES_EN : LINES)} }; window.__h.mount('composer')`);
-  await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc'))");
+  await page.evaluate(`window.__h.lang = ${q(lang)}; window.__h.model({ provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' }); window.__h.composerSpec = { width: 780, hud: true, lines: ${q(lang === 'en' ? SHOWCASE_LINES_EN : SHOWCASE_LINES_ZH)} }; window.__h.mount('composer')`);
+  await page.waitFor("Boolean(document.querySelector('.dsc-quota .dsc-quota-arc')) && Boolean(document.querySelector('.dsc-tps-speed[data-tier=\"ultra\"]'))");
   await page.evaluate(`window.__shot.zoom(${SHOWCASE.stripZoom})`);
   await sleep(250);
   await page.evaluate('window.__shot.still(1800)');
-  const STRIP = 28; // 输入卡片的投影向外留的边。
+  const STRIP = 28;
   const strip = await grab(page, ['#composer'], STRIP);
-  const stripTop = SHOWCASE.height - SHOWCASE.bottom - (strip.height - STRIP * 2); // 主角（胶囊行 + 卡片）的上缘
+  const stripW = strip.width - STRIP * 2;
+  const stripH = strip.height - STRIP * 2;
+  const side = Math.round((SHOWCASE.width - stripW) / 2);
+  const stripTop = SHOWCASE.height - SHOWCASE.bottom - stripH;
   const parts = [{ ...strip, x: side - STRIP, y: stripTop - STRIP }];
   await page.evaluate('window.__shot.zoom(1)');
 
-  // 2) 模型选择面板：右缘贴着模型触发器的右缘，底边离输入区 12，上缘留 32；高度不够就等比缩小。
+  // 2) 右上：双栏模型选择面板 + 思考强度滑杆（右缘与输入区右缘齐平，底边离输入区 gap）。
   await mountComposer(page, { width: 780, dock: false }, { permissions: { currentValue: 'workspace-write' } }, { provider: 'zai-coding-cn', model: 'glm-4.6', reasoningEffort: 'max' });
-  const anchor = await page.evaluate("(() => { const t = document.querySelector('#standard .dsc-modeltrigger').getBoundingClientRect(); const c = document.querySelector('#composer').getBoundingClientRect(); return (t.right - c.left) / c.width; })()");
   await page.evaluate("(() => { const trigger = document.querySelector('#standard .dsc-modeltrigger'); trigger.focus(); trigger.click(); })()");
   await sleep(600);
   await page.evaluate("window.__shot.hide('#composer', true); document.querySelector('.dsc-teamrow').style.display = 'none'; window.__shot.still(1800)");
-  const band = stripTop - SHOWCASE.gap - SHOWCASE.top; // 输入区上方那条水平带的高度
+  const band = stripTop - SHOWCASE.gap - SHOWCASE.top;
   const natural = await page.evaluate("document.querySelector('.dsc-popover').getBoundingClientRect().height");
   await page.evaluate(`document.querySelector('.dsc-popover').style.zoom = ${Math.min(1, band / natural)}`);
   await sleep(150);
-  const PANEL = 36; // 浮层的投影更大，留的边也更大。
+  const PANEL = 36;
   const picker = await grab(page, ['.dsc-popover'], PANEL);
-  const pickerRight = side + anchor * 780 * SHOWCASE.stripZoom;
-  parts.push({ ...picker, x: pickerRight - (picker.width - PANEL * 2) - PANEL, y: stripTop - SHOWCASE.gap - (picker.height - PANEL * 2) - PANEL });
+  const pickerW = picker.width - PANEL * 2;
+  const pickerH = picker.height - PANEL * 2;
+  const pickerRight = side + stripW;
+  const pickerLeft = pickerRight - pickerW;
+  const pickerTop = stripTop - SHOWCASE.gap - pickerH;
+  parts.push({ ...picker, x: pickerLeft - PANEL, y: pickerTop - PANEL });
 
-  // 3) 左上一列（取代原来的权限档位）：子智能体调用卡在上，子智能体目录浮层的顶部在下，左缘贴着输入区。
-  // 3a) 目录浮层：与 capsule-directory 配图同一场景（点开活动胶囊 → 点进子智能体目录），只取到第三行下面。
-  await openDirectory(page, lang);
+  // 3) 左上：ZCode 风格工作流运行卡（横向 3 阶段 + 并行弧线 + 一键保存，填满左侧水平带、底边与模型面板齐平）。
+  await mountShowcaseWorkflowCard(page, lang, SHOWCASE.cardWidth);
   await page.evaluate('window.__shot.still(1800)');
-  // 裁口 = 第三行的下缘 + 浮层自己的下内边距：底下留这一圈，块里最后一行才不贴着裁边。
-  const cut = await page.evaluate(`(() => {
-    const pop = document.querySelector('.dsc-popover');
-    const rows = pop.querySelectorAll('ul.dsc-scroll > li');
-    return rows[${SHOWCASE.directoryRows - 1}].getBoundingClientRect().bottom - pop.getBoundingClientRect().top + parseFloat(getComputedStyle(pop).paddingBottom);
-  })()`);
-  const list = await grab(page, ['.dsc-popover'], PANEL);
-  list.crop = { sx: 0, sy: 0, sw: list.width, sh: list.margin + list.snap.y + cut + list.margin }; // 裁口下面照旧留一圈边（各块四边的 margin 一致），组版时裁掉。
-  // 3b) 调用卡：与 tool-cards 配图同一场景，只挂第一张（运行中）；时间线面板底的宽度改成与浮层相同，两块才同宽、同倍率。
-  await mountCallCard(page, lang, list.width - PANEL * 2);
-  await page.evaluate('window.__shot.still(1800)');
-  const call = await grab(page, ['#toolstack'], PANEL);
+  const wfCard = await grab(page, ['#wf-card'], PANEL);
+  await setWorkflowShotStyle(page, '');
 
-  // 两块同一倍率：本体高度之和缩到 (band - 10)，整列正好贴满水平带；投影留的边跟着一起缩。
-  const scale = (band - SHOWCASE.columnGap) / ((call.height - PANEL * 2) + cut);
+  const wfW = wfCard.width - PANEL * 2;
+  const wfH = wfCard.height - PANEL * 2;
+  const maxWfW = pickerLeft - side - SHOWCASE.cardGap;
+  const scale = Math.min(band / wfH, maxWfW / wfW);
   const margin = PANEL * scale;
-  // 把主角的左上角（不含投影的边）摆到画布的 (side, top)：snap 是主角在截图里偏离整数像素的量，这里扣回去。
-  // 画出去的大小按裁剪后的矩形算（没裁的就是整张截图）。
-  const place = (part, top) => ({ ...part, margin, x: side - margin - part.snap.x * scale, y: top - (PANEL + part.snap.y) * scale, width: (part.crop ? part.crop.sw : part.width) * scale, height: (part.crop ? part.crop.sh : part.height) * scale });
-  const listTop = stripTop - SHOWCASE.gap - cut * scale; // 列的底边与模型面板的底边齐平
-  parts.push(place(call, SHOWCASE.top), { ...place(list, listTop), round: { x: side, y: listTop, width: (list.width - PANEL * 2) * scale, height: cut * scale, radius: SHOWCASE.cropRadius } });
+  const wfScaledW = wfW * scale;
+  const wfScaledH = wfH * scale;
+  const wfTop = stripTop - SHOWCASE.gap - wfScaledH;
+  parts.push({
+    ...wfCard,
+    margin,
+    x: side - margin - wfCard.snap.x * scale,
+    y: wfTop - (PANEL + wfCard.snap.y) * scale,
+    width: wfCard.width * scale,
+    height: wfCard.height * scale,
+  });
 
-  // 量的是主角本身（不含投影留的边）：投影出画布无妨，主角不能出画布，左边一列也不能压到面板上。
-  const [stripPart, pickerPart, callPart, listPart] = parts;
-  if ([callPart, listPart].some((part) => part.x + part.width - part.margin > pickerPart.x + pickerPart.margin)) throw new Error('showcase: the subagent column overlaps the model picker');
+  const [stripPart, pickerPart, wfPart] = parts;
+  if (wfPart.x + wfPart.width - wfPart.margin > pickerPart.x + pickerPart.margin) throw new Error('showcase: the workflow card overlaps the model picker');
   if (parts.some((part) => part.x + part.margin < 0 || part.y + part.margin < 0 || part.x + part.width - part.margin > SHOWCASE.width || part.y + part.height - part.margin > SHOWCASE.height)) throw new Error('showcase: a part falls off the canvas: ' + JSON.stringify(parts.map(({ url, ...rest }) => rest)));
   const url = await page.evaluate(COMPOSE + '(' + q({ width: SHOWCASE.width, height: SHOWCASE.height, scale: SCALE, parts }) + ')');
-  // 各块主角在画布上的位置（x×y×宽×高），出图时核对版面用。
   const r1 = (n) => Math.round(n * 10) / 10;
   const boxes = [
-    ['strip', side, stripTop, strip.width - STRIP * 2, strip.height - STRIP * 2],
-    ['picker', pickerRight - (picker.width - PANEL * 2), stripTop - SHOWCASE.gap - (picker.height - PANEL * 2), picker.width - PANEL * 2, picker.height - PANEL * 2],
-    ['call card', side, SHOWCASE.top, (call.width - PANEL * 2) * scale, (call.height - PANEL * 2) * scale],
-    ['directory', side, listTop, (list.width - PANEL * 2) * scale, cut * scale],
+    ['strip', side, stripTop, stripW, stripH],
+    ['picker', pickerLeft, pickerTop, pickerW, pickerH],
+    ['wf card', side, wfTop, wfScaledW, wfScaledH],
   ];
-  console.log('showcase ' + lang + '  column scale ' + r1(scale * 1000) / 1000 + '  ' + boxes.map(([name, ...box]) => name + ' ' + box.map(r1).join('×')).join('  '));
+  console.log('showcase ' + lang + '  wf scale ' + r1(scale * 1000) / 1000 + '  ' + boxes.map(([name, ...box]) => name + ' ' + box.map(r1).join('×')).join('  '));
   return writePreview(lang === 'en' ? 'preview.svg' : 'preview.zh.svg', url);
 }
 
@@ -437,6 +446,97 @@ async function mountCallCard(page, lang, width) {
     window.__h.mount('tools');
   })()`);
   await sleep(400);
+}
+
+/** 市场展示图用：挂一张精简 3 阶段（1 串行 + 2 并行）的 ZCode 风格工作流运行卡，带并行弧线、子智能体状态脸与一键保存按钮。 */
+async function mountShowcaseWorkflowCard(page, lang, width) {
+  const iso = (ms) => new Date(ms).toISOString();
+  const isEn = lang === 'en';
+  const tl = {
+    runId: 'run-showcase-wf',
+    name: 'release-audit',
+    status: 'completed',
+    startedAt: iso(FIXED - 78_000),
+    endedAt: iso(FIXED),
+    phases: [
+      {
+        key: 'phase-1',
+        title: isEn ? 'Lint Gate' : '静态门禁',
+        titleOrdinal: 1,
+        startedAt: iso(FIXED - 78_000),
+        endedAt: iso(FIXED - 52_000),
+        agents: [
+          { seq: 1, label: 'lint-gate', childId: 'sc-1', status: 'completed', startedAt: iso(FIXED - 76_000), endedAt: iso(FIXED - 54_000) },
+        ],
+      },
+      {
+        key: 'phase-2',
+        title: isEn ? 'Security' : '安全审查',
+        titleOrdinal: 1,
+        parallelWith: ['phase-3'],
+        startedAt: iso(FIXED - 52_000),
+        endedAt: iso(FIXED - 6_000),
+        agents: [
+          { seq: 2, label: 'sec-audit', childId: 'sc-2', status: 'completed', startedAt: iso(FIXED - 50_000), endedAt: iso(FIXED - 10_000) },
+        ],
+      },
+      {
+        key: 'phase-3',
+        title: isEn ? 'Perf Check' : '性能检查',
+        titleOrdinal: 1,
+        parallelWith: ['phase-2'],
+        startedAt: iso(FIXED - 50_000),
+        endedAt: iso(FIXED),
+        agents: [
+          { seq: 3, label: 'perf-bench', childId: 'sc-3', status: 'completed', startedAt: iso(FIXED - 48_000), endedAt: iso(FIXED - 2_000) },
+        ],
+      },
+    ],
+    agents: [],
+    log: [{ t: iso(FIXED - 78_000), message: 'release-audit started' }],
+  };
+  await setWorkflowShotStyle(page, [
+    '#workflows-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}',
+    `#wf-card{width:${width}px}`,
+    '#workflows-stage .dwf-rc{margin:0;box-shadow:0 1px 2px rgba(13,13,13,.04),0 10px 28px rgba(13,13,13,.08)}',
+  ].join(''));
+  await page.evaluate(`window.__h.lang = ${q(lang)}; (() => {
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/timeline', { json: ${q(tl)} });
+    window.__h.fetch.set('/api/dsh-workflows/get', { status: 404, json: { error: { code: 'not_found', message: 'not found' } } });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { json: { items: [] } });
+    window.__h.reset({
+      sessions: {
+        projectionsBySession: {
+          'sc-1': { values: { tokenUsage: { totalTokens: 2800 } } },
+          'sc-2': { values: { tokenUsage: { totalTokens: 4200 } } },
+          'sc-3': { values: { tokenUsage: { totalTokens: 3100 } } },
+          'sc-4': { values: { tokenUsage: { totalTokens: 3900 } } },
+        },
+        byId: { s1: { cwd: '/workspace/aurora-app' } },
+      },
+    });
+    window.__h.wfSpec = {
+      cwd: '/workspace/aurora-app',
+      runNode: {
+        id: 'run-showcase-wf',
+        key: 'run-showcase-wf',
+        kind: 'workflow-run',
+        data: {
+          name: 'release-audit',
+          status: 'completed',
+          startedAt: ${q(iso(FIXED - 78_000))},
+          endedAt: ${q(iso(FIXED))},
+          phases: [],
+          script: "phase('lint');\\nreturn { ok: true };",
+        },
+      },
+    };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("document.querySelectorAll('#wf-card .dwf-rc-col').length === 3");
+  await page.evaluate("if (!document.querySelector('#wf-card .dwf-rc[data-open]')) document.querySelector('#wf-card .dwf-rc-toggle').click()");
+  await sleep(350);
 }
 
 // ---- 各张图 ----

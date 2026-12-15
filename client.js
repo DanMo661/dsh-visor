@@ -7033,7 +7033,7 @@
         dispose = ctx.slots.inject(CARD_SLOT, () => {
           const before = seatHolder();
           const unregister = ctx.slots.register(
-            { name: CARD_SLOT, key: CARD_KEY, priority: -1, locale: WF_NS, inject },
+            { name: CARD_SLOT, key: CARD_KEY, priority: -2, locale: WF_NS, inject },
             component,
           );
           const after = seatHolder();
@@ -7065,7 +7065,7 @@
         disposeTool = null;
       };
       disposeTool = ctx.slots.register(
-        { name: 'tool.call.toolview', key: 'workflow', priority: -1, locale: WF_NS },
+        { name: 'tool.call.toolview', key: 'workflow', priority: -2, locale: WF_NS },
         (props) => h(RunCardBoundary, { abdicate }, h(WorkflowToolView, props)),
       );
       return () => { if (typeof disposeTool === 'function') disposeTool(); };
@@ -7089,7 +7089,7 @@
       entryWhy = why;
       if (sidebarEntry) return;
       sidebarEntry = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register(
-        { name: 'sidebar.panellist', id: WF_PANEL, order: 11, locale: WF_NS, label: () => wt('panel') },
+        { name: 'sidebar.panellist', id: WF_PANEL, order: 11, priority: -2, locale: WF_NS, label: () => wt('panel') },
         PanelIcon,
       ));
     };
@@ -7170,7 +7170,7 @@
       }
     };
     const inject = () => ({ onModeChange, reportSidebar, officialTitle, integratorMode });
-    ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: WF_PANEL, locale: WF_NS, inject }, WorkflowsPage));
+    ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: WF_PANEL, priority: -2, locale: WF_NS, inject }, WorkflowsPage));
     ctx.slots.inject('shell.overlay', () => ctx.slots.register(
       { name: 'shell.overlay', id: WF_PLUGIN_ID + '-integrator', order: 100, locale: WF_NS, inject },
       SchedulesIntegrator,

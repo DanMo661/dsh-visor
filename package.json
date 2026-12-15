@@ -1,7 +1,7 @@
 {
   "name": "dsh-visor",
   "version": "1.0.0",
-  "description": "DSH Visor · 给 DeepSeek Harness 的一体化增强插件：ZCode 风格已保存工作流中心与实时运行卡（/workflow）、双栏模型面板与思考强度滑杆、极光 TPS / 缓存命中 / 本会话花费 / 上下文告警状态条、子智能体状态胶囊与实时卡片、GLM 额度双环、权限模式配色。 All-in-one UI, workflow orchestration, and live telemetry for DeepSeek Harness: ZCode-style saved workflows hub & run cards (/workflow), two-pane model picker with thought-effort slider, colour-coded TPS/cache/cost/context dock with >300 aurora effect, status capsules and live subagent cards, GLM quota rings, and permission mode colors.",
+  "description": "DSH Visor · 给 DeepSeek Harness 装上一块趁手的仪表盘，并集成 ZCode 风格工作流（极光 TPS / 花费 / 缓存状态条、工作流中心与时间线抽屉、双栏模型与思考滑杆、GLM 额度双环、状态胶囊与权限配色）。 All-in-one HUD and ZCode-style workflow suite for DeepSeek Harness.",
   "keywords": [
     "dsh",
     "dsh-plugin",
