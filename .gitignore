@@ -12,5 +12,7 @@ test/shots/
 
 test/profile-*/
 
-# 小红书配图：由 promo/xiaohongshu/make.cjs 从 assets/ 生成，发布素材不入库
+# 小红书配图与宣传视频：由 promo/ 脚本从 assets/ 生成，大体积成品不入库
 promo/**/*.png
+promo/**/*.mp4
+promo/**/*.wav
