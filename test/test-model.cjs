@@ -118,6 +118,8 @@ const { motion } = require('./motion.cjs');
     await openPanel();
     const geo = await page.evaluate("({ pop: window.__h.rect('.dsc-popover'), trig: window.__h.rect('#model .dsc-modeltrigger'), send: window.__h.rect('#send'), vw: innerWidth })");
     check('panel floats above the trigger; the trigger sits right before the send button (right-anchored) and the panel is unclamped (a horizontal shift would be visible)', geo.pop.left > 12 && geo.pop.left + geo.pop.width < geo.vw - 13 && Math.abs(geo.trig.top - (geo.pop.top + geo.pop.height) - 8) <= 1 && Math.abs(geo.send.left - (geo.trig.left + geo.trig.width) - 12) <= 1, geo);
+    const compact = await page.evaluate("(() => { const p = document.querySelector('.dsc-popover').getBoundingClientRect(); const side = document.querySelector('.dsc-modelpop-side').getBoundingClientRect(); const main = document.querySelector('.dsc-modelpop-main').getBoundingClientRect(); return { width: Math.round(p.width), height: Math.round(p.height), side: Math.round(side.width), main: Math.round(main.width), sideOverflow: document.querySelector('.dsc-modelpop-side').scrollWidth > document.querySelector('.dsc-modelpop-side').clientWidth }; })()");
+    check('model panel stays at native-menu scale (≤ 280px wide, not the old 347px) and its two columns fit', compact.width >= 240 && compact.width <= 280 && compact.height <= 220 && compact.side === 104 && compact.main > 100 && !compact.sideOverflow, compact);
 
     // 切到名字更长的模型（GLM-5.4 → GLM-5.3-FlashX，触发器向左变宽）；行先聚焦再点，提交期间焦点不能丢。
     // 提交在途时再点另一行：必须被点击守卫拦住，不重复提交。
