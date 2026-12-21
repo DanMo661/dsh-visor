@@ -6,7 +6,7 @@
 
 给 DeepSeek Harness 装上一块趁手的仪表盘，顺手把 ZCode 那套工作流也搬了过来。
 
-[![Version](https://img.shields.io/badge/version-1.0.0-4D6BFE?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-1.0.2-4D6BFE?style=flat-square)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#几点说明)
 
@@ -43,9 +43,10 @@
   <img src="assets/tps-hud-compact.png" width="49%" alt="深色简洁模式：268 tok/s 紫档与红档上下文提醒" />
 </div>
 
-- **滚动吐字速度**：只算最近 20 次已完成采样的解码速率（不含首字等待），聊到上百轮也不会被早期的历史速度拖住；冲过 `300 tok/s` 会触发流动极光和星屑，并按会话记在本地，刷新页面接着用。
-- **花费、缓存与上下文**：本会话估算花费、总 token、缓存命中和上下文占比都在同一行排开，超阈值自动换色提醒。
-- **简洁 / 详细自适应**：实时跟着原生 `ui-chat.performanceUsage` 设置切换——切到简洁模式只收起轮次和步数，速度、花费、总 token、缓存和上下文照常保留。
+- **滚动吐字速度**：只算最近 20 次已完成采样的解码速率（不含首字等待），聊到上百轮也不会被早期的历史速度拖住；冲过 `300 tok/s` 会触发流动极光和星屑，并按会话记在本地（自动滚动保留最近 60 个会话），刷新页面接着用。
+- **花费、缓存与上下文**：本会话估算花费、总 token、缓存命中和上下文占比都在同一行排开，超阈值自动换色提醒；宽窄屏自动适配且不会出现重复币符。
+- **点击展开详情浮层**：点击统计组或 Token 组胶囊即可原地向上弹出原生风格详情浮层——分别展示**会话统计**（模型用时、工具用时、平均首字 TTFT、近期与全程平均 TPS、估算花费、当前模型与单行费率/无价目说明）与 **Token 用量**（缓存命中率、未缓存输入、缓存读取/写入、输出与推理 token 明细）；两组浮层鼠标与键盘互斥切换，支持 `Esc` 与外点关闭。
+- **简洁 / 详细自适应**：实时跟着原生 `ui-chat.performanceUsage` 设置切换——切到简洁模式只收起轮次和步数，速度、花费、总 token、缓存、上下文与点击详情浮层照常可用。
 
 <details>
 <summary>查看色阶阈值与计价说明</summary>
@@ -179,7 +180,7 @@ dsh plugin --profile desktop add github:DanMo661/dsh-visor
 
 装完重启 DSH 并刷新页面即可，禁用或卸载后所有改动自动还原。
 
-> **升级提示**：如果之前装过旧名 `dsh-zui`、`dsh-tps-aurora` 或独立的 `dsh-workflows`，启用 `dsh-visor v1.0.0` 前请先把它们禁用或卸载，避免重复占槽位和 `/workflow` 命令。
+> **升级提示**：如果之前装过旧名 `dsh-zui`、`dsh-tps-aurora` 或独立的 `dsh-workflows`，启用 `dsh-visor v1.0.2` 前请先把它们禁用或卸载，避免重复占槽位和 `/workflow` 命令。
 
 ---
 

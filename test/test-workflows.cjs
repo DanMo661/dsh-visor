@@ -180,7 +180,7 @@ function runPureWorkflowLogicChecks() {
 
   // 6. isValidWorkflowName & sanitizeWorkflowSlug
   check(
-    'isValidWorkflowName accepts ZCode names and rejects traversal / trailing dots / Windows reserved names',
+    'isValidWorkflowName accepts ZCode names and rejects traversal / trailing dots / Windows reserved names (including dotted)',
     wf.isValidWorkflowName('My_Flow.v2') === true
       && wf.isValidWorkflowName('code-review') === true
       && wf.isValidWorkflowName('..') === false
@@ -188,13 +188,18 @@ function runPureWorkflowLogicChecks() {
       && wf.isValidWorkflowName('bad.') === false
       && wf.isValidWorkflowName('.hidden') === false
       && wf.isValidWorkflowName('CON') === false
+      && wf.isValidWorkflowName('con.foo') === false
       && wf.isValidWorkflowName('nul') === false
-      && wf.isValidWorkflowName('com1') === false,
+      && wf.isValidWorkflowName('nul.dwf') === false
+      && wf.isValidWorkflowName('com1') === false
+      && wf.isValidWorkflowName('COM1.v2') === false
+      && wf.isValidWorkflowName('lpt9.test') === false,
   );
   check(
     'sanitizeWorkflowSlug normalizes unsafe names cleanly',
     wf.sanitizeWorkflowSlug('  My Flow.v2!! ') === 'my-flow.v2'
       && wf.sanitizeWorkflowSlug('CON') === 'workflow'
+      && wf.sanitizeWorkflowSlug('con.foo') === 'workflow'
       && wf.sanitizeWorkflowSlug('..') === 'workflow'
       && wf.sanitizeWorkflowSlug('') === 'workflow',
   );
@@ -286,11 +291,15 @@ async function runWorkflowCardAndSaveTests(page) {
 
   const card = await page.evaluate(`(() => {
     const rc = document.querySelector('.dwf-rc');
-    const cols = Array.from(rc.querySelectorAll('.dwf-rc-col')).map((el) => ({
-      title: el.querySelector('.dwf-rc-phase-name')?.textContent,
-      status: el.dataset.status,
-      lampBg: getComputedStyle(el.querySelector('.dwf-rc-lamp')).backgroundColor,
-    }));
+    const cols = Array.from(rc.querySelectorAll('.dwf-rc-col')).map((el) => {
+      const lamp = el.querySelector('.dwf-rc-lamp');
+      return {
+        title: el.querySelector('.dwf-rc-phase-name')?.textContent,
+        status: el.dataset.status,
+        lampBg: getComputedStyle(lamp).backgroundColor,
+        lampBeforeOpacity: getComputedStyle(lamp, '::before').opacity,
+      };
+    });
     const arcs = Array.from(rc.querySelectorAll('.dwf-rc-arcs .dwf-rc-arc')).map((el) => el.getAttribute('d'));
     const lits = rc.querySelectorAll('.dwf-rc-arcs .dwf-rc-lit').length;
     const avatars = Array.from(rc.querySelectorAll('.dwf-rc-avatar')).map((el) => el.dataset.face);
@@ -310,12 +319,13 @@ async function runWorkflowCardAndSaveTests(page) {
     card.cols,
   );
   check(
-    'WorkflowRunCard renders cancelled state neutrally (no failed X eyes, neutral hollow lamp, non-error status)',
+    'WorkflowRunCard renders cancelled state neutrally (no failed X eyes, distinct stopped lamp mark, non-error status)',
     card.runStatus === 'cancelled'
       && card.statusText.includes('已停止')
       && card.statusBg === 'rgba(0, 0, 0, 0)'
       && card.cols[2].status === 'stopped'
       && card.cols[2].lampBg === 'rgba(0, 0, 0, 0)'
+      && card.cols[2].lampBeforeOpacity === '1'
       && card.failedChips === 0
       && card.avatars.includes('stopped')
       && !card.avatars.includes('failed'),
@@ -936,6 +946,57 @@ async function runSidebarClickThroughTests(page) {
   );
 }
 
+async function runSchedulesIntegratorRemountTests(page) {
+  await page.evaluate(`(() => {
+    window.__h.lang = 'zh';
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/list', { json: { items: [], globalDir: '/home/.dsh/workflows', projectDir: null } });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { json: { items: [] } });
+    const oldHost = document.getElementById('wf-sched-host');
+    if (oldHost) oldHost.remove();
+    const host = document.createElement('div');
+    host.id = 'wf-sched-host';
+    host.innerHTML = '<section data-testid="task-manager-page"><div class="pane"><div class="content"><div class="row"><h1>自动化任务</h1><div class="actions"></div></div><div class="list-v1"></div></div></div></section>';
+    document.body.appendChild(host);
+    window.__h.wfSpec = { activePanelId: 'schedules' };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("Boolean(document.querySelector('#wf-sched-host #dwf-tab-workflows'))");
+  await sleep(60);
+
+  // Remount task-manager-page with brand-new section/row/content DOM nodes, then mutate new content
+  await page.evaluate(`(() => {
+    const host = document.getElementById('wf-sched-host');
+    host.innerHTML = '<section data-testid="task-manager-page"><div class="pane"><div class="content"><div class="row"><h1>自动化任务</h1><div class="actions"></div></div><div class="list-v2"></div></div></div></section>';
+  })()`);
+  await page.waitFor("Boolean(document.querySelector('#wf-sched-host .list-v2[data-dwf-official]'))");
+  await page.evaluate(`(() => {
+    const content = document.querySelector('#wf-sched-host .content');
+    const added = document.createElement('div');
+    added.className = 'list-v2-added';
+    content.appendChild(added);
+  })()`);
+  await sleep(80);
+  const remount = await page.evaluate(`(() => {
+    const tab = document.querySelector('#wf-sched-host #dwf-tab-workflows');
+    const added = document.querySelector('#wf-sched-host .list-v2-added');
+    const sec = document.querySelector('#wf-sched-host section[data-testid="task-manager-page"]');
+    const res = {
+      hasTab: Boolean(tab),
+      integrated: Boolean(sec && sec.hasAttribute('data-dwf-integrated')),
+      addedMarked: Boolean(added && added.hasAttribute('data-dwf-official')),
+    };
+    const host = document.getElementById('wf-sched-host');
+    if (host) host.remove();
+    return res;
+  })()`);
+  check(
+    'SchedulesIntegrator re-attaches MutationObserver after host remounts task-manager-page (V9 regression)',
+    remount.hasTab && remount.integrated && remount.addedMarked,
+    remount,
+  );
+}
+
 (async () => {
   runPureWorkflowLogicChecks();
 
@@ -946,6 +1007,7 @@ async function runSidebarClickThroughTests(page) {
     await runDirectoryAndDrawerTests(page);
     await runWorkflowsHubTests(page);
     await runSidebarClickThroughTests(page);
+    await runSchedulesIntegratorRemountTests(page);
   } finally {
     await page.evaluate('window.__h.mockSSE(false)').catch(() => {});
     await finish(page, 'workflows');

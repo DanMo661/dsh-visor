@@ -93,6 +93,8 @@ test('metaeditor: a bad meta is refused before the file is read', (t) => {
   refuse({ description: 'x', args: { n: { type: 'list' } } }, zh('header.badType', { name: 'n', value: 'list' }))
   refuse({ description: 'x', args: { n: { required: 'yes' } } }, zh('header.badRequired', { name: 'n', value: 'yes' }))
   refuse({ description: 'x', args: { n: { description: 3 } } }, zh('err.metaArgDescription', { name: 'n' }))
+  refuse({ description: 'x', args: { j: { type: 'json', default: { note: 'bad */ end' } } } }, zh('err.metaBlockEnd', { field: 'args.j.default' }))
+  refuse({ description: 'x', args: { a: { type: 'json', default: ['ok', '*/'] } } }, zh('err.metaBlockEnd', { field: 'args.a.default' }))
   assert.equal(fs.readFileSync(file, 'utf8'), before)
   // A missing or unknown workflow is not_found; a name that breaks the rule is invalid_name.
   assert.throws(() => updateMeta({ store, cwd: project, name: 'nope', meta: meta(), t: zh }), (error) => error.code === 'not_found')

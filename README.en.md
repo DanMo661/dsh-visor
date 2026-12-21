@@ -6,7 +6,7 @@
 
 A cleaner cockpit and ZCode-style workflow workbench for DeepSeek Harness.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-4D6BFE?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-1.0.2-4D6BFE?style=flat-square)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#notes)
 
@@ -43,9 +43,10 @@ Replaces the native footer stats with a unified pill strip and wraps the adjacen
   <img src="assets/tps-hud-compact.png" width="49%" alt="Dark compact mode: 268 tok/s violet tier with red context alert" />
 </div>
 
-- **Rolling decode speed**: token-weighted decode rate over the latest 20 completed turns (excluding TTFT), so long sessions stay responsive. Crossing `300 tok/s` triggers a flowing aurora ribbon with sparks; samples persist per session in `localStorage`.
-- **Cost, cache & context**: estimated session cost, total tokens, cache hit rate, and context pressure sit cleanly on one row and shift color past thresholds.
-- **Compact / detailed aware**: tracks native `ui-chat.performanceUsage` live—compact mode folds turns/steps while keeping speed, cost, total tokens, cache hit, and context visible.
+- **Rolling decode speed**: token-weighted decode rate over the latest 20 completed turns (excluding TTFT), so long sessions stay responsive. Crossing `300 tok/s` triggers a flowing aurora ribbon with sparks; samples persist per session in `localStorage` (capped to the 60 most recent sessions).
+- **Cost, cache & context**: estimated session cost, total tokens, cache hit rate, and context pressure sit cleanly on one row and shift color past thresholds without duplicating currency symbols on narrow viewports.
+- **Click-to-inspect detail popovers**: clicking either the activity group or token group opens a crisp anchored detail popover—**Session statistics** (LLM/tool time, avg TTFT, recent & whole-session TPS, estimated cost, model, and single-line pricing/unpriced note) and **Token usage** (cache hit rate, uncached input, cache read/write, output, and reasoning breakdown)—with mouse & keyboard mutual exclusion plus `Esc`/outside-click dismiss.
+- **Compact / detailed aware**: tracks native `ui-chat.performanceUsage` live—compact mode folds turns/steps while keeping speed, cost, total tokens, cache hit, context, and detail popovers available.
 
 <details>
 <summary>Thresholds & pricing notes</summary>
@@ -179,7 +180,7 @@ dsh plugin --profile desktop add github:DanMo661/dsh-visor
 
 Restart DSH and reload after installing. Disabling or uninstalling restores the stock UI cleanly.
 
-> **Upgrading from earlier standalone plugins**: if you previously installed `dsh-zui`, `dsh-tps-aurora`, or standalone `dsh-workflows`, disable or uninstall them before enabling `dsh-visor v1.0.0` so they don't compete for slots or `/workflow`.
+> **Upgrading from earlier standalone plugins**: if you previously installed `dsh-zui`, `dsh-tps-aurora`, or standalone `dsh-workflows`, disable or uninstall them before enabling `dsh-visor v1.0.2` so they don't compete for slots or `/workflow`.
 
 ---
 

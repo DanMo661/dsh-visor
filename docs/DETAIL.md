@@ -4,7 +4,7 @@ Everything you keep glancing at while coding in DeepSeek Harness—output speed,
 
 ### Live Composer HUD & Controls
 
-- **Aurora Telemetry Dock**: live rolling decode speed (triggering a seamless aurora ribbon above 300 tok/s), estimated session cost, total tokens, cache hit rate, and context occupancy alerts right beneath the input box—respecting DSH's compact / detailed setting.
+- **Aurora Telemetry Dock**: live rolling decode speed (triggering a seamless aurora ribbon above 300 tok/s), estimated session cost, total tokens, cache hit rate, and context occupancy alerts right beneath the input box—click either capsule group to inspect **Session statistics** (LLM/tool time, TTFT, TPS, pricing note) or **Token usage** breakdown popovers, respecting DSH's compact / detailed setting.
 - **Two-Pane Model Picker & Effort Slider**: pick providers on the left and models on the right without layout jitter, with thought effort and team-mode controls tucked into the footer.
 - **GLM Quota Dual-Ring**: concentric 5-hour and weekly rings appear automatically on GLM Coding Plan with reset countdowns on hover, and stay hidden on other providers.
 - **Status Capsules & Colored Permissions**: live todo progress and active subagent pills sit cleanly above the composer (with elapsed time, active model, one-click stop, and a settled summary after completion), while permission modes use distinct color accents so elevated access stands out immediately.

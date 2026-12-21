@@ -216,6 +216,8 @@
       'tps.dialog.durationHour': '{hours} 小时 {minutes} 分',
       'tps.dialog.activityAria': '会话统计：{counts}，点击查看详情',
       'tps.dialog.usageAria': 'Token 用量：{total}，点击查看详情',
+      'tps.dialog.rateNote': '{period} · 单价 ¥/M：入 {input} / 缓 {hit} / 出 {output}',
+      'tps.dialog.noRateNote': '暂无该模型价目，花费暂无法估算',
     },
     en: {
       'todo.running': 'In progress',
@@ -367,6 +369,8 @@
       'tps.dialog.durationHour': '{hours}h {minutes}m',
       'tps.dialog.activityAria': 'Session statistics: {counts}. Click for details.',
       'tps.dialog.usageAria': 'Token usage: {total}. Click for details.',
+      'tps.dialog.rateNote': '{period} · ¥/M: in {input} / hit {hit} / out {output}',
+      'tps.dialog.noRateNote': 'No pricing for this model; cost cannot be estimated',
     },
   };
 
@@ -434,7 +438,7 @@
     '.dsc-face[data-state=idle]{opacity:.82}',
     '@media (prefers-reduced-motion:reduce){.dsc-face [data-eye-expression=dots] circle,.dsc-face-body,.dsc-face-lids,.dsc-face-closed,.dsc-face-eyes{animation:none;transition:none}}',
     // ---- 浮层：portal 到 body，JS 实测定位（见 useAnchoredPosition），left / top / width 由它直接写进 style ----
-    '.dsc-popover{z-index:1100;box-sizing:border-box;position:fixed;width:fit-content;min-width:min(280px,100vw - 24px);max-width:min(340px,100vw - 24px);max-height:min(60dvh,calc(100dvh - 128px));overflow:hidden auto;padding:6px;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;cursor:default;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2)}',
+    '.dsc-popover{z-index:1100;box-sizing:border-box;position:fixed;width:fit-content;min-width:min(280px,100vw - 24px);max-width:min(340px,100vw - 24px);max-height:min(60dvh,calc(100dvh - 128px));overflow:hidden auto;padding:6px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;cursor:default;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2)}',
     // 面板打开时接手焦点（键盘可达），它自己不画焦点环——焦点环留给面板里的条目。
     '.dsc-popover:focus{outline:none}',
     '.dsc-head{display:flex;align-items:center;gap:6px;min-height:32px;padding:2px 4px 6px 2px;font-weight:500;color:var(--dsw-alias-label-primary)}',
@@ -528,7 +532,7 @@
     // 模型列按最宽行收紧（width:max-content）；行自身放开 100% 宽，
     // 由列的 flex stretch 对齐——短名字后面不再拖一长段空白。
     '.dsc-modelpop-main{flex:1 1 0;width:auto;max-width:100%;min-width:0;max-height:min(280px,38dvh);overflow:hidden auto;display:flex;flex-direction:column;gap:1px}',
-    '.dsc-modelpop-main .dsc-mrow{width:auto}',
+    '.dsc-modelpop-main .dsc-mrow{width:100%}',
     '.dsc-modelpop .dsc-mrow{min-height:26px;padding:2px 6px}',
     // 模型列收窄后放不下 badge：当前模型名优先完整显示，元数据仍在触发器 / title 里。
     '.dsc-modelpop-main .dsc-mrow-name .dsc-badge{display:none}',
@@ -549,7 +553,7 @@
     '.dsc-badge[data-tone=info],.dsc-badge[data-tone=brand]{color:var(--dsw-alias-brand-primary)}',
     '.dsc-badge[data-tone=warning]{color:var(--dsw-alias-state-warn-primary)}',
     // 底部区：标题行（推理等级 | 当前值）+ 滑杆，整行占满（ZCode ComposerEffortHeading 布局）。
-    '.dsc-modelpop-foot{flex:none;display:flex;flex-direction:column;gap:2px;margin-top:2px;padding:5px 4px 0;border-top:0.5px solid var(--dsw-alias-border-l1)}',
+    '.dsc-modelpop-foot{flex:none;display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:6px 4px 2px;border-top:0.5px solid var(--dsw-alias-border-l1)}',
     '.dsc-modelpop-efforthead{display:flex;align-items:center;gap:8px;min-width:0}',
     '.dsc-modelpop-footlabel{flex:none;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:16px}',
     '.dsc-modelpop-effortvalue{flex:none;margin-left:auto;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary);font-size:12px;line-height:16px;font-weight:500}',
@@ -715,9 +719,9 @@
     // 键盘焦点环：真正可聚焦的是里面的 range 输入（它自己 outline:none），环画在容器上。
     '.dsc-slider:has(.dsc-slider-range:focus-visible){outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
     '@media (prefers-reduced-motion:reduce){.dsc-slider-bubbles{display:none}.dsc-slider-fill,.dsc-slider-fill::before,.dsc-slider-thumb,.dsc-slider-stop{transition:none}}',
-    '@media (prefers-reduced-motion:reduce){.dsc-switch,.dsc-switch-knob,.dsc-chevron svg,.dsc-toolcard-chevron svg,.dsc-trigger-chevron svg{transition:none}}',
+    '@media (prefers-reduced-motion:reduce){.dsc-capsule,.dsc-switch,.dsc-switch-knob,.dsc-chevron svg,.dsc-toolcard-chevron svg,.dsc-trigger-chevron svg,.dsc-tps-trigger,.dsc-tps-soft,.dsc-tps-chip,.dsc-tps-cost{transition:none}}',
     // ---- 团队协作开关行（面板底部，推理等级之下）----
-    '.dsc-teamrow{flex:none;display:flex;align-items:center;gap:8px;min-width:0;margin-top:2px;padding:5px 4px 0;border-top:0.5px solid var(--dsw-alias-border-l1)}',
+    '.dsc-teamrow{flex:none;display:flex;align-items:center;gap:8px;min-width:0;margin-top:4px;padding:6px 4px 2px;border-top:0.5px solid var(--dsw-alias-border-l1)}',
     '.dsc-teamrow-label{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary)}',
     '.dsc-switch{flex:none;position:relative;display:inline-flex;align-items:center;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:var(--dsw-alias-border-l2,rgba(127,127,127,.35));cursor:pointer;transition:background .15s ease}',
     '.dsc-switch[aria-checked=true]{background:var(--dsw-alias-brand-primary)}',
@@ -734,15 +738,18 @@
     '.dsc-quota:focus-visible,.dsc-quota-refresh:focus-visible,.dsc-quota-link:focus-visible{outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
     // ---- 输入框下方 TPS / 花费 / 缓存 / 上下文 HUD（conversation.composer.dock）----
     '.dsc-tps-root{--dsc-tps-red:#c92a3a;--dsc-tps-amber:#936000;--dsc-tps-green:#087f5b;--dsc-tps-blue:#1668dc;--dsc-tps-violet:#7a4bd6;--dsc-tps-gold:#8a5a00;display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsw-alias-label-tertiary,#8a8a8a);font-family:inherit;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;vertical-align:middle}',
+    '.dsc-tps-root:empty{display:none}',
     'body[data-ds-dark-theme] .dsc-tps-root{--dsc-tps-red:#ff8b93;--dsc-tps-amber:#ffd166;--dsc-tps-green:#5ee6a8;--dsc-tps-blue:#80c0ff;--dsc-tps-violet:#c9a7ff;--dsc-tps-gold:#ffd58b}',
-    '.dsc-tps-trigger{display:inline-flex;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:nowrap;cursor:pointer}',
+    '.dsc-tps-trigger{display:inline-flex;align-items:center;gap:6px;min-width:0;margin:-2px -3px;padding:2px 3px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease,box-shadow 160ms ease}',
     '.dsc-tps-trigger:focus-visible{outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
     '.dsc-tps-icon{display:block;width:14px;height:14px;flex:none;opacity:.78}',
     '.dsc-tps-soft{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 6px;border-radius:999px;background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 10%,transparent);color:var(--dsw-alias-label-secondary,#555);font-weight:500;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
     '.dsc-tps-soft .dsc-tps-icon{width:13px;height:13px;opacity:.58}',
-    '@media (hover:hover){.dsc-tps-trigger:hover .dsc-tps-soft{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 18%,transparent);color:var(--dsw-alias-label-primary,#111)}.dsc-tps-trigger:hover .dsc-tps-chip:not([data-tier="ultra"]){background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 34%,transparent)}.dsc-tps-trigger:hover .dsc-tps-cost{background-color:color-mix(in srgb,var(--dsc-tps-gold) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 32%,transparent)}}',
+    '@media (hover:hover){.dsc-tps-trigger:hover{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 5%,transparent)}.dsc-tps-trigger:hover .dsc-tps-soft{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 18%,transparent);color:var(--dsw-alias-label-primary,#111)}.dsc-tps-trigger:hover .dsc-tps-chip:not([data-tier="ultra"]){background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 34%,transparent)}.dsc-tps-trigger:hover .dsc-tps-speed[data-tier="ultra"]{box-shadow:0 0 0 1.5px rgba(165,180,252,.85),0 3px 12px -3px rgba(59,130,246,.78),inset 0 1px 0 rgba(255,255,255,.35)}.dsc-tps-trigger:hover .dsc-tps-cost{background-color:color-mix(in srgb,var(--dsc-tps-gold) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 32%,transparent)}}',
+    '.dsc-tps-trigger[aria-expanded="true"]{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 7%,transparent);box-shadow:inset 0 0 0 0.5px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 14%,transparent)}',
     '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-soft{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 22%,transparent);color:var(--dsw-alias-label-primary,#111)}',
     '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-chip:not([data-tier="ultra"]){background-color:color-mix(in srgb,var(--dsc-tps-c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 38%,transparent)}',
+    '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-speed[data-tier="ultra"]{box-shadow:0 0 0 2px rgba(165,180,252,.95),0 0 0 4px color-mix(in srgb,var(--dsw-alias-brand-primary,#3964fe) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}',
     '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-cost{background-color:color-mix(in srgb,var(--dsc-tps-gold) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 36%,transparent)}',
     // 原生 ContextMeter 与我们的条目在同一 dock 内相邻；只命中带双圆环的原生 ContextMeter 按钮，避免干扰其他 dialog 触发器。
     '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){box-sizing:border-box;gap:5px;height:20px;padding:0 8px 0 6px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 24%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe));font-family:inherit;font-size:12px;font-weight:500;line-height:20px;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
@@ -764,11 +771,11 @@
     '.dsc-tps-pop-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);white-space:nowrap}',
     '.dsc-tps-pop-val{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);white-space:nowrap}',
     '.dsc-tps-pop-rule{height:0;border-top:0.5px solid var(--dsw-alias-border-l1)}',
-    '.dsc-tps-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 14px;margin:0;font-size:12px;line-height:18px}',
+    '.dsc-tps-dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:5px 14px;margin:0;font-size:12px;line-height:18px}',
     '.dsc-tps-dt{margin:0;color:var(--dsw-alias-label-secondary);white-space:nowrap}',
-    '.dsc-tps-dd{margin:0;text-align:right;color:var(--dsw-alias-label-primary);font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.dsc-tps-dd{margin:0;min-width:0;text-align:right;color:var(--dsw-alias-label-primary);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.dsc-tps-dd[data-tier]{color:var(--dsc-tps-c)}',
-    '.dsc-tps-pop-note{margin:2px 0 0;padding-top:5px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
+    '.dsc-tps-pop-note{margin:2px 0 0;padding-top:5px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary)}',
     '.dsc-tps-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:20px;padding:0 8px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-c) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 25%,transparent);color:var(--dsc-tps-c);font:inherit;line-height:20px;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
     '@media (hover:hover){.dsc-tps-chip:hover{background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent)}}',
     '.dsc-tps-speed{position:relative;gap:4px;padding:0 8px 0 7px;isolation:isolate}',
@@ -782,19 +789,22 @@
     '.dsc-tps-coin{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;border-radius:50%;background:linear-gradient(145deg,#ffe8a3 0%,#efb33e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 1px rgba(123,83,0,.2);color:#513500;font-family:ui-sans-serif,system-ui,sans-serif;font-size:10px;font-weight:800;line-height:1}',
     '.dsc-tps-cost-label{font-size:10.5px;font-weight:500;letter-spacing:.02em;opacity:.82}',
     '.dsc-tps-cost-val{font-size:12px;font-weight:650;letter-spacing:.01em}',
-    '.dsc-tps-speed[data-tier="ultra"]{background-color:transparent;background-image:linear-gradient(105deg,#43238f 0%,#1e4ed8 26%,#0e7490 50%,#5b21b6 76%,#43238f 100%);background-size:200% 100%;color:#fff;box-shadow:0 0 0 1px rgba(165,180,252,.55),0 5px 18px -6px rgba(59,130,246,.9),inset 0 1px 0 rgba(255,255,255,.28);animation:dsc-tps-aurora 4.2s linear infinite}',
+    '.dsc-tps-speed[data-tier="ultra"]{background-color:transparent;background-image:linear-gradient(105deg,#43238f 0%,#1e4ed8 26%,#0e7490 50%,#5b21b6 76%,#43238f 100%);background-size:200% 100%;color:#fff;box-shadow:0 0 0 1px rgba(165,180,252,.55),0 2px 10px -4px rgba(59,130,246,.65),inset 0 1px 0 rgba(255,255,255,.28);animation:dsc-tps-aurora 4.2s linear infinite}',
     '.dsc-tps-speed[data-tier="ultra"]::before{background:#ecfeff;box-shadow:0 0 0 2px rgba(236,254,255,.22),0 0 9px #67e8f9}',
     '.dsc-tps-speed[data-tier="ultra"] .dsc-tps-speed-unit{opacity:.9}',
-    '.dsc-tps-spark{position:absolute;z-index:2;pointer-events:none;color:#a5f3fc;font-size:9px;line-height:1;text-shadow:0 0 8px rgba(103,232,249,.95);animation:dsc-tps-spark 1.8s ease-in-out infinite}',
-    '.dsc-tps-spark-a{top:-7px;right:2px}',
-    '.dsc-tps-spark-b{bottom:-7px;left:9px;color:#e9d5ff;font-size:8px;animation-delay:.55s}',
-    '.dsc-tps-spark-c{top:0;right:-10px;color:#fde68a;font-size:7px;animation-delay:1.05s}',
+    '.dsc-tps-spark{position:absolute;z-index:2;pointer-events:none;color:#0891b2;font-size:9px;line-height:1;text-shadow:0 0 6px rgba(8,145,178,.45);animation:dsc-tps-spark 1.8s ease-in-out infinite}',
+    '.dsc-tps-spark-a{top:-6px;right:2px}',
+    '.dsc-tps-spark-b{bottom:-6px;left:9px;color:#7c3aed;font-size:8px;text-shadow:0 0 6px rgba(124,58,237,.45);animation-delay:.55s}',
+    '.dsc-tps-spark-c{top:1px;right:-6px;color:#d97706;font-size:7.5px;text-shadow:0 0 5px rgba(217,119,6,.45);animation-delay:1.05s}',
+    'body[data-ds-dark-theme] .dsc-tps-spark{color:#a5f3fc;text-shadow:0 0 8px rgba(103,232,249,.95)}',
+    'body[data-ds-dark-theme] .dsc-tps-spark-b{color:#e9d5ff;text-shadow:0 0 8px rgba(192,132,252,.85)}',
+    'body[data-ds-dark-theme] .dsc-tps-spark-c{color:#fde68a;text-shadow:0 0 7px rgba(253,230,138,.85)}',
     '.dsc-tps-burst{position:absolute;inset:-3px;z-index:-1;border:1.5px solid rgba(147,197,253,.95);border-radius:999px;pointer-events:none;animation:dsc-tps-burst .9s ease-out both}',
     '@keyframes dsc-tps-aurora{from{background-position:0% 50%}to{background-position:200% 50%}}',
     '@keyframes dsc-tps-spark{0%,100%{opacity:0;transform:translateY(1px) scale(.55) rotate(0deg)}40%{opacity:1;transform:translateY(-1px) scale(1) rotate(15deg)}70%{opacity:.65;transform:translateY(0) scale(.82) rotate(30deg)}}',
     '@keyframes dsc-tps-burst{from{opacity:.85;transform:scale(.96)}to{opacity:0;transform:scale(1.25)}}',
-    '@media (max-width:760px){.dsc-tps-cost-label{display:none}}',
-    '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){animation:none}}',
+    '@media (max-width:760px){.dsc-tps-cost-label,.dsc-tps-coin{display:none}.dsc-tps-cost{padding-left:8px}}',
+    '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){transition:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){animation:none}}',
   ].join('');
 
   // === WORKFLOWS MODULE START ===
@@ -810,7 +820,7 @@
   const WF_NOTICE_MS = 5000;
   const WF_JUMP_DELAY_MS = 250;
   const WF_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
-  const WF_RESERVED_NAME_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+  const WF_RESERVED_NAME_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
   const WF_DICTS = {
     en: {
@@ -1700,7 +1710,8 @@
     '.dwf-rc[data-run-status=completed] .dwf-rc-status-icon{border:0;background:var(--dsw-alias-state-success-primary)}',
     '.dwf-rc[data-run-status=failed] .dwf-rc-status-icon{border:0;background:var(--dsw-alias-state-error-primary)}',
     '.dwf-rc[data-run-status=failed] .dwf-rc-status-icon::before{background:var(--dsw-alias-state-error-primary);opacity:.3;inset:-2px}',
-    '.dwf-rc[data-run-status=cancelled] .dwf-rc-status-icon,.dwf-rc[data-run-status=interrupted] .dwf-rc-status-icon,.dwf-rc[data-run-status=stopped] .dwf-rc-status-icon{border:1.5px solid var(--dsw-alias-label-tertiary);background:transparent}',
+    '.dwf-rc[data-run-status=cancelled] .dwf-rc-status-icon,.dwf-rc[data-run-status=interrupted] .dwf-rc-status-icon,.dwf-rc[data-run-status=stopped] .dwf-rc-status-icon{border:1.5px solid var(--dsw-alias-label-secondary);background:transparent}',
+    '.dwf-rc[data-run-status=cancelled] .dwf-rc-status-icon::before,.dwf-rc[data-run-status=interrupted] .dwf-rc-status-icon::before,.dwf-rc[data-run-status=stopped] .dwf-rc-status-icon::before{inset:auto;top:50%;left:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:0.5px;background:var(--dsw-alias-label-secondary);opacity:1}',
     '.dwf-rc-status{flex:none;color:var(--dsw-alias-label-secondary);font-size:12px}',
     '.dwf-rc[data-run-status=running] .dwf-rc-status{color:var(--dsw-alias-state-warn-primary)}',
     '.dwf-rc[data-run-status=completed] .dwf-rc-status{color:var(--dsw-alias-state-success-primary)}',
@@ -1749,7 +1760,8 @@
     '.dwf-rc-col[data-status=running] .dwf-rc-lamp::after{background:var(--dsw-alias-state-warn-primary);opacity:.2;animation:dwf-rc-beat 1.6s ease-out infinite}',
     '.dwf-rc-col[data-status=failed] .dwf-rc-lamp{border:0;background:var(--dsw-alias-state-error-primary)}',
     '.dwf-rc-col[data-status=failed] .dwf-rc-lamp::after{background:var(--dsw-alias-state-error-primary);opacity:.3;inset:-2px}',
-    '.dwf-rc-col[data-status=stopped] .dwf-rc-lamp,.dwf-rc-col[data-status=cancelled] .dwf-rc-lamp,.dwf-rc-col[data-status=interrupted] .dwf-rc-lamp{border:1.5px solid var(--dsw-alias-label-tertiary);background:transparent}',
+    '.dwf-rc-col[data-status=stopped] .dwf-rc-lamp,.dwf-rc-col[data-status=cancelled] .dwf-rc-lamp,.dwf-rc-col[data-status=interrupted] .dwf-rc-lamp{border:1.5px solid var(--dsw-alias-label-secondary);background:transparent}',
+    '.dwf-rc-col[data-status=stopped] .dwf-rc-lamp::before,.dwf-rc-col[data-status=cancelled] .dwf-rc-lamp::before,.dwf-rc-col[data-status=interrupted] .dwf-rc-lamp::before{inset:auto;top:50%;left:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:1px;background:var(--dsw-alias-label-secondary);opacity:1}',
     '.dwf-rc-phase-name{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);text-overflow:ellipsis;white-space:nowrap}',
     '.dwf-rc-col[data-status=pending] .dwf-rc-phase-name,.dwf-rc-col[data-status=stopped] .dwf-rc-phase-name{color:var(--dsw-alias-label-secondary)}',
     '.dwf-rc-col[data-folded] .dwf-rc-node{opacity:0;visibility:hidden}',
@@ -1837,6 +1849,8 @@
     '.dwf-rc-ledge-dot[data-status=completed]{border:0;background:var(--dsw-alias-state-success-primary)}',
     '.dwf-rc-ledge-dot[data-status=running]{border:0;background:var(--dsw-alias-state-warn-primary)}',
     '.dwf-rc-ledge-dot[data-status=failed]{border:0;background:var(--dsw-alias-state-error-primary)}',
+    '.dwf-rc-ledge-dot[data-status=stopped],.dwf-rc-ledge-dot[data-status=cancelled],.dwf-rc-ledge-dot[data-status=interrupted]{border-color:var(--dsw-alias-label-secondary);background:transparent}',
+    '.dwf-rc-ledge-dot[data-status=stopped]::before,.dwf-rc-ledge-dot[data-status=cancelled]::before,.dwf-rc-ledge-dot[data-status=interrupted]::before{content:"";position:absolute;top:50%;left:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:1px;background:var(--dsw-alias-label-secondary)}',
     '.dwf-rc-ledge-seg{flex:none;box-sizing:border-box;height:0;border-top:1px solid var(--dsw-alias-label-primary);opacity:.3}',
     '.dwf-rc-ledge-twin{position:relative;flex:none;box-sizing:border-box;height:0}',
     '.dwf-rc-ledge-line{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--dsw-alias-label-primary);opacity:.3}',
@@ -2016,7 +2030,7 @@
     '[data-dwf-slot="detail"]{display:contents}',
     '@media (max-width:1100px){.dwf-detail{--dwf-gutter:20px}}',
     '@media (max-width:760px){.dwf-page{flex-direction:column;overflow:auto}.dwf-listPane{flex:none}.dwf-scroll{flex:none;overflow:visible}.dwf-detail{flex:none;border-left:0}.dwf-detailScroll{overflow:visible}[data-dwf-tab="workflows"][data-dwf-detail] [data-dwf-list-pane]{display:none}[data-dwf-slot="detail"]>.dwf-detail{flex-basis:100%;border-left:0}}',
-    '@media (prefers-reduced-motion:reduce){.dwf-spinner,.dwf-status--running .dwf-dot,.dwf-rc-spin,.dwf-rc-eye,.dwf-rc-lamp,.dwf-rc-lamp::after,.dwf-rc-status-icon::after,.dwf-rc-draw,.dwf-rc-march,.dwf-rc-arrive,.dwf-rc-mark,.dwf-rc-unfold,.dwf-rc-swap,.dwf-rc-col[data-status=running] .dwf-rc-lamp,.dwf-rc-col[data-status=running] .dwf-rc-lamp::after,.dwf-rc[data-run-status=running] .dwf-rc-status-icon,.dwf-rc[data-run-status=running] .dwf-rc-status-icon::after,.dwf-timelineArrive,.dwf-timelineMark,.dwf-timelinePhaseBody,.dwf-timelineLamp[data-status=running],.dwf-sidebar-title,.dwf-tv-lamp,.dwf-drawer-panel{animation:none!important;transition:none!important}}',
+    '@media (prefers-reduced-motion:reduce){.dwf-spinner,.dwf-status--running .dwf-dot,.dwf-rc-spin,.dwf-rc-eye,.dwf-rc-lamp,.dwf-rc-lamp::after,.dwf-rc-status-icon::after,.dwf-rc-draw,.dwf-rc-march,.dwf-rc-arrive,.dwf-rc-mark,.dwf-rc-unfold,.dwf-rc-swap,.dwf-rc-col[data-status=running] .dwf-rc-lamp,.dwf-rc-col[data-status=running] .dwf-rc-lamp::after,.dwf-rc[data-run-status=running] .dwf-rc-status-icon,.dwf-rc[data-run-status=running] .dwf-rc-status-icon::after,.dwf-timelineArrive,.dwf-timelineMark,.dwf-timelinePhaseBody,.dwf-timelineLamp[data-status=running],.dwf-sidebar-title,.dwf-tv-lamp,.dwf-drawer-panel{animation:none!important;transition:none!important}.dwf-projectSelect,.dwf-btn,.dwf-search,.dwf-hub-card,.dwf-input,.dwf-rc-script,.dwf-rc-toggle,.dwf-rc-chevron,.dwf-rc-plot,.dwf-rc-chip-wrap,.dwf-rc-chip,.dwf-rc-chip-state,.dwf-rc-chip-go,.dwf-rc-stop,.dwf-rc-more,.dwf-rc-more-faces .dwf-rc-avatar,.dwf-rc-ledge-lamp,.dwf-rc-sb,.dwf-rc-runstop,.dwf-timelinePhaseHead,.dwf-timelineLamp,.dwf-timelineChevron,.dwf-timelinePill[data-open=true],.dwf-timelineGo,.dwf-timelineMore,.dwf-timelineMore .dwf-timelineGo{transition:none!important}}',
   ].join('');
 
   // === WORKFLOWS PURE LOGIC & API ===
@@ -6747,23 +6761,12 @@
         let waited = 0;
         let timer = null;
         let observer = null;
+        const observed = typeof WeakSet === 'function' ? new WeakSet() : null;
         let stopped = false;
-        const attempt = () => {
-          const found = integration.current.apply(latest.current);
-          if (!found) return false;
-          setAnchors((prev) => (sameSlots(prev, found) ? prev : found));
-          if (!observer && typeof MutationObserver === 'function') {
-            observer = new MutationObserver(() => { if (!stopped) attempt(); });
-            for (const node of [found.section.parentNode, found.section, found.row, found.content]) {
-              if (node) observer.observe(node, { childList: true });
-            }
-          }
-          enter('integrated');
-          return true;
-        };
-        if (!attempt()) {
-          enter('searching');
+        const schedulePoll = () => {
+          if (stopped || timer) return;
           const poll = () => {
+            timer = null;
             if (stopped) return;
             if (attempt()) return;
             if (waited >= GRACE_MS) enter('standalone', 'tasks page header not found');
@@ -6772,7 +6775,27 @@
             waited += interval;
           };
           timer = setTimeout(poll, 100);
-          waited = 100;
+          waited += 100;
+        };
+        const attempt = () => {
+          const found = integration.current.apply(latest.current);
+          if (!found) return false;
+          setAnchors((prev) => (sameSlots(prev, found) ? prev : found));
+          if (typeof MutationObserver === 'function') {
+            if (!observer) observer = new MutationObserver(() => { if (!stopped && !attempt()) schedulePoll(); });
+            for (const node of [found.section.parentNode, found.section, found.row, found.content]) {
+              if (node && (!observed || !observed.has(node))) {
+                observer.observe(node, { childList: true });
+                if (observed) observed.add(node);
+              }
+            }
+          }
+          enter('integrated');
+          return true;
+        };
+        if (!attempt()) {
+          enter('searching');
+          schedulePoll();
         }
         return () => {
           stopped = true;
@@ -7968,19 +7991,41 @@
           let pinnedWidth = null;
           let lastLeft = null;
           let lastTop = null;
+          let lastMaxHeight = null;
+          let styledPanel = null;
           let settled = false;
+          let frame = 0;
+          let idleFrames = 0;
+          let lastMetrics = null;
           const place = () => {
-            const anchor = anchorRef.current?.getBoundingClientRect();
+            const anchorEl = anchorRef.current;
             const panel = panelRef.current;
-            if (!anchor || !panel) return;
+            if (!anchorEl || !panel) return false;
+            styledPanel = panel;
+            const anchor = anchorEl.getBoundingClientRect();
+            const dockEl = typeof anchorEl.closest === 'function' ? anchorEl.closest('[data-composer-dock]') : null;
+            const dockRect = dockEl ? dockEl.getBoundingClientRect() : null;
+            // 位于折行 composer dock（如 480px 窄屏双行 HUD）内时，取 dock 顶边与锚点顶边较小值，
+            // 确保第二行触发器的弹层完整落在整块 dock 上方、不腰斩第一行胶囊。
+            const baseTop = dockRect && dockRect.height > 0 ? Math.min(anchor.top, dockRect.top) : anchor.top;
+            const margin = 12;
+            const topMargin = 8;
+            // 按上方可用空间动态收紧 maxHeight，防止矮视口下弹层滑下遮盖触发器。
+            const availableHeight = Math.max(48, Math.floor(baseTop - topMargin - 8));
+            const nextMaxHeight = 'min(60dvh, calc(100dvh - 128px), ' + availableHeight + 'px)';
+            if (nextMaxHeight !== lastMaxHeight) {
+              panel.style.maxHeight = nextMaxHeight;
+              lastMaxHeight = nextMaxHeight;
+            }
             const box = panel.getBoundingClientRect();
-            // 首次落位钉住 fit-content 的自然宽度；窗口比面板窄时由 max-width 收窄，所以这里读实际宽度。
-            if (pinnedWidth === null) {
+            // 首次落位钉住 fit-content 的自然宽度；仅在 box.width > 0 时锁定，防止 0px 锁死。
+            if (pinnedWidth === null && box.width > 0) {
               pinnedWidth = box.width;
               panel.style.width = pinnedWidth + 'px';
             }
-            const margin = 12;
-            const limit = window.innerWidth - margin - box.width;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const limit = vw - margin - box.width;
             if (!freeze || frozenLeft === null) {
               frozenLeft = anchor.left + anchor.width / 2 - box.width / 2;
             } else if (previous) {
@@ -7992,7 +8037,7 @@
             previous = anchor;
             // 冻结的是「当时算好的位置」；窗口变窄时仍要夹回视口内，不能停在视口外面。
             const left = Math.max(margin, Math.min(frozenLeft, limit));
-            const top = Math.max(margin, anchor.top - 8 - box.height);
+            const top = Math.max(topMargin, baseTop - 8 - box.height);
             if (left !== lastLeft) {
               panel.style.left = left + 'px';
               lastLeft = left;
@@ -8005,20 +8050,82 @@
               settled = true;
               setPlaced(true);
             }
+            const changed = !lastMetrics
+              || lastMetrics[0] !== anchor.left
+              || lastMetrics[1] !== anchor.top
+              || lastMetrics[2] !== anchor.right
+              || lastMetrics[3] !== anchor.bottom
+              || lastMetrics[4] !== baseTop
+              || lastMetrics[5] !== box.width
+              || lastMetrics[6] !== box.height
+              || lastMetrics[7] !== vw
+              || lastMetrics[8] !== vh;
+            lastMetrics = [anchor.left, anchor.top, anchor.right, anchor.bottom, baseTop, box.width, box.height, vw, vh];
+            return changed;
+          };
+          const track = () => {
+            frame = 0;
+            const moved = place();
+            idleFrames = moved ? 0 : idleFrames + 1;
+            // 连续 20 帧位置与尺寸零变化后休眠 rAF，避免空闲帧持续同步布局；
+            // 任何 DOM/尺寸/滚动/缩放/动画变化立刻重新落位并唤醒追踪。
+            if (idleFrames < 20) frame = requestAnimationFrame(track);
+          };
+          const ensureLoop = () => {
+            idleFrames = 0;
+            if (!frame) frame = requestAnimationFrame(track);
+          };
+          const wake = () => {
+            place();
+            ensureLoop();
           };
           place();
-          // 内容增删改面板高度：ResizeObserver 在绘制前就重新落位，不闪。
-          const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
-          if (observer && panelRef.current) observer.observe(panelRef.current);
-          // 触发器平移（胶囊的位移动画、输入区上方行数增减、窗口缩放）不改变它的尺寸，ResizeObserver
-          // 不会响应对位变化——打开期间每帧对一次位；数值没变就不写 DOM。
-          let frame = requestAnimationFrame(function track() {
-            place();
-            frame = requestAnimationFrame(track);
-          });
+          ensureLoop();
+          // 内容增删改面板高度或锚点/dock 缩放：ResizeObserver 在绘制前就重新落位，不闪。
+          const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(wake) : null;
+          if (resizeObserver) {
+            if (panelRef.current) resizeObserver.observe(panelRef.current);
+            if (anchorRef.current) resizeObserver.observe(anchorRef.current);
+            const dockEl = anchorRef.current && typeof anchorRef.current.closest === 'function'
+              ? anchorRef.current.closest('[data-composer-dock]')
+              : null;
+            if (dockEl) resizeObserver.observe(dockEl);
+          }
+          // 触发器平移（输入区上方插行、body padding 或容器样式改变）不改变触发器尺寸：
+          // MutationObserver 在微任务里先于下一帧 rAF 落位并唤醒追踪，忽略面板自身 style 写回。
+          const mutationObserver = typeof MutationObserver === 'function' && document.body
+            ? new MutationObserver((mutations) => {
+                const panel = panelRef.current;
+                const relevant = mutations.some((m) => {
+                  if (m.type === 'attributes') {
+                    if (m.target === panel && m.attributeName === 'style') return false;
+                    if (m.target && m.target.classList && m.target.classList.contains('dsc-face')) return false;
+                  }
+                  return true;
+                });
+                if (relevant) wake();
+              })
+            : null;
+          if (mutationObserver && document.body) {
+            mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true });
+          }
+          window.addEventListener('resize', wake, { passive: true });
+          window.addEventListener('scroll', wake, { capture: true, passive: true });
+          document.addEventListener('animationstart', ensureLoop, true);
+          document.addEventListener('transitionstart', ensureLoop, true);
           return () => {
-            cancelAnimationFrame(frame);
-            if (observer) observer.disconnect();
+            if (frame) cancelAnimationFrame(frame);
+            if (resizeObserver) resizeObserver.disconnect();
+            if (mutationObserver) mutationObserver.disconnect();
+            window.removeEventListener('resize', wake);
+            window.removeEventListener('scroll', wake, true);
+            document.removeEventListener('animationstart', ensureLoop, true);
+            document.removeEventListener('transitionstart', ensureLoop, true);
+            const target = panelRef.current || styledPanel;
+            if (target) {
+              target.style.width = '';
+              target.style.maxHeight = '';
+            }
           };
         }, [open, enabled, anchorRef, panelRef, freeze, align]);
         return placed;
@@ -10930,6 +11037,9 @@
             records: [...base.records, record].slice(-RECENT_TPS_STEPS),
           };
         }
+        if (tokens < base.lastTokens || ms < base.lastMs) {
+          return { lastTokens: tokens, lastMs: ms, lastSteps: steps, records: [] };
+        }
         return { ...base, lastTokens: tokens, lastMs: ms, lastSteps: steps };
       }
 
@@ -10948,29 +11058,88 @@
         return { tps: tokens / (ms / 1000), steps, samples: records.length, tokens, ms };
       }
 
+      const ROLLING_KEY_PREFIX = PLUGIN_ID + ':rolling:v1:';
+      const MAX_ROLLING_SESSIONS = 60;
+      let lastRollingTs = 0;
+
       function rollingKey(sessionId) {
-        return PLUGIN_ID + ':rolling:v1:' + sessionId;
+        return ROLLING_KEY_PREFIX + sessionId;
+      }
+
+      function parseRollingRaw(raw) {
+        if (!raw) return null;
+        try {
+          const saved = JSON.parse(raw);
+          if (
+            saved && Array.isArray(saved.records)
+            && saved.records.every((record) =>
+              record && Number.isFinite(record.tokens) && record.tokens >= 0
+              && Number.isFinite(record.ms) && record.ms >= 0
+              && Number.isFinite(record.steps) && record.steps >= 0)
+          ) {
+            return { ...emptyRolling(), ...saved };
+          }
+        } catch (error) { /* ignore malformed rolling entry */ }
+        return null;
+      }
+
+      function peekRolling(sessionId) {
+        if (!sessionId) return emptyRolling();
+        const cached = rollingCache.get(sessionId);
+        if (cached) return cached;
+        try {
+          const raw = window.localStorage.getItem(rollingKey(sessionId))
+            ?? window.localStorage.getItem('dsh-tps-aurora:rolling:v1:' + sessionId);
+          const parsed = parseRollingRaw(raw);
+          if (parsed) return parsed;
+        } catch (error) { /* localStorage 不可用时退回空态 */ }
+        return emptyRolling();
+      }
+
+      function touchRollingCache(sessionId, state) {
+        if (rollingCache.has(sessionId)) rollingCache.delete(sessionId);
+        rollingCache.set(sessionId, state);
+        while (rollingCache.size > MAX_ROLLING_SESSIONS) {
+          const oldest = rollingCache.keys().next().value;
+          if (oldest === undefined) break;
+          rollingCache.delete(oldest);
+        }
+      }
+
+      function pruneRollingStorage(keepKey) {
+        try {
+          const storage = window.localStorage;
+          if (!storage || typeof storage.length !== 'number') return;
+          const entries = [];
+          for (let i = 0; i < storage.length; i += 1) {
+            const k = storage.key(i);
+            if (typeof k === 'string' && k.startsWith(ROLLING_KEY_PREFIX)) {
+              let ts = 0;
+              try {
+                const parsed = JSON.parse(storage.getItem(k) || '');
+                if (parsed && Number.isFinite(parsed.updatedAt)) ts = parsed.updatedAt;
+              } catch (error) { /* treat corrupt entry as oldest */ }
+              entries.push({ key: k, ts });
+            }
+          }
+          if (entries.length <= MAX_ROLLING_SESSIONS) return;
+          entries.sort((a, b) => a.ts - b.ts);
+          let excess = entries.length - MAX_ROLLING_SESSIONS;
+          for (const entry of entries) {
+            if (excess <= 0) break;
+            if (entry.key === keepKey) continue;
+            storage.removeItem(entry.key);
+            rollingCache.delete(entry.key.slice(ROLLING_KEY_PREFIX.length));
+            excess -= 1;
+          }
+        } catch (error) { /* 存储不可用时静默 */ }
       }
 
       function loadRolling(sessionId) {
         const cached = rollingCache.get(sessionId);
         if (cached) return cached;
-        let state = emptyRolling();
-        try {
-          const raw = window.localStorage.getItem(rollingKey(sessionId))
-            ?? window.localStorage.getItem('dsh-tps-aurora:rolling:v1:' + sessionId);
-          if (raw) {
-            const saved = JSON.parse(raw);
-            if (
-              saved && Array.isArray(saved.records)
-              && saved.records.every((record) =>
-                record && Number.isFinite(record.tokens) && record.tokens >= 0
-                && Number.isFinite(record.ms) && record.ms >= 0
-                && Number.isFinite(record.steps) && record.steps >= 0)
-            ) state = { ...emptyRolling(), ...saved };
-          }
-        } catch (error) { /* localStorage 不可用时退回内存 */ }
-        rollingCache.set(sessionId, state);
+        const state = peekRolling(sessionId);
+        touchRollingCache(sessionId, state);
         return state;
       }
 
@@ -10979,10 +11148,15 @@
         const previous = loadRolling(sessionId);
         const next = advanceRollingState(previous, stats);
         if (next !== previous) {
-          rollingCache.set(sessionId, next);
+          lastRollingTs = Math.max(Date.now(), lastRollingTs + 1);
+          const stamped = { ...next, updatedAt: lastRollingTs };
+          touchRollingCache(sessionId, stamped);
+          const key = rollingKey(sessionId);
           try {
-            window.localStorage.setItem(rollingKey(sessionId), JSON.stringify(next));
+            window.localStorage.setItem(key, JSON.stringify(stamped));
+            pruneRollingStorage(key);
           } catch (error) { /* 存储配额满时静默 */ }
+          return stamped;
         }
         return next;
       }
@@ -11018,8 +11192,9 @@
       function formatStatDuration(ms, t) {
         if (!Number.isFinite(ms) || ms < 0) return '—';
         const sec = ms / 1000;
-        if (sec < 60) {
-          const rounded = sec > 0 && sec < 0.05 ? '<0.1' : String(Math.round(sec * 10) / 10);
+        const tenths = Math.round(sec * 10);
+        if (tenths < 600) {
+          const rounded = sec > 0 && tenths === 0 ? '<0.1' : String(tenths / 10);
           return t('tps.dialog.durationSec', { seconds: rounded });
         }
         const whole = Math.round(sec);
@@ -11065,17 +11240,37 @@
         const compact = performanceMode === 'compact';
 
         const [open, setOpen] = useState(false);
+        const openRef = useRef(false);
+        openRef.current = open;
         const anchorRef = useRef(null);
         const close = useCallback(() => setOpen(false), []);
-        const toggle = useCallback(() => setOpen((prev) => !prev), []);
+        useEffect(() => (props.popoverCoord ? props.popoverCoord.register(close) : undefined), [props.popoverCoord, close]);
+        const toggle = useCallback(() => {
+          if (openRef.current) {
+            setOpen(false);
+          } else {
+            if (props.popoverCoord) props.popoverCoord.opened(close);
+            setOpen(true);
+          }
+        }, [props.popoverCoord, close]);
 
-        const recent = rollingFromState(observeRolling(props.sessionId, stats));
+        const hasStats = Boolean(stats && stats.steps > 0);
+        const [, setRollingTick] = useState(0);
+        const rollingBase = props.sessionId ? peekRolling(props.sessionId) : emptyRolling();
+        const rollingNext = hasStats ? advanceRollingState(rollingBase, stats) : rollingBase;
+        const recent = rollingFromState(rollingNext);
+        useEffect(() => {
+          if (!hasStats || !props.sessionId) return;
+          const prev = rollingCache.get(props.sessionId);
+          const saved = observeRolling(props.sessionId, stats);
+          if (saved !== prev) setRollingTick((n) => n + 1);
+        }, [hasStats, props.sessionId, stats?.decodeTokens, stats?.decodeMs, stats?.steps]);
+
         const sessionTps = stats && stats.decodeMs > 0 ? stats.decodeTokens / (stats.decodeMs / 1000) : null;
         const tps = recent ? recent.tps : sessionTps;
         const tpsNumber = tps === null ? null : formatTpsNumber(tps);
         const tier = tpsNumber === null ? null : tpsTier(tpsNumber);
         const ultra = tier === 'ultra';
-        const hasStats = Boolean(stats && stats.steps > 0);
         const hasVisible = hasStats && (!compact || tpsNumber !== null || Boolean(usage));
 
         const wasUltra = useRef(false);
@@ -11265,8 +11460,19 @@
                       ),
                     ),
                   ),
-                  usage && rate
-                    ? h('p', { className: 'dsc-tps-pop-note' }, period + ' · ' + rateText)
+                  usage
+                    ? h(
+                        'p',
+                        { className: 'dsc-tps-pop-note' },
+                        rate
+                          ? t('tps.dialog.rateNote', {
+                              period,
+                              input: formatRate(rate.input),
+                              hit: formatRate(rate.hit),
+                              output: formatRate(rate.output),
+                            })
+                          : t('tps.dialog.noRateNote'),
+                      )
                     : null,
                 ),
               )
@@ -11279,9 +11485,19 @@
         const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
         const usage = useProjection('tokenUsage');
         const [open, setOpen] = useState(false);
+        const openRef = useRef(false);
+        openRef.current = open;
         const anchorRef = useRef(null);
         const close = useCallback(() => setOpen(false), []);
-        const toggle = useCallback(() => setOpen((prev) => !prev), []);
+        useEffect(() => (props.popoverCoord ? props.popoverCoord.register(close) : undefined), [props.popoverCoord, close]);
+        const toggle = useCallback(() => {
+          if (openRef.current) {
+            setOpen(false);
+          } else {
+            if (props.popoverCoord) props.popoverCoord.opened(close);
+            setOpen(true);
+          }
+        }, [props.popoverCoord, close]);
 
         const billed = usage ? (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0) : 0;
         const total = usage ? billed + (usage.outputTokens ?? 0) : 0;
@@ -11688,14 +11904,29 @@
             };
           });
           // 输入框下方状态条：以 priority −1 覆盖 conversation.composer.dock 的 activity / usage 两格。
+          // 轻量互斥协调器确保鼠标或键盘（Tab+Enter/Space）打开其一时立即关闭另一个。
+          const hudPopoverCoord = (() => {
+            const closers = new Set();
+            return {
+              register(fn) {
+                closers.add(fn);
+                return () => closers.delete(fn);
+              },
+              opened(except) {
+                for (const fn of [...closers]) {
+                  if (fn !== except) fn();
+                }
+              },
+            };
+          })();
           ctx.slots.inject('conversation.composer.dock', () => {
             const disposeActivity = ctx.slots.register(
               { name: 'conversation.composer.dock', id: 'activity', order: 0, priority: -1, locale: NS },
-              (props) => h(ActivityHud, { ...props, lang: currentLang(), performanceUsage: performanceUsageStore }),
+              (props) => h(ActivityHud, { ...props, lang: currentLang(), performanceUsage: performanceUsageStore, popoverCoord: hudPopoverCoord }),
             );
             const disposeUsage = ctx.slots.register(
               { name: 'conversation.composer.dock', id: 'usage', order: 1, priority: -1, locale: NS },
-              (props) => h(UsageHud, { ...props, lang: currentLang() }),
+              (props) => h(UsageHud, { ...props, lang: currentLang(), popoverCoord: hudPopoverCoord }),
             );
             return () => {
               if (typeof disposeActivity === 'function') disposeActivity();
@@ -11712,6 +11943,8 @@
           formatTpsNumber,
           advanceRollingState,
           rollingFromState,
+          observeRolling,
+          MAX_ROLLING_SESSIONS,
           formatPercent,
           formatCompact,
           formatCny,

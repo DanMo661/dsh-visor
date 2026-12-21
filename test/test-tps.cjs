@@ -92,13 +92,16 @@ function runPureLogicChecks() {
     && logic.formatCompact(15_400_000) === '15.4M'
     && logic.formatCompact(999) === '999');
   const stubT = (key, vars) => key + ':' + JSON.stringify(vars);
-  check('formatExact and formatStatDuration formatting',
+  check('formatExact and formatStatDuration formatting (including 59950ms -> 1m 0s rollover)',
     logic.formatExact(25069556) === '25,069,556'
     && logic.formatExact(0) === '0'
     && logic.formatExact(NaN) === '0'
     && logic.formatStatDuration(12450, stubT) === 'tps.dialog.durationSec:{"seconds":"12.5"}'
     && logic.formatStatDuration(20, stubT) === 'tps.dialog.durationSec:{"seconds":"<0.1"}'
+    && logic.formatStatDuration(59949, stubT) === 'tps.dialog.durationSec:{"seconds":"59.9"}'
+    && logic.formatStatDuration(59950, stubT) === 'tps.dialog.durationMin:{"minutes":1,"seconds":0}'
     && logic.formatStatDuration(125000, stubT) === 'tps.dialog.durationMin:{"minutes":2,"seconds":5}'
+    && logic.formatStatDuration(3599500, stubT) === 'tps.dialog.durationHour:{"hours":1,"minutes":0}'
     && logic.formatStatDuration(3900000, stubT) === 'tps.dialog.durationHour:{"hours":1,"minutes":5}'
     && logic.formatStatDuration(-1, stubT) === '—');
   check('isDeepSeekPeak respects weekday UTC peak windows and weekends',
@@ -120,12 +123,38 @@ function runPureLogicChecks() {
   const recent = logic.rollingFromState(rolling);
   const sameRef = logic.advanceRollingState(rolling, { decodeTokens: 11250, decodeMs: 75000, steps: 125 });
   const afterUnused = logic.advanceRollingState(rolling, { decodeTokens: 11250, decodeMs: 75000, steps: 126 });
-  check('rolling window retains newest 20 samples and computes weighted TPS',
+  const afterReset = logic.advanceRollingState(rolling, { decodeTokens: 0, decodeMs: 0, steps: 1 });
+  check('rolling window retains newest 20 samples, computes weighted TPS, and clears records on counter reset',
     rolling.records.length === 20
     && recent && recent.steps === 20 && recent.samples === 20 && recent.tokens === 5000 && recent.ms === 20000 && recent.tps === 250
     && sameRef === rolling
     && afterUnused.records.length === 20 && afterUnused.lastSteps === 126
+    && afterReset.records.length === 0 && logic.rollingFromState(afterReset) === null
     && logic.rollingFromState(null) === null);
+
+  // localStorage session rolling cache cap (evicts oldest beyond MAX_ROLLING_SESSIONS, keeps unrelated keys)
+  const storeMap = new Map([['unrelated:key', 'keep']]);
+  sandbox.window.localStorage = {
+    get length() { return storeMap.size; },
+    key(i) { return Array.from(storeMap.keys())[i] ?? null; },
+    getItem(k) { return storeMap.has(k) ? storeMap.get(k) : null; },
+    setItem(k, v) { storeMap.set(k, String(v)); },
+    removeItem(k) { storeMap.delete(k); },
+  };
+  const cap = logic.MAX_ROLLING_SESSIONS;
+  for (let i = 0; i < cap + 8; i += 1) {
+    logic.observeRolling('sess-' + i, { decodeTokens: 1000, decodeMs: 5000, steps: 1 });
+  }
+  const rollingKeys = Array.from(storeMap.keys()).filter((k) => k.startsWith('dsh-visor:rolling:v1:'));
+  check('observeRolling caps persisted localStorage sessions to MAX_ROLLING_SESSIONS and evicts oldest',
+    cap === 60
+    && rollingKeys.length === cap
+    && !storeMap.has('dsh-visor:rolling:v1:sess-0')
+    && !storeMap.has('dsh-visor:rolling:v1:sess-7')
+    && storeMap.has('dsh-visor:rolling:v1:sess-8')
+    && storeMap.has('dsh-visor:rolling:v1:sess-' + (cap + 7))
+    && storeMap.get('unrelated:key') === 'keep',
+    { cap, rollingCount: rollingKeys.length, has0: storeMap.has('dsh-visor:rolling:v1:sess-0'), hasLast: storeMap.has('dsh-visor:rolling:v1:sess-' + (cap + 7)) });
 
   // Max effort particle table symmetry around 14px track midline (y = 7)
   const checkSymmetric = (list, expectedCount) => {
@@ -466,6 +495,123 @@ function runPureLogicChecks() {
       && enPop.rows.some((r) => r.label === 'Model' && r.value === 'DeepSeek-V4.1-Flash'),
       enPop);
     await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    await sleep(60);
+
+    // 9) V2a: Keyboard mutual exclusion (Tab + Enter/Space without pointerdown closes previous HUD popover)
+    await page.evaluate("window.__h.lang = 'zh'; window.__h.setPerformanceUsage('detailed'); window.__h.set({ sessionStats: { turns: 5, steps: 327, llmMs: 125000, toolMs: 18400, ttftMs: 4200, ttftSteps: 4, decodeTokens: 33600, decodeMs: 101000 } })");
+    await sleep(80);
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').focus()");
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await sleep(80);
+    const kbOpen1 = await readPopover();
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"usage\"] .dsc-tps-trigger').focus()");
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await sleep(80);
+    const kbSwitch = await readPopover();
+    check('keyboard Enter on UsageHud closes open ActivityHud popover (no double-open)',
+      kbOpen1.count === 1 && kbOpen1.kind === 'activity' && kbOpen1.actExpanded === 'true'
+      && kbSwitch.count === 1 && kbSwitch.kind === 'usage' && kbSwitch.actExpanded === 'false' && kbSwitch.usgExpanded === 'true',
+      { kbOpen1, kbSwitch });
+    await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    await sleep(60);
+
+    // 10) V4 + P1-12/13: Unknown long model name shows unpriced note, has no 190px dd cap, and popover has hairline border
+    await page.evaluate(`window.__h.set({
+      modelSelection: { lastUsed: { provider: 'custom', model: 'custom-provider/extremely-long-unpriced-model-name-2026-v4' }, next: null },
+    })`);
+    await sleep(80);
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(80);
+    const unpriced = await page.evaluate(`(() => {
+      const pop = document.querySelector('.dsc-popover');
+      const dd = pop?.querySelector('.dsc-tps-dd');
+      const note = pop?.querySelector('.dsc-tps-pop-note');
+      return {
+        noteText: note ? note.textContent : null,
+        ddMaxWidth: dd ? getComputedStyle(dd).maxWidth : null,
+        borderTop: pop ? parseFloat(getComputedStyle(pop).borderTopWidth) : 0,
+      };
+    })()`);
+    check('unknown model with usage shows unpriced note, dd removes 190px cap, and popover has visible border',
+      unpriced.noteText === '暂无该模型价目，花费暂无法估算' && unpriced.ddMaxWidth === 'none' && unpriced.borderTop > 0,
+      unpriced);
+    await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    await sleep(60);
+
+    // 11) V1 + P1-13: 480px wrapped 2-row dock + <=420px short viewport + <=760px hides coin (no double ¥)
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 480, height: 360, deviceScaleFactor: 1, mobile: false });
+    await page.evaluate(`(() => {
+      const dock = document.querySelector('[data-composer-dock]');
+      dock.style.position = 'fixed';
+      dock.style.left = '12px';
+      dock.style.right = '12px';
+      dock.style.bottom = '16px';
+      dock.style.width = '340px';
+      dock.style.display = 'flex';
+      dock.style.flexWrap = 'wrap';
+      dock.style.gap = '6px';
+    })()`);
+    await sleep(100);
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"usage\"] .dsc-tps-trigger').click()");
+    await sleep(120);
+    const wrapped = await page.evaluate(`(() => {
+      const dock = document.querySelector('[data-composer-dock]').getBoundingClientRect();
+      const act = document.querySelector('[data-dsc-hud="activity"] .dsc-tps-trigger').getBoundingClientRect();
+      const usg = document.querySelector('[data-dsc-hud="usage"] .dsc-tps-trigger').getBoundingClientRect();
+      const pop = document.querySelector('.dsc-popover').getBoundingClientRect();
+      const coin = document.querySelector('.dsc-tps-coin');
+      const label = document.querySelector('.dsc-tps-cost-label');
+      return {
+        wrappedToRow2: usg.top > act.top + 8,
+        dockTop: dock.top,
+        usgTop: usg.top,
+        popTop: pop.top,
+        popBottom: pop.bottom,
+        coinDisplay: coin ? getComputedStyle(coin).display : null,
+        labelDisplay: label ? getComputedStyle(label).display : null,
+      };
+    })()`);
+    check('480x360 wrapped dock: row-2 popover clears entire dock without cutting row 1, fits short viewport, and hides duplicate coin icon',
+      wrapped.wrappedToRow2
+      && wrapped.popBottom <= wrapped.dockTop - 7
+      && wrapped.popTop >= 7
+      && wrapped.coinDisplay === 'none'
+      && wrapped.labelDisplay === 'none',
+      wrapped);
+    await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 700, deviceScaleFactor: 1, mobile: false });
+    await sleep(80);
+
+    // 12) V2b: compact empty .dsc-tps-root:empty collapses to display:none while still tinting ContextMeter via :has()
+    await page.evaluate(`(() => {
+      window.__h.setPerformanceUsage('compact');
+      window.__h.set({
+        sessionStats: { turns: 1, steps: 2, decodeTokens: 0, decodeMs: 0 },
+        tokenUsage: null,
+        contextPressure: { projectedTokens: 750, contextWindow: 1000 },
+      });
+    })()`);
+    await sleep(220);
+    const emptyCompact = await page.evaluate(`(() => {
+      const act = document.querySelector('[data-dsc-hud="activity"]');
+      const meter = document.getElementById('ctx-meter');
+      return {
+        exists: Boolean(act),
+        children: act ? act.childNodes.length : -1,
+        display: act ? getComputedStyle(act).display : null,
+        tier: act ? act.dataset.contextTier : null,
+        meterColor: meter ? getComputedStyle(meter).color : null,
+      };
+    })()`);
+    check('compact empty ActivityHud collapses via :empty { display:none } while preserving red ContextMeter :has() tint',
+      emptyCompact.exists
+      && emptyCompact.children === 0
+      && emptyCompact.display === 'none'
+      && emptyCompact.tier === 'red'
+      && emptyCompact.meterColor === 'rgb(201, 42, 58)',
+      emptyCompact);
   } finally {
     await finish(page, 'tps');
   }

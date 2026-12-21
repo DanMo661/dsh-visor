@@ -69,7 +69,7 @@ function validateConfig(value) {
   else if (isHttpUrl(endpoint.text)) out.endpoint = endpoint.text.replace(/\/+$/, '');
   else {
     issues.push({
-      message: `endpoint must be an http(s) URL such as ${DEFAULT_ENDPOINT}`,
+      message: `endpoint must be an http(s) URL (https://, or http:// for localhost only) such as ${DEFAULT_ENDPOINT}`,
       path: ['endpoint'],
     });
   }
@@ -101,10 +101,14 @@ function validateConfig(value) {
   return issues.length > 0 ? { issues } : { value: out };
 }
 
+const LOCAL_HTTP_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
 function isHttpUrl(text) {
   try {
-    const { protocol } = new URL(text);
-    return protocol === 'https:' || protocol === 'http:';
+    const { protocol, hostname } = new URL(text);
+    if (protocol === 'https:') return true;
+    if (protocol === 'http:') return LOCAL_HTTP_HOSTS.has(hostname.toLowerCase());
+    return false;
   } catch {
     return false;
   }
@@ -294,13 +298,43 @@ async function fetchQuota(endpoint, key) {
   return scrubJson(body.data ?? null, key);
 }
 
-// 脱敏：上游若把 key 回显进 data / msg（不该发生，但 key 不出 Host 是硬约束），
-// 序列化文本里出现的一律换成 [redacted]。needle 取 JSON 转义后的形态，
-// 含引号 / 反斜杠的 key 也能命中。
+// 脱敏：上游若把 key 回显进 data（不该发生，但 key 不出 Host 是硬约束），
+// 递归遍历对象自身属性名与字符串值并替换为 [redacted]；不破坏 JSON 布尔/数字字面量，
+// 同时保持 __proto__ 自有属性安全并防范循环引用。
 function scrubJson(value, key) {
   if (value === null || value === undefined) return null;
-  const needle = JSON.stringify(key).slice(1, -1);
-  return JSON.parse(JSON.stringify(value).split(needle).join(REDACTED));
+  if (typeof key !== 'string' || key === '') return value;
+  const escaped = JSON.stringify(key).slice(1, -1);
+  const scrubText = (text) => {
+    let out = text.split(key).join(REDACTED);
+    if (escaped && escaped !== key) out = out.split(escaped).join(REDACTED);
+    return out;
+  };
+  const seen = new WeakMap();
+  const walk = (node) => {
+    if (typeof node === 'string') return scrubText(node);
+    if (node === null || typeof node !== 'object') return node;
+    if (seen.has(node)) return seen.get(node);
+    if (Array.isArray(node)) {
+      const out = [];
+      seen.set(node, out);
+      for (let i = 0; i < node.length; i += 1) out.push(walk(node[i]));
+      return out;
+    }
+    const out = {};
+    seen.set(node, out);
+    for (const ownKey of Object.keys(node)) {
+      const cleanKey = scrubText(ownKey);
+      Object.defineProperty(out, cleanKey, {
+        value: walk(node[ownKey]),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    }
+    return out;
+  };
+  return walk(value);
 }
 
 function redact(text, secret) {

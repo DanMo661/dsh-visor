@@ -916,7 +916,7 @@
     });
     var integratorProps = integratorEntry
       ? Object.assign({}, base, integratorEntry.inject(), {
-        usePanelInfo: function (selector) { return selector({ activePanelId: null }); },
+        usePanelInfo: function (selector) { return selector({ activePanelId: spec.activePanelId || null }); },
         t: ctx.locale.bind(integratorEntry.options.locale),
       })
       : null;

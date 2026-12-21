@@ -91,7 +91,14 @@ test('services: the language follows the explicit UI preference, else the Host l
   assert.match(String(systemLocale()), /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/i)
 
   const listeners = {}
-  const ctx = { on: (name, fn) => { listeners[name] = fn }, get: (name) => (name === 'settings' ? { describe: () => [{ ns: 'locale', value: { preference: 'en' } }] } : undefined) }
+  let localeDisposed = 0
+  const ctx = {
+    on: (name, fn) => {
+      listeners[name] = fn
+      return () => { localeDisposed += 1; delete listeners[name] }
+    },
+    get: (name) => (name === 'settings' ? { describe: () => [{ ns: 'locale', value: { preference: 'en' } }] } : undefined),
+  }
   const lang = createLang(ctx)
   assert.equal(lang.current, 'en')
   ctx.get = () => ({ describe: () => [{ ns: 'locale', value: { preference: 'zh' } }] })
@@ -102,6 +109,10 @@ test('services: the language follows the explicit UI preference, else the Host l
   assert.equal(lang.current, 'zh')
   lang.refresh()
   assert.equal(lang.current, 'zh')
+  lang.dispose()
+  lang.dispose()
+  assert.equal(localeDisposed, 1)
+  assert.equal(listeners['settings/document-updated'], undefined)
 })
 
 function fakeContext({ connection, home }) {
@@ -192,4 +203,58 @@ test('services: the store and the run records share the plugin data directory', 
   assert.equal(store.dataDir, path.join(tmp, 'dsh-workflows'))
   assert.equal(store.globalDir, path.join(tmp, 'workflows'))
   assert.equal(new RunStore({ dir: store.dataDir }).file, path.join(tmp, 'dsh-workflows', 'runs.json'))
+})
+
+test('index: late-arriving real connection replaces connectionFallback routes and dispose cleans up locale listener', async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dwf-late-conn-'))
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+  const home = path.join(tmp, 'home')
+  const fallbackRoutes = new Set()
+  const realRoutes = new Set()
+  const fallbackConn = {
+    fetch: {
+      register: (route) => {
+        fallbackRoutes.add(route.path)
+        return () => { fallbackRoutes.delete(route.path) }
+      },
+    },
+  }
+  const realConn = {
+    fetch: {
+      register: (route) => {
+        realRoutes.add(route.path)
+        return () => { realRoutes.delete(route.path) }
+      },
+    },
+  }
+  let deliverConnection = null
+  let localeOffCount = 0
+  const ctx = {
+    logger: { info() {}, warn() {} },
+    commands: { register: () => () => {} },
+    tools: { execute: async () => ({ results: [] }) },
+    on: (name) => {
+      if (name === 'settings/document-updated') return () => { localeOffCount += 1 }
+      return () => {}
+    },
+    effect: (fn) => fn(),
+    inject: (deps, fn) => {
+      if (deps.includes('connection')) {
+        deliverConnection = () => fn({ get: (name) => (name === 'connection' ? realConn : undefined) })
+      }
+      return () => {}
+    },
+    get: (name) => (name === 'profileContext' ? { home } : undefined),
+  }
+  const dispose = applyWorkflows(ctx, { version: '1.0.2', connectionFallback: fallbackConn })
+  assert.equal(fallbackRoutes.size, 17)
+  assert.equal(realRoutes.size, 0)
+  // Real connection arrives later -> fallback routes are unmounted and replaced on real connection.
+  deliverConnection()
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(fallbackRoutes.size, 0)
+  assert.equal(realRoutes.size, 17)
+  await dispose()
+  assert.equal(realRoutes.size, 0)
+  assert.equal(localeOffCount, 1)
 })

@@ -269,6 +269,14 @@ test('plugin: a value with line breaks in the saved header is quoted, and a brok
   const failed = saveWorkflowFile({ store: brokenStore, cwd: h.project, name: 'quoted', call, t: zh })
   assert.deepEqual(failed, { ok: false, code: 'invalid_workflow', message: '生成的文件校验不过，没有保存：header broken' })
   assert.equal(saved.overwritten, false)
+  // Saving a script that already carries a leading header strips the old header instead of producing double headers.
+  const withHeader = { script: '/* dsh-workflow\ndescription: old header\n*/\nreturn 42\n', meta: { name: 'dedup', description: 'new header' }, args: {} }
+  const deduped = saveWorkflowFile({ store: h.store, cwd: h.project, name: 'dedup', call: withHeader, t: zh })
+  assert.equal(deduped.ok, true)
+  const raw = fs.readFileSync(deduped.path, 'utf8')
+  assert.equal((raw.match(/\/\*\s*dsh-workflow/g) || []).length, 1)
+  assert.equal(raw.includes('old header'), false)
+  assert.equal(raw.includes('return 42'), true)
 })
 
 test('plugin: anything else is a create request handed to the Agent', async (t) => {
@@ -668,4 +676,31 @@ test('plugin: routes register on the connection service, or are skipped without 
   assert.ok(registered.every((route) => route.requestBody === 'buffered' && typeof route.fetch === 'function'))
   assert.equal(registerRoutes({ get: () => undefined }, {}), undefined)
   return dispose()
+})
+
+test('plugin: registerRoutes disposer still settles every remaining disposer if the first throws', async (t) => {
+  const called = []
+  let idx = 0
+  const ctx = {
+    get: (name) => (name === 'connection'
+      ? {
+          fetch: {
+            register: (route) => {
+              const myIndex = idx++
+              return () => {
+                called.push(route.path)
+                if (myIndex === 0) throw new Error('sync dispose boom')
+                if (myIndex === 1) return Promise.reject(new Error('async dispose boom'))
+                return Promise.resolve()
+              }
+            },
+          },
+        }
+      : undefined),
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dwf-r-err-'))
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+  const dispose = registerRoutes(ctx, { ctx, store: createStore({ env: { DSH_HOME: tmp } }), runs: new RunStore({ dir: tmp, retryDelays: [60_000] }), runner: {}, lang: { current: 'en' }, version: 'v' })
+  await dispose()
+  assert.equal(called.length, 17)
 })

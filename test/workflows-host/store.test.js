@@ -124,7 +124,7 @@ test('store: an unparsable file is listed as invalid with its reason and does no
 test('store: the name rule gates every path, Windows device names included', (t) => {
   const { store, project } = fixture(t)
   const dir = path.join(project, '.dsh', 'workflows')
-  for (const name of ['../escape', '.', '..', 'a/b', 'a\\b', 'flow.', '-lead', '_lead', 'x'.repeat(65), '', undefined, null, 5, '.hidden', 'con', 'CON', 'nul', 'aux', 'prn', 'com1', 'com9', 'lpt1', 'lpt9']) {
+  for (const name of ['../escape', '.', '..', 'a/b', 'a\\b', 'flow.', '-lead', '_lead', 'x'.repeat(65), '', undefined, null, 5, '.hidden', 'con', 'CON', 'con.foo', 'nul', 'nul.dwf', 'aux', 'prn', 'com1', 'COM1.v2', 'com9', 'lpt1', 'lpt9', 'lpt9.test']) {
     for (const call of [() => store.get(project, name), () => store.save(project, name, FILE()), () => store.delete(project, name), () => store.promote(project, name), () => resolveInside(dir, name, en)]) {
       const error = catchCode(call)
       assert.equal(code(error), 'invalid_name', `${String(name)} via ${call}`)
@@ -324,4 +324,28 @@ test('store: an explicit home overrides $DSH_HOME and errors are rendered per la
   assert.equal(error.message, bindT('zh')('err.nameInvalid', { name: 'bad.' }))
   const reserved = catchCode(() => explicit.get(tmp, 'con'))
   assert.equal(reserved.message, bindT('zh')('err.nameInvalid', { name: 'con' }))
+})
+
+test('store: moveToProject rolls back newly created target when removing the global source fails', (t) => {
+  const { store, project, home } = fixture(t)
+  store.save(project, 'mover', FILE('global flow'), 'global')
+  const source = path.join(home, 'workflows', 'mover.dwf.js')
+  const target = path.join(project, '.dsh', 'workflows', 'mover.dwf.js')
+  const realUnlink = fs.unlinkSync
+  fs.unlinkSync = (p) => {
+    if (path.resolve(p) === path.resolve(source)) {
+      const err = new Error('EACCES simulated')
+      err.code = 'EACCES'
+      throw err
+    }
+    return realUnlink(p)
+  }
+  try {
+    const error = catchCode(() => store.moveToProject(project, 'mover'))
+    assert.equal(code(error), 'internal')
+    assert.equal(fs.existsSync(source), true)
+    assert.equal(fs.existsSync(target), false)
+  } finally {
+    fs.unlinkSync = realUnlink
+  }
 })

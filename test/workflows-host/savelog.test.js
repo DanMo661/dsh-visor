@@ -57,3 +57,47 @@ test('savelog: argument specs are inferred from the example values', () => {
   assert.deepEqual(inferArgSpecs([1, 2]), {})
   assert.deepEqual(inferArgSpecs({ 'bad name!': 1, __proto__: 'x', ok_name: 'v' }), { ok_name: { type: 'string', required: true } })
 })
+
+test('savelog: parallel workflow calls in the same turn pair accurately without swapping scripts', () => {
+  // Parallel calls without explicit callId on run-start, matched by name / result interval / FIFO.
+  const parallel = [
+    call(1, 'c1', { script: 'scriptA', meta: { name: 'flowA', description: 'A' }, run_in_background: true }),
+    call(2, 'c2', { script: 'scriptB', meta: { name: 'flowB', description: 'B' }, run_in_background: true }),
+    { seq: 3, type: 'tool-workflow/run-start', data: { runId: 'run-A', name: 'flowA' } },
+    result(4, 'c1'),
+    { seq: 5, type: 'tool-workflow/run-start', data: { runId: 'run-B', name: 'flowB' } },
+    result(6, 'c2'),
+    runEnd(7, 'run-A', 'completed'),
+    runEnd(8, 'run-B', 'completed'),
+  ]
+  assert.equal(lastSuccessfulWorkflowCall(parallel, { runId: 'run-A' })?.script, 'scriptA')
+  assert.equal(lastSuccessfulWorkflowCall(parallel, { runId: 'run-B' })?.script, 'scriptB')
+  // Even when only run-A completed (run-B failed), parallel c2 before run-start must not break run-A completion!
+  const onlyACompleted = [...parallel.slice(0, 7), runEnd(8, 'run-B', 'error')]
+  assert.equal(lastSuccessfulWorkflowCall(onlyACompleted)?.script, 'scriptA')
+
+  // Parallel calls with explicit callId on run-start (even out-of-order relative to tool/call).
+  const explicit = [
+    call(1, 'c1', { script: 'firstScript', meta: { name: 'same', description: '1' }, run_in_background: true }),
+    call(2, 'c2', { script: 'secondScript', meta: { name: 'same', description: '2' }, run_in_background: true }),
+    { seq: 3, type: 'tool-workflow/run-start', data: { runId: 'r-two', callId: 'c2', name: 'same' } },
+    { seq: 4, type: 'tool-workflow/run-start', data: { runId: 'r-one', callId: 'c1', name: 'same' } },
+    result(5, 'c2'),
+    result(6, 'c1'),
+    runEnd(7, 'r-one', 'completed'),
+    runEnd(8, 'r-two', 'completed'),
+  ]
+  assert.equal(lastSuccessfulWorkflowCall(explicit, { runId: 'r-one' })?.script, 'firstScript')
+  assert.equal(lastSuccessfulWorkflowCall(explicit, { runId: 'r-two' })?.script, 'secondScript')
+
+  // Parallel non-workflow bash tool call interleaved before run-start does not break backgroundRunCompleted.
+  const withBash = [
+    call(1, 'c1', { script: 'bgScript', meta: META, run_in_background: true }),
+    { seq: 2, type: 'tool/call', data: { callId: 'b1', name: 'bash', arguments: '{"cmd":"ls"}' } },
+    runStart(3, 'run-bg'),
+    result(4, 'c1'),
+    result(5, 'b1'),
+    runEnd(6, 'run-bg', 'completed'),
+  ]
+  assert.equal(lastSuccessfulWorkflowCall(withBash)?.script, 'bgScript')
+})

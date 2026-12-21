@@ -175,6 +175,11 @@ async function main() {
       ['open.bigmodel.cn', 'ftp://x.test', '', 'https://', 42].every((input) => issuePaths({ endpoint: input }).join() === 'endpoint'),
     );
     check(
+      'Config: allows plaintext http:// only for localhost / 127.0.0.1 / [::1] and rejects remote http://',
+      ['http://localhost:8080/', 'http://127.0.0.1:8787', 'http://[::1]:8787'].every((input) => !validate({ endpoint: input }).issues) &&
+        ['http://open.bigmodel.cn', 'http://quota.example.test', 'http://localhost.evil.test'].every((input) => issuePaths({ endpoint: input }).join() === 'endpoint'),
+    );
+    check(
       'Config: rejects a malformed apiKeyRef',
       ['not a ref', '', 7, 'a-b'].every((input) => issuePaths({ apiKeyRef: input }).join() === 'apiKeyRef'),
     );
@@ -667,6 +672,22 @@ async function main() {
         Object.prototype.hasOwnProperty.call(protoPayload.quota, '__proto__') &&
         protoPayload.quota.__proto__?.x === 1,
       protoPayload,
+    );
+    // 短/JSON 关键字 key（如 "true" / "null"）不能破坏响应里的布尔/空值字面量，且仍需脱敏字符串值和属性名。
+    const kwUp = fakeUpstream(() => okBody({ ok: true, count: 1, nil: null, echo: 'true', true: 'val', list: ['true', true, null] }));
+    const kw = await setup({ credentials: () => ({ value: 'true' }), up: kwUp });
+    const kwPayload = (await kw.get()).payload;
+    check(
+      'no leak: short JSON-keyword secret ("true") scrubs strings & keys without corrupting booleans/numbers',
+      kwPayload.ok === true &&
+        kwPayload.quota?.ok === true &&
+        kwPayload.quota?.count === 1 &&
+        kwPayload.quota?.nil === null &&
+        kwPayload.quota?.echo === '[redacted]' &&
+        kwPayload.quota?.['[redacted]'] === 'val' &&
+        !Object.prototype.hasOwnProperty.call(kwPayload.quota, 'true') &&
+        isDeep(kwPayload.quota?.list, ['[redacted]', true, null]),
+      kwPayload,
     );
 
     consoleLines.length = 0;
