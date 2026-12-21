@@ -902,6 +902,9 @@
     var integratorEntry = entryOf('shell.overlay', function (e) {
       return e.options.id === 'dsh-visor-workflows-integrator';
     });
+    var sidebarEntry = entryOf('shell.overlay', function (e) {
+      return e.options.id === 'dsh-visor-workflows-sidebar';
+    });
     var cardEntry = entryOf('conversation.chat.node', function (e) {
       return e.options.key === 'workflow-run';
     });
@@ -941,10 +944,36 @@
         t: ctx.locale.bind(hubEntry.options.locale),
       })
       : null;
+    var sidebarProps = spec.sidebar && sidebarEntry
+      ? Object.assign({}, base, sidebarEntry.inject(), {
+        t: ctx.locale.bind(sidebarEntry.options.locale),
+      })
+      : null;
     return h(
       'div',
       { id: 'workflows-stage' },
       integratorEntry ? h(integratorEntry.component, integratorProps) : null,
+      spec.sidebar
+        ? h(
+            'nav',
+            { id: 'wf-sidebar-nav' },
+            h(
+              'button',
+              {
+                id: 'wf-sidebar-btn',
+                type: 'button',
+                'aria-label': '自动化任务',
+                style: { display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px' },
+                onClick: function () {
+                  window.__h.calls.panel.push('sidebar-click');
+                },
+              },
+              h('span', null, h('svg', { width: 16, height: 16, viewBox: '0 0 16 16' })),
+              h('span', null, '自动化任务'),
+            ),
+          )
+        : null,
+      sidebarProps ? h(sidebarEntry.component, sidebarProps) : null,
       spec.dock ? h(Dock) : null,
       toolProps ? h('div', { id: 'wf-tool' }, h(toolEntry.component, toolProps)) : null,
       cardProps ? h('div', { id: 'wf-card' }, h(cardEntry.component, cardProps)) : null,

@@ -193,6 +193,29 @@
       'tps.session.period.offPeak': '空闲时段价',
       'tps.session.period.list': '按 $1≈¥7.2 折算价',
       'tps.session.norate.tooltip': '本会话估算花费：—\n模型：{model}\n暂无此模型价目，无法估算。',
+      'tps.dialog.activityTitle': '会话统计',
+      'tps.dialog.usageTitle': 'Token 用量',
+      'tps.dialog.llmTime': '模型用时',
+      'tps.dialog.toolTime': '工具调用用时',
+      'tps.dialog.ttft': '首 token 平均（TTFT）',
+      'tps.dialog.speed': '输出速度（TPS）',
+      'tps.dialog.speedAvg': '全程平均 TPS',
+      'tps.dialog.speedValue': '{tps} tok/s · {tier}',
+      'tps.dialog.cost': '估算花费',
+      'tps.dialog.model': '当前模型',
+      'tps.dialog.turns': '对话轮次',
+      'tps.dialog.steps': '执行步数',
+      'tps.dialog.cacheHit': '缓存命中率',
+      'tps.dialog.uncachedInput': '未缓存输入',
+      'tps.dialog.cacheRead': '缓存读取',
+      'tps.dialog.cacheWrite': '缓存写入',
+      'tps.dialog.output': '输出 Token',
+      'tps.dialog.reasoning': '其中推理',
+      'tps.dialog.durationSec': '{seconds} 秒',
+      'tps.dialog.durationMin': '{minutes} 分 {seconds} 秒',
+      'tps.dialog.durationHour': '{hours} 小时 {minutes} 分',
+      'tps.dialog.activityAria': '会话统计：{counts}，点击查看详情',
+      'tps.dialog.usageAria': 'Token 用量：{total}，点击查看详情',
     },
     en: {
       'todo.running': 'In progress',
@@ -321,6 +344,29 @@
       'tps.session.period.offPeak': 'off-peak price',
       'tps.session.period.list': 'USD list price × ¥7.2 per $1',
       'tps.session.norate.tooltip': 'Estimated session cost: —\nModel: {model}\nNo price available for this model.',
+      'tps.dialog.activityTitle': 'Session statistics',
+      'tps.dialog.usageTitle': 'Token usage',
+      'tps.dialog.llmTime': 'LLM time',
+      'tps.dialog.toolTime': 'Tool time',
+      'tps.dialog.ttft': 'Avg TTFT',
+      'tps.dialog.speed': 'Output speed (TPS)',
+      'tps.dialog.speedAvg': 'Session avg TPS',
+      'tps.dialog.speedValue': '{tps} tok/s · {tier}',
+      'tps.dialog.cost': 'Estimated cost',
+      'tps.dialog.model': 'Model',
+      'tps.dialog.turns': 'Turns',
+      'tps.dialog.steps': 'Steps',
+      'tps.dialog.cacheHit': 'Cache hit rate',
+      'tps.dialog.uncachedInput': 'Uncached input',
+      'tps.dialog.cacheRead': 'Cached input',
+      'tps.dialog.cacheWrite': 'Cache write',
+      'tps.dialog.output': 'Output tokens',
+      'tps.dialog.reasoning': 'Reasoning',
+      'tps.dialog.durationSec': '{seconds}s',
+      'tps.dialog.durationMin': '{minutes}m {seconds}s',
+      'tps.dialog.durationHour': '{hours}h {minutes}m',
+      'tps.dialog.activityAria': 'Session statistics: {counts}. Click for details.',
+      'tps.dialog.usageAria': 'Token usage: {total}. Click for details.',
     },
   };
 
@@ -689,22 +735,40 @@
     // ---- 输入框下方 TPS / 花费 / 缓存 / 上下文 HUD（conversation.composer.dock）----
     '.dsc-tps-root{--dsc-tps-red:#c92a3a;--dsc-tps-amber:#936000;--dsc-tps-green:#087f5b;--dsc-tps-blue:#1668dc;--dsc-tps-violet:#7a4bd6;--dsc-tps-gold:#8a5a00;display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsw-alias-label-tertiary,#8a8a8a);font-family:inherit;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;vertical-align:middle}',
     'body[data-ds-dark-theme] .dsc-tps-root{--dsc-tps-red:#ff8b93;--dsc-tps-amber:#ffd166;--dsc-tps-green:#5ee6a8;--dsc-tps-blue:#80c0ff;--dsc-tps-violet:#c9a7ff;--dsc-tps-gold:#ffd58b}',
+    '.dsc-tps-trigger{display:inline-flex;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:nowrap;cursor:pointer}',
+    '.dsc-tps-trigger:focus-visible{outline:1.5px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
     '.dsc-tps-icon{display:block;width:14px;height:14px;flex:none;opacity:.78}',
     '.dsc-tps-soft{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 6px;border-radius:999px;background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 10%,transparent);color:var(--dsw-alias-label-secondary,#555);font-weight:500;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
     '.dsc-tps-soft .dsc-tps-icon{width:13px;height:13px;opacity:.58}',
-    // 原生 ContextMeter 与我们的条目在同一 dock 内相邻；套同款胶囊壳并按 data-context-tier 着色（>50% 黄，≥70% 红脉冲）。
-    '[data-composer-dock] button[aria-haspopup="dialog"]{box-sizing:border-box;gap:5px;height:20px;padding:0 8px 0 6px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 24%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe));font-family:inherit;font-size:12px;font-weight:500;line-height:20px;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
-    '[data-composer-dock] button[aria-haspopup="dialog"]:hover{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 32%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
-    '[data-composer-dock] button[aria-haspopup="dialog"][aria-expanded="true"]{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 36%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
-    '[data-composer-dock] button[aria-haspopup="dialog"] svg circle:first-of-type{stroke:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 22%,transparent)}',
-    '[data-composer-dock] button[aria-haspopup="dialog"] svg circle:last-of-type{stroke:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
-    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#087f5b}',
-    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#936000}',
-    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#c92a3a;animation:dsc-tps-context-alert 2.6s ease-in-out infinite}',
-    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#5ee6a8}',
-    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#ffd166}',
-    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{--dsc-tps-ctx:#ff8b93}',
+    '@media (hover:hover){.dsc-tps-trigger:hover .dsc-tps-soft{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 18%,transparent);color:var(--dsw-alias-label-primary,#111)}.dsc-tps-trigger:hover .dsc-tps-chip:not([data-tier="ultra"]){background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 34%,transparent)}.dsc-tps-trigger:hover .dsc-tps-cost{background-color:color-mix(in srgb,var(--dsc-tps-gold) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 32%,transparent)}}',
+    '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-soft{background-color:color-mix(in srgb,var(--dsw-alias-label-primary,#111) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#111) 22%,transparent);color:var(--dsw-alias-label-primary,#111)}',
+    '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-chip:not([data-tier="ultra"]){background-color:color-mix(in srgb,var(--dsc-tps-c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 38%,transparent)}',
+    '.dsc-tps-trigger[aria-expanded="true"] .dsc-tps-cost{background-color:color-mix(in srgb,var(--dsc-tps-gold) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 36%,transparent)}',
+    // 原生 ContextMeter 与我们的条目在同一 dock 内相邻；只命中带双圆环的原生 ContextMeter 按钮，避免干扰其他 dialog 触发器。
+    '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){box-sizing:border-box;gap:5px;height:20px;padding:0 8px 0 6px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 24%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe));font-family:inherit;font-size:12px;font-weight:500;line-height:20px;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
+    '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle):hover{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 32%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle)[aria-expanded="true"]{background-color:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 36%,transparent);color:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle) svg circle:first-of-type{stroke:color-mix(in srgb,var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe)) 22%,transparent)}',
+    '[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle) svg circle:last-of-type{stroke:var(--dsc-tps-ctx,var(--dsw-alias-brand-primary,#3964fe))}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#087f5b}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#936000}',
+    '[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#c92a3a;animation:dsc-tps-context-alert 2.6s ease-in-out infinite}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="green"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#5ee6a8}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="amber"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#ffd166}',
+    'body[data-ds-dark-theme] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){--dsc-tps-ctx:#ff8b93}',
     '@keyframes dsc-tps-context-alert{0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx) 28%,transparent)}50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-ctx) 46%,transparent),0 0 0 3px color-mix(in srgb,var(--dsc-tps-ctx) 16%,transparent)}}',
+    // ---- HUD 详情浮层（会话统计 / Token 用量）----
+    '.dsc-tps-pop{--dsc-tps-red:#c92a3a;--dsc-tps-amber:#936000;--dsc-tps-green:#087f5b;--dsc-tps-blue:#1668dc;--dsc-tps-violet:#7a4bd6;--dsc-tps-gold:#8a5a00;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;min-width:256px;padding:4px 6px 5px;font-variant-numeric:tabular-nums}',
+    'body[data-ds-dark-theme] .dsc-tps-pop{--dsc-tps-red:#ff8b93;--dsc-tps-amber:#ffd166;--dsc-tps-green:#5ee6a8;--dsc-tps-blue:#80c0ff;--dsc-tps-violet:#c9a7ff;--dsc-tps-gold:#ffd58b}',
+    '.dsc-tps-pop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px}',
+    '.dsc-tps-pop-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);white-space:nowrap}',
+    '.dsc-tps-pop-val{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);white-space:nowrap}',
+    '.dsc-tps-pop-rule{height:0;border-top:0.5px solid var(--dsw-alias-border-l1)}',
+    '.dsc-tps-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 14px;margin:0;font-size:12px;line-height:18px}',
+    '.dsc-tps-dt{margin:0;color:var(--dsw-alias-label-secondary);white-space:nowrap}',
+    '.dsc-tps-dd{margin:0;text-align:right;color:var(--dsw-alias-label-primary);font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.dsc-tps-dd[data-tier]{color:var(--dsc-tps-c)}',
+    '.dsc-tps-pop-note{margin:2px 0 0;padding-top:5px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
     '.dsc-tps-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:20px;padding:0 8px;border:0;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-c) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-c) 25%,transparent);color:var(--dsc-tps-c);font:inherit;line-height:20px;white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
     '@media (hover:hover){.dsc-tps-chip:hover{background-color:color-mix(in srgb,var(--dsc-tps-c) 15%,transparent)}}',
     '.dsc-tps-speed{position:relative;gap:4px;padding:0 8px 0 7px;isolation:isolate}',
@@ -714,7 +778,7 @@
     '.dsc-tps-cache{gap:4px;padding:0 8px 0 7px}',
     '.dsc-tps-cache::before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:var(--dsc-tps-c);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsc-tps-c) 18%,transparent)}',
     '.dsc-tps-cache-val{font-weight:650;letter-spacing:.01em}',
-    '.dsc-tps-cost{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 5px;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-gold) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 20%,transparent);color:var(--dsc-tps-gold);white-space:nowrap}',
+    '.dsc-tps-cost{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:20px;padding:0 8px 0 5px;border-radius:999px;background-color:color-mix(in srgb,var(--dsc-tps-gold) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsc-tps-gold) 20%,transparent);color:var(--dsc-tps-gold);white-space:nowrap;transition:background-color 180ms ease,box-shadow 180ms ease}',
     '.dsc-tps-coin{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;border-radius:50%;background:linear-gradient(145deg,#ffe8a3 0%,#efb33e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 1px rgba(123,83,0,.2);color:#513500;font-family:ui-sans-serif,system-ui,sans-serif;font-size:10px;font-weight:800;line-height:1}',
     '.dsc-tps-cost-label{font-size:10.5px;font-weight:500;letter-spacing:.02em;opacity:.82}',
     '.dsc-tps-cost-val{font-size:12px;font-weight:650;letter-spacing:.01em}',
@@ -730,7 +794,7 @@
     '@keyframes dsc-tps-spark{0%,100%{opacity:0;transform:translateY(1px) scale(.55) rotate(0deg)}40%{opacity:1;transform:translateY(-1px) scale(1) rotate(15deg)}70%{opacity:.65;transform:translateY(0) scale(.82) rotate(30deg)}}',
     '@keyframes dsc-tps-burst{from{opacity:.85;transform:scale(.96)}to{opacity:0;transform:scale(1.25)}}',
     '@media (max-width:760px){.dsc-tps-cost-label{display:none}}',
-    '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){animation:none}}',
   ].join('');
 
   // === WORKFLOWS MODULE START ===
@@ -1938,7 +2002,7 @@
     '@keyframes dwf-timeline-beat{0%,100%{box-shadow:0 0 0 3px var(--dsw-alias-state-warn-tertiary,var(--dsw-alias-interactive-bg-hover))}40%{box-shadow:0 0 0 8px transparent}}',
     '[data-dwf-sidebar-hide]{display:none!important}',
     '[data-dwf-sidebar-slot]{display:contents}',
-    '.dwf-sidebar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary);animation:dwf-sidebar-in 200ms ease-in-out}',
+    '.dwf-sidebar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary);pointer-events:none;animation:dwf-sidebar-in 200ms ease-in-out}',
     '@keyframes dwf-sidebar-in{from{opacity:0}}',
     '.dwf-tabs{display:inline-flex;flex:none;align-items:center}',
     '.dwf-tab{margin:0;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:20px;line-height:28px;font-weight:500;white-space:nowrap;cursor:pointer}',
@@ -10946,6 +11010,25 @@
         return String(Number(value.toFixed(2)));
       }
 
+      function formatExact(value) {
+        const num = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+        return num.toLocaleString('en-US');
+      }
+
+      function formatStatDuration(ms, t) {
+        if (!Number.isFinite(ms) || ms < 0) return '—';
+        const sec = ms / 1000;
+        if (sec < 60) {
+          const rounded = sec > 0 && sec < 0.05 ? '<0.1' : String(Math.round(sec * 10) / 10);
+          return t('tps.dialog.durationSec', { seconds: rounded });
+        }
+        const whole = Math.round(sec);
+        if (whole < 3600) {
+          return t('tps.dialog.durationMin', { minutes: Math.floor(whole / 60), seconds: whole % 60 });
+        }
+        return t('tps.dialog.durationHour', { hours: Math.floor(whole / 3600), minutes: Math.floor((whole % 3600) / 60) });
+      }
+
       function tierStyle(tier) {
         return { '--dsc-tps-c': 'var(--dsc-tps-' + (tier === 'ultra' ? 'violet' : tier) + ')' };
       }
@@ -10981,12 +11064,19 @@
         const pressure = useProjection('contextPressure');
         const compact = performanceMode === 'compact';
 
+        const [open, setOpen] = useState(false);
+        const anchorRef = useRef(null);
+        const close = useCallback(() => setOpen(false), []);
+        const toggle = useCallback(() => setOpen((prev) => !prev), []);
+
         const recent = rollingFromState(observeRolling(props.sessionId, stats));
         const sessionTps = stats && stats.decodeMs > 0 ? stats.decodeTokens / (stats.decodeMs / 1000) : null;
         const tps = recent ? recent.tps : sessionTps;
         const tpsNumber = tps === null ? null : formatTpsNumber(tps);
         const tier = tpsNumber === null ? null : tpsTier(tpsNumber);
         const ultra = tier === 'ultra';
+        const hasStats = Boolean(stats && stats.steps > 0);
+        const hasVisible = hasStats && (!compact || tpsNumber !== null || Boolean(usage));
 
         const wasUltra = useRef(false);
         const [burstKey, setBurstKey] = useState(0);
@@ -10994,8 +11084,14 @@
           if (ultra && !wasUltra.current) setBurstKey((key) => key + 1);
           wasUltra.current = ultra;
         }, [ultra]);
+        useEffect(() => {
+          setOpen(false);
+        }, [props.sessionId]);
+        useEffect(() => {
+          if (!hasVisible) setOpen(false);
+        }, [hasVisible]);
 
-        if (!stats || stats.steps === 0) return null;
+        if (!hasStats) return null;
 
         const contextPercent = contextUsagePercent(pressure);
         const contextLevel = contextTier(contextPercent);
@@ -11011,41 +11107,75 @@
             })
           : t('tps.speed.tooltip.session', { tps: tpsNumber, tier: t('tps.tier.' + tier) });
 
+        const model = selection?.lastUsed ?? selection?.next ?? null;
+        const modelName = model?.model ?? t('tps.session.nomodel');
+        const peak = isDeepSeekPeak();
+        const rate = model ? priceFor(model.model, peak) : null;
+        const cost = usage && rate ? computeCost(usage, rate) : null;
+        const period = rate
+          ? t(rate.peakApplied ? 'tps.session.period.peak' : rate.deepseek ? 'tps.session.period.offPeak' : 'tps.session.period.list')
+          : '';
+        const rateText = rate
+          ? t('tps.session.rate', {
+              input: formatRate(rate.input),
+              hit: formatRate(rate.hit),
+              output: formatRate(rate.output),
+            })
+          : '';
+        const costText = cost === null ? t('tps.session.unknown') : t('tps.session.cost', { amount: formatCny(cost) });
+
         let costChip = null;
         if (usage) {
-          const model = selection?.lastUsed ?? selection?.next ?? null;
-          const peak = isDeepSeekPeak();
-          const rate = model ? priceFor(model.model, peak) : null;
-          const cost = rate ? computeCost(usage, rate) : null;
-          const modelName = model?.model ?? t('tps.session.nomodel');
-          const period = rate
-            ? t(rate.peakApplied ? 'tps.session.period.peak' : rate.deepseek ? 'tps.session.period.offPeak' : 'tps.session.period.list')
-            : '';
           const title = rate
             ? t('tps.session.tooltip', {
-                amount: t('tps.session.cost', { amount: formatCny(cost) }),
+                amount: costText,
                 model: modelName,
                 period,
-                rate: t('tps.session.rate', {
-                  input: formatRate(rate.input),
-                  hit: formatRate(rate.hit),
-                  output: formatRate(rate.output),
-                }),
+                rate: rateText,
               })
             : t('tps.session.norate.tooltip', { model: modelName });
           costChip = h(
             'span',
-            { className: 'dsc-tps-cost', title, 'data-cost-known': cost !== null ? 'true' : 'false' },
+            { className: 'dsc-tps-cost', title: open ? undefined : title, 'data-cost-known': cost !== null ? 'true' : 'false' },
             h('span', { className: 'dsc-tps-coin', 'aria-hidden': 'true' }, '¥'),
             h('span', { className: 'dsc-tps-cost-label' }, t('tps.session.label')),
-            h(
-              'span',
-              { className: 'dsc-tps-cost-val' },
-              cost === null ? t('tps.session.unknown') : t('tps.session.cost', { amount: formatCny(cost) }),
-            ),
+            h('span', { className: 'dsc-tps-cost-val' }, costText),
           );
         }
 
+        const detailRows = [];
+        if (typeof stats.llmMs === 'number' && stats.llmMs > 0) {
+          detailRows.push({ key: 'llm', label: t('tps.dialog.llmTime'), value: formatStatDuration(stats.llmMs, t) });
+        }
+        if (typeof stats.toolMs === 'number' && stats.toolMs > 0) {
+          detailRows.push({ key: 'tool', label: t('tps.dialog.toolTime'), value: formatStatDuration(stats.toolMs, t) });
+        }
+        if (typeof stats.ttftSteps === 'number' && stats.ttftSteps > 0 && typeof stats.ttftMs === 'number' && stats.ttftMs >= 0) {
+          detailRows.push({ key: 'ttft', label: t('tps.dialog.ttft'), value: formatStatDuration(stats.ttftMs / stats.ttftSteps, t) });
+        }
+        if (tpsNumber !== null) {
+          detailRows.push({
+            key: 'speed',
+            label: t('tps.dialog.speed'),
+            value: t('tps.dialog.speedValue', { tps: tpsNumber, tier: t('tps.tier.' + tier) }),
+            tier,
+          });
+          if (recent && sessionTps !== null) {
+            detailRows.push({ key: 'speedAvg', label: t('tps.dialog.speedAvg'), value: formatTpsNumber(sessionTps) + ' tok/s' });
+          }
+        }
+        if (usage) {
+          detailRows.push({ key: 'cost', label: t('tps.dialog.cost'), value: costText });
+        }
+        if (model?.model) {
+          detailRows.push({ key: 'model', label: t('tps.dialog.model'), value: model.model, title: model.model });
+        }
+        if (detailRows.length === 0) {
+          detailRows.push({ key: 'turns', label: t('tps.dialog.turns'), value: String(stats.turns) });
+          detailRows.push({ key: 'steps', label: t('tps.dialog.steps'), value: String(stats.steps) });
+        }
+
+        const popTitle = t('tps.dialog.activityTitle');
         return h(
           'span',
           {
@@ -11054,39 +11184,93 @@
             'data-context-tier': contextLevel ?? undefined,
             'data-performance-usage': compact ? 'compact' : 'detailed',
           },
-          compact
-            ? null
-            : h(
-                'span',
-                { className: 'dsc-tps-soft', 'data-tps-part': 'counts', title: countsTitle },
-                h(GaugeIcon),
-                h('span', null, countsText),
-              ),
-          tpsNumber !== null
+          hasVisible
             ? h(
-                'span',
+                'button',
                 {
-                  className: 'dsc-tps-chip dsc-tps-speed',
-                  'data-tier': tier,
-                  style: tierStyle(tier),
-                  title: speedTitle,
-                  'aria-label': speedTitle,
+                  ref: anchorRef,
+                  type: 'button',
+                  className: 'dsc-tps-trigger',
+                  'aria-haspopup': 'dialog',
+                  'aria-expanded': open,
+                  'aria-label': t('tps.dialog.activityAria', { counts: countsText }),
+                  onClick: toggle,
                 },
-                ultra && burstKey > 0
-                  ? h('span', { key: burstKey, className: 'dsc-tps-burst', 'aria-hidden': 'true' })
+                compact
+                  ? null
+                  : h(
+                      'span',
+                      { className: 'dsc-tps-soft', 'data-tps-part': 'counts', title: open ? undefined : countsTitle },
+                      h(GaugeIcon),
+                      h('span', null, countsText),
+                    ),
+                tpsNumber !== null
+                  ? h(
+                      'span',
+                      {
+                        className: 'dsc-tps-chip dsc-tps-speed',
+                        'data-tier': tier,
+                        style: tierStyle(tier),
+                        title: open ? undefined : speedTitle,
+                      },
+                      ultra && burstKey > 0
+                        ? h('span', { key: burstKey, className: 'dsc-tps-burst', 'aria-hidden': 'true' })
+                        : null,
+                      h('span', { className: 'dsc-tps-speed-num' }, tpsNumber),
+                      h('span', { className: 'dsc-tps-speed-unit' }, 'tok/s'),
+                      ultra
+                        ? [
+                            h('span', { key: 'a', className: 'dsc-tps-spark dsc-tps-spark-a', 'aria-hidden': 'true' }, '✦'),
+                            h('span', { key: 'b', className: 'dsc-tps-spark dsc-tps-spark-b', 'aria-hidden': 'true' }, '✧'),
+                            h('span', { key: 'c', className: 'dsc-tps-spark dsc-tps-spark-c', 'aria-hidden': 'true' }, '✦'),
+                          ]
+                        : null,
+                    )
                   : null,
-                h('span', { className: 'dsc-tps-speed-num' }, tpsNumber),
-                h('span', { className: 'dsc-tps-speed-unit' }, 'tok/s'),
-                ultra
-                  ? [
-                      h('span', { key: 'a', className: 'dsc-tps-spark dsc-tps-spark-a', 'aria-hidden': 'true' }, '✦'),
-                      h('span', { key: 'b', className: 'dsc-tps-spark dsc-tps-spark-b', 'aria-hidden': 'true' }, '✧'),
-                      h('span', { key: 'c', className: 'dsc-tps-spark dsc-tps-spark-c', 'aria-hidden': 'true' }, '✦'),
-                    ]
-                  : null,
+                costChip,
               )
             : null,
-          costChip,
+          hasVisible
+            ? h(
+                Popover,
+                { open, anchorRef, onClose: close, label: popTitle },
+                h(
+                  'div',
+                  { className: 'dsc-tps-pop', 'data-dsc-tps-popover': 'activity' },
+                  h(
+                    'div',
+                    { className: 'dsc-tps-pop-head' },
+                    h('span', { className: 'dsc-tps-pop-title' }, h(GaugeIcon), h('span', null, popTitle)),
+                    h('span', { className: 'dsc-tps-pop-val' }, countsText),
+                  ),
+                  h('div', { className: 'dsc-tps-pop-rule', 'aria-hidden': 'true' }),
+                  h(
+                    'dl',
+                    { className: 'dsc-tps-dl', 'data-session-stats-details': 'true' },
+                    detailRows.map((row) =>
+                      h(
+                        React.Fragment,
+                        { key: row.key },
+                        h('dt', { className: 'dsc-tps-dt' }, row.label),
+                        h(
+                          'dd',
+                          {
+                            className: 'dsc-tps-dd',
+                            'data-tier': row.tier ?? undefined,
+                            style: row.tier ? tierStyle(row.tier) : undefined,
+                            title: row.title,
+                          },
+                          row.value,
+                        ),
+                      ),
+                    ),
+                  ),
+                  usage && rate
+                    ? h('p', { className: 'dsc-tps-pop-note' }, period + ' · ' + rateText)
+                    : null,
+                ),
+              )
+            : null,
         );
       }
 
@@ -11094,23 +11278,51 @@
         const useProjection = props.useProjection;
         const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
         const usage = useProjection('tokenUsage');
-        if (!usage) return null;
+        const [open, setOpen] = useState(false);
+        const anchorRef = useRef(null);
+        const close = useCallback(() => setOpen(false), []);
+        const toggle = useCallback(() => setOpen((prev) => !prev), []);
 
-        const billed = (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0);
-        const total = billed + (usage.outputTokens ?? 0);
-        if (total === 0) return null;
+        const billed = usage ? (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0) : 0;
+        const total = usage ? billed + (usage.outputTokens ?? 0) : 0;
+        const hasUsage = Boolean(usage && total > 0);
+
+        useEffect(() => {
+          setOpen(false);
+        }, [props.sessionId]);
+        useEffect(() => {
+          if (!hasUsage) setOpen(false);
+        }, [hasUsage]);
+
+        if (!hasUsage) return null;
 
         const percent = cacheHitPercent(usage);
         const percentText = percent === null ? null : formatPercent(percent);
         const tier = percent === null ? null : cacheTier(percent);
         const cacheTitle = percent === null ? undefined : t('tps.cache.tooltip', { percent: percentText });
         const tokenText = t('tps.tokens', { value: formatCompact(total) });
+        const exactTotal = t('tps.tokens', { value: formatExact(total) });
         const tokensTitle = t('tps.tokens.tooltip', {
           total: tokenText,
           input: formatCompact(billed),
           output: formatCompact(usage.outputTokens ?? 0),
           cache: formatCompact(usage.cacheReadTokens ?? 0),
         });
+        const popTitle = t('tps.dialog.usageTitle');
+
+        const usageRows = [];
+        if (percent !== null) {
+          usageRows.push({ key: 'cacheHit', label: t('tps.dialog.cacheHit'), value: percentText + '%', tier });
+        }
+        usageRows.push(
+          { key: 'uncachedInput', label: t('tps.dialog.uncachedInput'), value: formatExact(usage.uncachedInputTokens ?? 0) },
+          { key: 'cacheRead', label: t('tps.dialog.cacheRead'), value: formatExact(usage.cacheReadTokens ?? 0) },
+          { key: 'cacheWrite', label: t('tps.dialog.cacheWrite'), value: formatExact(usage.cacheWriteTokens ?? 0) },
+          { key: 'output', label: t('tps.dialog.output'), value: formatExact(usage.outputTokens ?? 0) },
+        );
+        if (typeof usage.reasoningTokens === 'number' && usage.reasoningTokens > 0) {
+          usageRows.push({ key: 'reasoning', label: t('tps.dialog.reasoning'), value: formatExact(usage.reasoningTokens) });
+        }
 
         return h(
           'span',
@@ -11119,24 +11331,70 @@
             'data-dsc-hud': 'usage',
           },
           h(
-            'span',
-            { className: 'dsc-tps-soft', 'data-tps-part': 'total', title: tokensTitle },
-            h(DatabaseIcon),
-            h('span', null, tokenText),
+            'button',
+            {
+              ref: anchorRef,
+              type: 'button',
+              className: 'dsc-tps-trigger',
+              'aria-haspopup': 'dialog',
+              'aria-expanded': open,
+              'aria-label': t('tps.dialog.usageAria', { total: tokenText }),
+              onClick: toggle,
+            },
+            h(
+              'span',
+              { className: 'dsc-tps-soft', 'data-tps-part': 'total', title: open ? undefined : tokensTitle },
+              h(DatabaseIcon),
+              h('span', null, tokenText),
+            ),
+            percent === null
+              ? null
+              : h(
+                  'span',
+                  {
+                    className: 'dsc-tps-chip dsc-tps-cache',
+                    'data-tier': tier,
+                    style: tierStyle(tier),
+                    title: open ? undefined : cacheTitle,
+                  },
+                  h('span', { className: 'dsc-tps-cache-val' }, t('tps.cache.hit', { percent: percentText })),
+                ),
           ),
-          percent === null
-            ? null
-            : h(
-                'span',
-                {
-                  className: 'dsc-tps-chip dsc-tps-cache',
-                  'data-tier': tier,
-                  style: tierStyle(tier),
-                  title: cacheTitle,
-                  'aria-label': cacheTitle,
-                },
-                h('span', { className: 'dsc-tps-cache-val' }, t('tps.cache.hit', { percent: percentText })),
+          h(
+            Popover,
+            { open, anchorRef, onClose: close, label: popTitle },
+            h(
+              'div',
+              { className: 'dsc-tps-pop', 'data-dsc-tps-popover': 'usage' },
+              h(
+                'div',
+                { className: 'dsc-tps-pop-head' },
+                h('span', { className: 'dsc-tps-pop-title' }, h(DatabaseIcon), h('span', null, popTitle)),
+                h('span', { className: 'dsc-tps-pop-val' }, exactTotal),
               ),
+              h('div', { className: 'dsc-tps-pop-rule', 'aria-hidden': 'true' }),
+              h(
+                'dl',
+                { className: 'dsc-tps-dl', 'data-session-stats-usage': 'true' },
+                usageRows.map((row) =>
+                  h(
+                    React.Fragment,
+                    { key: row.key },
+                    h('dt', { className: 'dsc-tps-dt' }, row.label),
+                    h(
+                      'dd',
+                      {
+                        className: 'dsc-tps-dd',
+                        'data-tier': row.tier ?? undefined,
+                        style: row.tier ? tierStyle(row.tier) : undefined,
+                      },
+                      row.value,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         );
       }
 
@@ -11458,6 +11716,8 @@
           formatCompact,
           formatCny,
           formatRate,
+          formatExact,
+          formatStatDuration,
           priceFor,
           computeCost,
           isDeepSeekPeak,

@@ -91,6 +91,16 @@ function runPureLogicChecks() {
     && logic.formatCny(0) === '¥0.00'
     && logic.formatCompact(15_400_000) === '15.4M'
     && logic.formatCompact(999) === '999');
+  const stubT = (key, vars) => key + ':' + JSON.stringify(vars);
+  check('formatExact and formatStatDuration formatting',
+    logic.formatExact(25069556) === '25,069,556'
+    && logic.formatExact(0) === '0'
+    && logic.formatExact(NaN) === '0'
+    && logic.formatStatDuration(12450, stubT) === 'tps.dialog.durationSec:{"seconds":"12.5"}'
+    && logic.formatStatDuration(20, stubT) === 'tps.dialog.durationSec:{"seconds":"<0.1"}'
+    && logic.formatStatDuration(125000, stubT) === 'tps.dialog.durationMin:{"minutes":2,"seconds":5}'
+    && logic.formatStatDuration(3900000, stubT) === 'tps.dialog.durationHour:{"hours":1,"minutes":5}'
+    && logic.formatStatDuration(-1, stubT) === '—');
   check('isDeepSeekPeak respects weekday UTC peak windows and weekends',
     logic.isDeepSeekPeak(new Date('2026-12-15T02:00:00Z')) === true
     && logic.isDeepSeekPeak(new Date('2026-12-15T04:00:00Z')) === false
@@ -216,8 +226,8 @@ function runPureLogicChecks() {
     await page.evaluate(`(() => {
       window.localStorage.clear();
       window.__h.reset({
-        sessionStats: { turns: 4, steps: 326, decodeTokens: 33400, decodeMs: 100000 },
-        tokenUsage: { uncachedInputTokens: 278566, cacheReadTokens: 24727680, cacheWriteTokens: 0, outputTokens: 63310 },
+        sessionStats: { turns: 4, steps: 326, llmMs: 125000, toolMs: 18400, ttftMs: 4200, ttftSteps: 4, decodeTokens: 33400, decodeMs: 100000 },
+        tokenUsage: { uncachedInputTokens: 278566, cacheReadTokens: 24727680, cacheWriteTokens: 1200, outputTokens: 63310, reasoningTokens: 8400 },
         modelSelection: { lastUsed: { provider: 'deepseek', model: 'DeepSeek-V4.1-Flash' }, next: null },
         contextPressure: { projectedTokens: 500, contextWindow: 1000 },
       });
@@ -323,12 +333,139 @@ function runPureLogicChecks() {
       rolled);
 
     // English locale check
-    await page.evaluate("window.__h.lang = 'en'; window.__h.set({ sessionStats: { turns: 5, steps: 327, decodeTokens: 33600, decodeMs: 101000 } })");
+    await page.evaluate("window.__h.lang = 'en'; window.__h.set({ sessionStats: { turns: 5, steps: 327, llmMs: 125000, toolMs: 18400, ttftMs: 4200, ttftSteps: 4, decodeTokens: 33600, decodeMs: 101000 } })");
     await sleep(80);
     const en = await readDock();
     check('English locale translates counts, cache hit, and session cost label',
       en.counts === '5 turns · 327 steps' && en.cacheText === 'Cache hit 98.9%' && en.costText.includes('session'),
       en);
+
+    // Popover interactions (Issue #2): Activity & Usage triggers, Escape / outside click / toggle,
+    // compact mode popover, and tightened ContextMeter selector isolation.
+    await page.evaluate("window.__h.lang = 'zh'; window.__h.set({ sessionStats: { turns: 5, steps: 327, llmMs: 125000, toolMs: 18400, ttftMs: 4200, ttftSteps: 4, decodeTokens: 33600, decodeMs: 101000 } })");
+    await sleep(80);
+
+    const readPopover = () => page.evaluate(`(() => {
+      const pops = Array.from(document.querySelectorAll('.dsc-popover'));
+      const pop = pops[0] || null;
+      const actBtn = document.querySelector('[data-dsc-hud="activity"] .dsc-tps-trigger');
+      const usgBtn = document.querySelector('[data-dsc-hud="usage"] .dsc-tps-trigger');
+      const rows = pop ? Array.from(pop.querySelectorAll('.dsc-tps-dt')).map((dt, idx) => ({
+        label: dt.textContent,
+        value: pop.querySelectorAll('.dsc-tps-dd')[idx]?.textContent || '',
+        tier: pop.querySelectorAll('.dsc-tps-dd')[idx]?.dataset.tier || null,
+      })) : [];
+      return {
+        count: pops.length,
+        kind: pop?.querySelector('[data-dsc-tps-popover]')?.dataset.dscTpsPopover || null,
+        ariaLabel: pop?.getAttribute('aria-label') || null,
+        headVal: pop?.querySelector('.dsc-tps-pop-val')?.textContent || null,
+        note: pop?.querySelector('.dsc-tps-pop-note')?.textContent || null,
+        rows,
+        actExpanded: actBtn?.getAttribute('aria-expanded') || null,
+        usgExpanded: usgBtn?.getAttribute('aria-expanded') || null,
+        actAnim: actBtn ? getComputedStyle(actBtn).animationName : null,
+        usgAnim: usgBtn ? getComputedStyle(usgBtn).animationName : null,
+      };
+    })()`);
+
+    // 1) Click Activity capsule -> opens Session statistics popover with all metrics & rate note
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(80);
+    const actPop = await readPopover();
+    check('Activity capsule opens Session statistics popover with LLM/tool time, TTFT, TPS, cost, and model',
+      actPop.count === 1
+      && actPop.kind === 'activity'
+      && actPop.ariaLabel === '会话统计'
+      && actPop.headVal === '5 轮 327 步'
+      && actPop.actExpanded === 'true'
+      && actPop.usgExpanded === 'false'
+      && actPop.rows.some((r) => r.label === '模型用时' && r.value === '2 分 5 秒')
+      && actPop.rows.some((r) => r.label === '工具调用用时' && r.value === '18.4 秒')
+      && actPop.rows.some((r) => r.label === '首 token 平均（TTFT）' && r.value === '1.1 秒')
+      && actPop.rows.some((r) => r.label === '输出速度（TPS）' && r.value.includes('200 tok/s') && r.tier === 'blue')
+      && actPop.rows.some((r) => r.label === '全程平均 TPS' && r.value === '333 tok/s')
+      && actPop.rows.some((r) => r.label === '估算花费' && r.value.includes('¥'))
+      && actPop.rows.some((r) => r.label === '当前模型' && r.value === 'DeepSeek-V4.1-Flash')
+      && Boolean(actPop.note && actPop.note.includes('单价')),
+      actPop);
+
+    // 2) Tightened ContextMeter selector never applies red context alert animation to Activity/Usage buttons
+    check('ContextMeter CSS rules do not bleed onto Activity or Usage dialog trigger buttons',
+      actPop.actAnim === 'none' && actPop.usgAnim === 'none',
+      { actAnim: actPop.actAnim, usgAnim: actPop.usgAnim });
+
+    // 3) Clicking Activity trigger again toggles it closed
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(60);
+    const afterToggle = await readPopover();
+    check('clicking Activity trigger again closes the popover',
+      afterToggle.count === 0 && afterToggle.actExpanded === 'false',
+      afterToggle);
+
+    // 4) Escape closes open Activity popover
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(60);
+    await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    await sleep(60);
+    const afterEsc = await readPopover();
+    check('Escape key closes open HUD popover',
+      afterEsc.count === 0 && afterEsc.actExpanded === 'false',
+      afterEsc);
+
+    // 5) Clicking Usage trigger while Activity is open switches cleanly to Token usage popover
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(60);
+    await page.evaluate(`(() => {
+      const btn = document.querySelector('[data-dsc-hud="usage"] .dsc-tps-trigger');
+      btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      btn.click();
+    })()`);
+    await sleep(80);
+    const usgPop = await readPopover();
+    check('Usage capsule opens Token usage popover with cache hit, uncached input, cache read/write, output, and reasoning',
+      usgPop.count === 1
+      && usgPop.kind === 'usage'
+      && usgPop.ariaLabel === 'Token 用量'
+      && usgPop.headVal === '25,070,756 tok'
+      && usgPop.actExpanded === 'false'
+      && usgPop.usgExpanded === 'true'
+      && usgPop.rows.some((r) => r.label === '缓存命中率' && r.value === '98.9%' && r.tier === 'green')
+      && usgPop.rows.some((r) => r.label === '未缓存输入' && r.value === '278,566')
+      && usgPop.rows.some((r) => r.label === '缓存读取' && r.value === '24,727,680')
+      && usgPop.rows.some((r) => r.label === '缓存写入' && r.value === '1,200')
+      && usgPop.rows.some((r) => r.label === '输出 Token' && r.value === '63,310')
+      && usgPop.rows.some((r) => r.label === '其中推理' && r.value === '8,400'),
+      usgPop);
+
+    // 6) Outside pointerdown closes Usage popover
+    await page.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
+    await sleep(60);
+    const afterOutside = await readPopover();
+    check('clicking outside closes open Usage popover',
+      afterOutside.count === 0 && afterOutside.usgExpanded === 'false',
+      afterOutside);
+
+    // 7) Compact mode still allows opening Activity popover (even when turns/steps pill is hidden)
+    await page.evaluate("window.__h.setPerformanceUsage('compact')");
+    await sleep(80);
+    await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"] .dsc-tps-trigger').click()");
+    await sleep(80);
+    const compactPop = await readPopover();
+    check('compact mode keeps Activity capsule clickable and shows full counts in popover',
+      compactPop.count === 1 && compactPop.kind === 'activity' && compactPop.headVal === '5 轮 327 步',
+      compactPop);
+
+    // 8) English locale translates popover labels
+    await page.evaluate("window.__h.lang = 'en'; window.__h.set({ sessionStats: { turns: 5, steps: 327, llmMs: 125000, toolMs: 18400, ttftMs: 4200, ttftSteps: 4, decodeTokens: 33600, decodeMs: 101000 } })");
+    await sleep(80);
+    const enPop = await readPopover();
+    check('English locale translates Activity popover title and labels',
+      enPop.ariaLabel === 'Session statistics'
+      && enPop.rows.some((r) => r.label === 'LLM time' && r.value === '2m 5s')
+      && enPop.rows.some((r) => r.label === 'Model' && r.value === 'DeepSeek-V4.1-Flash'),
+      enPop);
+    await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
   } finally {
     await finish(page, 'tps');
   }

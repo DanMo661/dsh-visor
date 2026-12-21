@@ -897,6 +897,45 @@ async function runWorkflowsHubTests(page) {
   );
 }
 
+async function runSidebarClickThroughTests(page) {
+  await page.evaluate(`(() => {
+    window.__h.lang = 'zh';
+    window.__h.calls.panel.length = 0;
+    window.__h.wfSpec = { sidebar: true };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("Boolean(document.querySelector('#wf-sidebar-btn .dwf-sidebar-title'))");
+  await sleep(60);
+
+  const box = await page.evaluate(`(() => {
+    const title = document.querySelector('#wf-sidebar-btn .dwf-sidebar-title');
+    const rect = title.getBoundingClientRect();
+    return {
+      text: title.textContent,
+      pointerEvents: getComputedStyle(title).pointerEvents,
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      width: rect.width,
+      height: rect.height,
+    };
+  })()`);
+
+  await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  await sleep(80);
+
+  const clicks = await page.evaluate('window.__h.calls.panel');
+  check(
+    'Sidebar portal title uses pointer-events:none so clicking the label hits the host sidebar button (Issue #3 regression)',
+    box.text === '自动化与工作流'
+      && box.pointerEvents === 'none'
+      && box.width > 0
+      && clicks.length === 1
+      && clicks[0] === 'sidebar-click',
+    { box, clicks },
+  );
+}
+
 (async () => {
   runPureWorkflowLogicChecks();
 
@@ -906,6 +945,7 @@ async function runWorkflowsHubTests(page) {
     await runWorkflowToolViewTests(page);
     await runDirectoryAndDrawerTests(page);
     await runWorkflowsHubTests(page);
+    await runSidebarClickThroughTests(page);
   } finally {
     await page.evaluate('window.__h.mockSSE(false)').catch(() => {});
     await finish(page, 'workflows');
