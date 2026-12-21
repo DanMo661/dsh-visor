@@ -725,6 +725,11 @@ async function runWorkflowsHubTests(page) {
       lastRun: c.querySelector('.dwf-lastRun')?.textContent,
       chips: Array.from(c.querySelectorAll('.dwf-hub-argChip')).map((x) => x.textContent),
       more: c.querySelector('.dwf-hub-moreArgs')?.textContent || null,
+      moreTitle: c.querySelector('.dwf-hub-moreArgs')?.getAttribute('title') || null,
+      hasIconTile: Boolean(c.querySelector('.dwf-hub-cardIcon')),
+      projectIcon: Boolean(c.querySelector('.dwf-hub-cardIcon--project')),
+      runBorder: parseFloat(getComputedStyle(c.querySelector('.dwf-hub-runBtn')).borderTopWidth) || 0,
+      animName: getComputedStyle(c).animationName,
     }));
     return { groups, cards };
   })()`);
@@ -739,10 +744,18 @@ async function runWorkflowsHubTests(page) {
   const zeroCard = hub.cards.find((c) => c.name === 'Zero_Proj');
   const argCard = hub.cards.find((c) => c.name === 'Arg_Proj');
   check(
-    'WorkflowsPage cards show LastRunBadge and up to 3 arg chips + (+N) overflow pill',
-    zeroCard.lastRun.includes('已完成') && zeroCard.lastRun.includes('前') && argCard.chips.join() === 'a,b,c' && argCard.more === '+2',
+    'WorkflowsPage cards show LastRunBadge, icon tile, bordered Run button, entrance animation, and +N overflow tooltip',
+    zeroCard.lastRun.includes('已完成') && zeroCard.lastRun.includes('前')
+      && zeroCard.hasIconTile && zeroCard.projectIcon && zeroCard.runBorder > 0 && zeroCard.animName === 'dwf-hub-in'
+      && argCard.chips.join() === 'a,b,c' && argCard.more === '+2' && argCard.moreTitle === 'd, e',
     { zeroCard, argCard },
   );
+
+  // Reduced-motion media query disables Workflows Hub card entrance animations
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const rmCardAnim = await page.evaluate("getComputedStyle(document.querySelector('.dwf-hub-card')).animationName");
+  await page.send('Emulation.setEmulatedMedia', { features: [] });
+  check('prefers-reduced-motion disables Workflows Hub card entrance animation', rmCardAnim === 'none', rmCardAnim);
 
   // 0-arg project workflow [Run] launches immediately without opening RunDialog
   await page.evaluate(`(() => {
