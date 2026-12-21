@@ -997,6 +997,33 @@ async function runSchedulesIntegratorRemountTests(page) {
   );
 }
 
+async function runWorkflowListErrorStateTest(page) {
+  await page.evaluate(`(() => {
+    window.__h.lang = 'zh';
+    window.__h.fetch.clear();
+    window.__h.fetch.set('/api/dsh-workflows/list', { status: 404, text: 'Not Found' });
+    window.__h.fetch.set('/api/dsh-workflows/runs', { status: 404, text: 'Not Found' });
+    window.__h.reset({
+      workspaces: { items: [{ id: 'ws1', path: '/proj/alpha', title: 'alpha', sessionIds: ['s1'] }] },
+      sessions: { activeId: 's1', items: [{ id: 's1', active: true }], projectionsBySession: {}, byId: { s1: { cwd: '/proj/alpha' } } },
+    });
+    window.__h.wfSpec = { hub: true };
+    window.__h.mount('workflows');
+  })()`);
+  await page.waitFor("Boolean(document.querySelector('.dwf-stateTitle'))");
+  await sleep(50);
+  const errUi = await page.evaluate(`(() => ({
+    errorTitle: document.querySelector('.dwf-stateTitle')?.textContent || '',
+    errorDetail: document.querySelector('.dwf-stateDetail')?.textContent || '',
+    groupsCount: document.querySelectorAll('.dwf-hub-groups, .dwf-hub-group, .dwf-hub-emptyGroup').length,
+  }))()`);
+  check(
+    'WorkflowsPage initial 404 error renders ErrorState without empty Global workflows card above it',
+    errUi.errorTitle.includes('工作流加载失败') && errUi.errorDetail.includes('http_404') && errUi.groupsCount === 0,
+    errUi,
+  );
+}
+
 (async () => {
   runPureWorkflowLogicChecks();
 
@@ -1008,6 +1035,7 @@ async function runSchedulesIntegratorRemountTests(page) {
     await runWorkflowsHubTests(page);
     await runSidebarClickThroughTests(page);
     await runSchedulesIntegratorRemountTests(page);
+    await runWorkflowListErrorStateTest(page);
   } finally {
     await page.evaluate('window.__h.mockSSE(false)').catch(() => {});
     await finish(page, 'workflows');

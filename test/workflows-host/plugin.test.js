@@ -678,7 +678,7 @@ test('plugin: routes register on the connection service, or are skipped without 
   return dispose()
 })
 
-test('plugin: registerRoutes disposer still settles every remaining disposer if the first throws', async (t) => {
+test('plugin: registerRoutes disposer runs sync disposers synchronously, settles all on errors, and is idempotent', async (t) => {
   const called = []
   let idx = 0
   const ctx = {
@@ -691,7 +691,7 @@ test('plugin: registerRoutes disposer still settles every remaining disposer if 
                 called.push(route.path)
                 if (myIndex === 0) throw new Error('sync dispose boom')
                 if (myIndex === 1) return Promise.reject(new Error('async dispose boom'))
-                return Promise.resolve()
+                return undefined
               }
             },
           },
@@ -701,6 +701,11 @@ test('plugin: registerRoutes disposer still settles every remaining disposer if 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dwf-r-err-'))
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
   const dispose = registerRoutes(ctx, { ctx, store: createStore({ env: { DSH_HOME: tmp } }), runs: new RunStore({ dir: tmp, retryDelays: [60_000] }), runner: {}, lang: { current: 'en' }, version: 'v' })
+  const pending = dispose()
+  // All 17 disposers must have been invoked synchronously before returning.
+  assert.equal(called.length, 17)
+  await pending
+  // Idempotent second call must be a safe no-op.
   await dispose()
   assert.equal(called.length, 17)
 })

@@ -258,3 +258,104 @@ test('index: late-arriving real connection replaces connectionFallback routes an
   assert.equal(realRoutes.size, 0)
   assert.equal(localeOffCount, 1)
 })
+
+test('index: Cordis traceable connection proxy handoff keeps all 17 workflow routes registered with duplicate-rejecting fetch.register', async (t) => {
+  const { apply: applyRoot } = await import('../../index.js')
+  for (const asyncDispose of [false, true]) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `dwf-cordis-${asyncDispose ? 'async' : 'sync'}-`))
+    t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+    const fetchRoutes = new Map()
+    const warnings = []
+    const makeConnectionProxy = (ownerTag) => ({
+      __ownerTag: ownerTag,
+      fetch: {
+        register(route) {
+          if (fetchRoutes.has(route.path)) {
+            throw new Error(`connection: exact Fetch route ${JSON.stringify(route.path)} is already registered`)
+          }
+          fetchRoutes.set(route.path, route)
+          if (asyncDispose) {
+            return async () => {
+              await new Promise((resolve) => setImmediate(resolve))
+              fetchRoutes.delete(route.path)
+            }
+          }
+          return () => {
+            fetchRoutes.delete(route.path)
+          }
+        },
+      },
+    })
+
+    const rootCtx = {
+      logger: { info() {}, warn: (msg) => warnings.push(msg) },
+      get(name) {
+        if (name === 'connection') return makeConnectionProxy('root')
+        if (name === 'credentials') return { resolve: async () => undefined }
+        if (name === 'profileContext') return { home: tmp }
+        return undefined
+      },
+      inject(deps, cb) {
+        if (deps.includes('commands')) {
+          const wfEffects = []
+          const wfCtx = {
+            logger: rootCtx.logger,
+            commands: { register: () => () => {} },
+            tools: { execute: async () => ({ results: [] }) },
+            on: () => () => {},
+            effect: (fn) => {
+              const d = fn()
+              if (typeof d === 'function') wfEffects.push(d)
+              return d
+            },
+            get(name) {
+              if (name === 'commands') return wfCtx.commands
+              if (name === 'tools') return wfCtx.tools
+              if (name === 'profileContext') return { home: tmp }
+              return undefined
+            },
+            inject(innerDeps, innerCb) {
+              if (innerDeps.includes('connection')) {
+                Promise.resolve().then(() => {
+                  innerCb({
+                    logger: rootCtx.logger,
+                    get: (name) => (name === 'connection' ? makeConnectionProxy('web-child') : undefined),
+                    effect: (fn) => {
+                      const d = fn()
+                      if (typeof d === 'function') wfEffects.push(d)
+                      return d
+                    },
+                  })
+                })
+              }
+              return () => {}
+            },
+          }
+          Promise.resolve().then(() => cb(wfCtx))
+          return async () => {
+            for (const d of wfEffects.splice(0).reverse()) await d()
+          }
+        }
+        return () => {}
+      },
+    }
+
+    const dispose = applyRoot(rootCtx, {})
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    assert.equal(warnings.length, 0, `unexpected warnings (asyncDispose=${asyncDispose}): ${warnings.join('; ')}`)
+    assert.equal(fetchRoutes.has('/api/dsh-visor/quota'), true)
+    assert.equal(fetchRoutes.has('/api/dsh-workflows/list'), true)
+    assert.equal(fetchRoutes.has('/api/dsh-workflows/health'), true)
+    assert.equal(fetchRoutes.size, 18)
+
+    const listRes = await fetchRoutes.get('/api/dsh-workflows/list').fetch(
+      new Request(`http://dsh.internal/api/dsh-workflows/list?cwd=${encodeURIComponent(tmp)}`),
+    )
+    assert.equal(listRes.status, 200)
+    const listBody = await listRes.json()
+    assert.ok(Array.isArray(listBody.items))
+
+    await dispose()
+    assert.equal(fetchRoutes.size, 0)
+  }
+})

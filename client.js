@@ -6402,8 +6402,7 @@
     }
 
     function GroupedWorkflowCards({ c }) {
-      if (c.cwd === null || (c.list.status === 'loading' && !c.list.data)) return null;
-      if (c.items.length === 0 && c.list.status === 'ready') return null;
+      if (c.cwd === null || !c.list.data || c.items.length === 0) return null;
 
       const validRows = c.rows.filter((item) => item.valid !== false);
       const invalidRows = c.rows.filter((item) => item.valid === false);

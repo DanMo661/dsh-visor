@@ -166,21 +166,22 @@ export function apply(ctx, config) {
   });
 
   return () => {
-    let quotaResult;
-    let wfResult;
+    const pending = [];
+    const collect = (res) => {
+      if (res && typeof res.then === 'function') pending.push(res);
+    };
     try {
-      if (typeof quotaDispose === 'function') quotaResult = quotaDispose();
-      else if (typeof quotaDispose?.dispose === 'function') quotaResult = quotaDispose.dispose();
+      if (typeof quotaDispose === 'function') collect(quotaDispose());
+      else if (typeof quotaDispose?.dispose === 'function') collect(quotaDispose.dispose());
     } catch { /* ignore */ }
     try {
-      if (typeof wfHandle === 'function') wfResult = wfHandle();
-      else if (typeof wfHandle?.dispose === 'function') wfResult = wfHandle.dispose();
-      else if (typeof wfDispose === 'function') wfResult = wfDispose();
+      if (typeof wfHandle === 'function') collect(wfHandle());
+      else if (typeof wfHandle?.dispose === 'function') collect(wfHandle.dispose());
     } catch { /* ignore */ }
-    if (quotaResult && typeof quotaResult.then === 'function' || wfResult && typeof wfResult.then === 'function') {
-      return Promise.allSettled([quotaResult, wfResult]);
-    }
-    return undefined;
+    try {
+      if (typeof wfDispose === 'function') collect(wfDispose());
+    } catch { /* ignore */ }
+    return pending.length > 0 ? Promise.allSettled(pending) : undefined;
   };
 }
 
