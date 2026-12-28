@@ -154,8 +154,8 @@ test('store: a file whose name differs in case from the request is not found, re
     assert.equal(fs.readFileSync(odd, 'utf8'), FILE('odd casing'))
     assert.equal(fs.existsSync(path.join(home, 'workflows', 'review.dwf.js')), false)
   } else {
-    store.save(project, 'review', FILE('lower case'))
-    assert.equal(store.get(project, 'review').description, 'lower case')
+    // Even on case-sensitive filesystems, findCaseClash prevents saving a case-colliding sibling name.
+    assert.equal(catchCode(() => store.save(project, 'review', FILE('lower case'))).code, 'exists')
   }
 })
 
