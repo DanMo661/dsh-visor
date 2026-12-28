@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussions / 交流与工作流模板分享
+    url: https://github.com/DanMo661/dsh-visor/discussions
+    about: Ask questions, share .dwf.js workflows, or discuss ideas / 提问、分享工作流模板或功能讨论

@@ -4,33 +4,52 @@
 
 # DSH Visor
 
-A cleaner cockpit and ZCode-style workflow workbench for DeepSeek Harness.
+**Aurora Cockpit HUD & ZCode-Style Workflow Workbench for DeepSeek Harness**
 
-[![Version](https://img.shields.io/badge/version-1.0.2-4D6BFE?style=flat-square)](package.json)
+Everything you keep glancing at while coding in DeepSeek Harness—live decode speed, multi-provider session cost, context pressure, subagent roster, GLM quota, and reusable multi-agent workflows—packed into one zero-dependency, theme-native plugin.
+
+[![CI](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml/badge.svg)](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-1.1.0-4D6BFE?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/github/v/release/DanMo661/dsh-visor?style=flat-square&color=0EA5E9)](https://github.com/DanMo661/dsh-visor/releases)
+[![Stars](https://img.shields.io/github/stars/DanMo661/dsh-visor?style=flat-square&color=F59E0B)](https://github.com/DanMo661/dsh-visor/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#notes)
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [Live Showcase](https://danmo661.github.io/dsh-visor/) · [Changelog](CHANGELOG.md) · [Discussions](https://github.com/DanMo661/dsh-visor/discussions)
 
 <br />
 
-<img src="assets/hero-light.png" width="49%" alt="DSH Visor composer overview in light theme" />
-<img src="assets/hero-dark.png" width="49%" alt="DSH Visor composer overview in dark theme" />
+<img src="assets/hero-showcase.png" width="100%" alt="DSH Visor overview: Aurora Telemetry HUD and ZCode-style workflow run card" />
 
 </div>
 
-<br />
+### 30-Second Install
 
-When coding day-to-day in DeepSeek Harness, you end up checking the same handful of things over and over: decode speed, rough session cost, context headroom, which subagents are running, GLM quota remaining, and how to rerun a solid multi-agent workflow without re-prompting from scratch. **DSH Visor** packs all of it into one zero-dependency plugin that adapts natively to both light and dark themes.
+- **Ask your DSH agent**: `Please install https://github.com/DanMo661/dsh-visor with plugin_manager install_bundle`
+- **CLI**: `dsh plugin --profile desktop add github:DanMo661/dsh-visor`
+- **GUI**: Plugin manager → Add plugin → paste `https://github.com/DanMo661/dsh-visor` (see [Install & Upgrade](#install--upgrade))
+
+<details>
+<summary>View standalone light &amp; dark composer screenshots</summary>
+<br />
+<div align="center">
+  <img src="assets/hero-light.png" width="49%" alt="DSH Visor composer overview in light theme" />
+  <img src="assets/hero-dark.png" width="49%" alt="DSH Visor composer overview in dark theme" />
+</div>
+</details>
+
+---
+
+When coding day-to-day in DeepSeek Harness, you end up checking the same handful of things over and over: decode speed, rough session cost, context headroom, which subagents are running, GLM quota remaining, and how to rerun a solid multi-agent workflow without re-prompting from scratch. **DSH Visor** packs all of it into one zero-dependency plugin with per-module toggles inside **Visor Settings**.
 
 | Module | What it does |
 | :--- | :--- |
-| [**Aurora Telemetry Strip**](#aurora-telemetry-strip) | Live rolling decode speed (>300 tok/s aurora effect), estimated session cost, cache hit, and context alerts under the composer |
-| [**ZCode-Style Workflows**](#zcode-style-workflows) | Save orchestrations as files, rerun with parameters, follow horizontal phase cards in chat, save in one click, and inspect runs in a slide-over drawer |
+| [**Aurora Telemetry Strip & Popovers**](#aurora-telemetry-strip) | Live rolling decode speed (>300 tok/s aurora effect), 10+ provider segmented cost ledger, TPS sparkline, cache hit, and context alerts |
+| [**ZCode-Style Workflows**](#zcode-style-workflows) | Save orchestrations as files, rerun with args, pin favorites, start from 3 built-in templates, diff runs, export reports, and inspect runs in a slide-over drawer |
 | [**Model Picker & Effort Slider**](#model-picker--effort-slider) | Two-pane provider/model menu with thought-effort slider and agent-team toggle—zero layout jump while switching |
-| [**GLM Quota Rings**](#glm-quota-rings) | Concentric 5-hour and weekly rings appear automatically on GLM Coding Plan routes, with hover breakdown and reset timers |
-| [**Status Capsules & Subagent Cards**](#status-capsules--subagent-cards) | Live active roster with in-place stop, persistent done summary, per-subagent model tags, and color-matched timeline cards |
-| [**Colored Permission Modes**](#colored-permission-modes) | Four distinct permission colors so high-privilege modes stand out immediately |
+| [**GLM Quota Rings**](#glm-quota-rings) | Concentric 5-hour and weekly rings appear automatically on GLM Coding Plan routes, with hover breakdown, reset timers, and burn-rate ETA |
+| [**Status Capsules & Subagent Cards**](#status-capsules--subagent-cards) | Live active roster with inline tokens/cost, in-place stop, one-click failed-error copy, persistent done summary, and color-matched timeline cards |
+| [**Colored Permissions & Visor Settings**](#colored-permission-modes) | Four distinct permission colors plus a built-in Settings modal for module toggles, currency/FX/price overrides, thresholds, and motion control |
 
 ---
 
@@ -43,18 +62,18 @@ Replaces the native footer stats with a unified pill strip and wraps the adjacen
   <img src="assets/tps-hud-compact.png" width="49%" alt="Dark compact mode: 268 tok/s violet tier with red context alert" />
 </div>
 
-- **Rolling decode speed**: token-weighted decode rate over the latest 20 completed turns (excluding TTFT), so long sessions stay responsive. Crossing `300 tok/s` triggers a flowing aurora ribbon with sparks; samples persist per session in `localStorage` (capped to the 60 most recent sessions).
-- **Cost, cache & context**: estimated session cost, total tokens, cache hit rate, and context pressure sit cleanly on one row and shift color past thresholds without duplicating currency symbols on narrow viewports.
-- **Click-to-inspect detail popovers**: clicking either the activity group or token group opens a crisp anchored detail popover—**Session statistics** (LLM/tool time, avg TTFT, recent & whole-session TPS, estimated cost, model, and single-line pricing/unpriced note) and **Token usage** (cache hit rate, uncached input, cache read/write, output, and reasoning breakdown)—with mouse & keyboard mutual exclusion plus `Esc`/outside-click dismiss.
+- **Rolling decode speed & sparkline**: token-weighted decode rate over the latest 20 completed turns (excluding TTFT), so long sessions stay responsive. Crossing `300 tok/s` triggers a flowing aurora ribbon with sparks, plus an inline SVG TPS sparkline inside Session Statistics; samples persist per session in `localStorage` (capped to the 60 most recent sessions).
+- **Segmented cost ledger, cache & context**: built-in official DeepSeek peak/off-peak pricing plus published list rates for GLM, MiMo, GPT, Claude, Gemini, Qwen, Kimi, and MiniMax; tracks incremental deltas accurately across mid-session model switches with daily and 7-day totals, plus subtle anomaly hints for low cache hit rate or TTFT spikes.
+- **Click-to-inspect detail popovers**: clicking either group opens an anchored detail popover—**Session statistics** (LLM/tool time, avg TTFT, TPS sparkline & session average, estimated cost, model, pricing note, and gear shortcut to **Visor Settings**) and **Token usage** (cache hit rate, uncached input, cache read/write, output, and reasoning breakdown)—with mouse & keyboard mutual exclusion plus `Esc`/outside-click dismiss.
 - **Compact / detailed aware**: tracks native `ui-chat.performanceUsage` live—compact mode folds turns/steps while keeping speed, cost, total tokens, cache hit, context, and detail popovers available.
 
 <details>
-<summary>Thresholds & pricing notes</summary>
+<summary>Thresholds, pricing &amp; Visor Settings</summary>
 
 - **Speed tiers**: `< 70` red · `≥ 70` amber · `≥ 120` green · `≥ 180` blue · `≥ 250` violet · `> 300` seamless aurora gradient + sparks (with a crossing halo the first time you pass 300)
 - **Cache hit**: `≥ 95%` green · `≥ 85%` amber · `< 85%` red
 - **Context pressure**: `≤ 50%` green · `> 50%` amber · `≥ 70%` red with a subtle pulse
-- **Cost estimate**: derived from `tokenUsage` and a built-in static price table for the latest active model (official CNY peak/off-peak rates for DeepSeek; USD list price × 7.2 for other built-in models; `≈ —` if unpriced; approximate only)
+- **Cost & Settings**: open **Visor Settings** (gear icon in Session Statistics or Workflows Hub toolbar) to toggle individual modules, switch `¥ / $`, set `USD/CNY` FX rate, define custom per-model price overrides (`model=in,hit,out`), tune color-ladder thresholds, or independently disable particle animations. Settings and ledgers sync live across windows via `localStorage`. Unpriced models show `≈ —` (approximate only).
 
 </details>
 
@@ -62,22 +81,22 @@ Replaces the native footer stats with a unified pill strip and wraps the adjacen
 
 ## ZCode-Style Workflows
 
-Once you build a multi-agent workflow that works, you shouldn't have to rewrite the prompt every time. Starting in `v1.0.0`, standalone `dsh-workflows` is built straight into DSH Visor and refined to closely match ZCode's workflow experience.
+Once you build a multi-agent workflow that works, you shouldn't have to rewrite the prompt every time. Starting in `v1.0.0`, standalone `dsh-workflows` is built straight into DSH Visor; `v1.1.0` adds favorites/pins, zero-token starter templates, run diffs, and timeline export.
 
 ### 1. Saved Workflows Hub
 
-Adds a "Workflows" tab right beside Automations (falling back cleanly to a standalone sidebar entry if the host layout changes). Global workflows stay pinned on top, followed by project workflows in a 2-column card grid with last-run badges and argument chips.
+Adds a **Workflows** tab right beside Automations (falling back cleanly to a standalone sidebar entry if the host layout changes). Global workflows stay pinned on top, followed by project workflows in a 2-column card grid with favorite pins, `Pinned / Needs fix` filter chips, and **3 zero-token starter templates** (`parallel-code-review`, `bug-fix-verify`, `research-compare`).
 
 <div align="center">
   <img src="assets/workflow-hub-light.png" width="49%" alt="Saved Workflows Hub in light theme" />
   <img src="assets/workflow-hub-dark.png" width="49%" alt="Saved Workflows Hub in dark theme" />
 </div>
 
-Zero-argument project workflows launch in a single click; global or parameterized workflows open a run dialog where global workflows can also pick a target project (`Run in`). The detail page toggles between Definition and History with inline metadata editing, project/global conversion (including AI generalization), and `.dwf.js` / ZCode `.dwf.ts` import and export.
+Zero-argument project workflows launch in a single click; global or parameterized workflows open a run dialog with a `Run in` project picker. The detail page toggles between Definition and History with inline metadata & script editing (with header + JS syntax checks), **side-by-side run comparison** (including "Diff vs last OK"), schedule command copy, project/global conversion (with AI generalization), and `.dwf.js` / ZCode `.dwf.ts` import and export.
 
 ### 2. Draft Preview & Horizontal Run Card
 
-While the assistant drafts a workflow script, chat shows a live phase preview; once execution begins, the verbose tool JSON folds down into a single-line summary above a ZCode-style horizontal phase card—complete with parallel and re-entry SVG arcs, neutral cancelled states, and settled duration/token metrics.
+While the assistant drafts a workflow script, chat shows a live phase preview; once execution begins, the verbose tool JSON folds down into a single-line summary above a ZCode-style horizontal phase card—complete with parallel and re-entry SVG arcs, neutral cancelled states, and settled duration / token / estimated cost metrics.
 
 <div align="center">
   <img src="assets/workflow-card-light.png" width="49%" alt="In-chat horizontal workflow run card in light theme" />
@@ -88,7 +107,7 @@ Liked how a run turned out? Click **Save** right on the card to write it locally
 
 ### 3. Live Timeline Drawer
 
-Open the Activity Capsule above the composer, switch to **Workflows**, and click any run to slide out the right-hand timeline drawer—backed by live SSE updates, provenance badges, live logs, in-place Stop, and one-click subagent jumps straight into the right sidebar.
+Open the Activity Capsule above the composer, switch to **Workflows**, and click any run to slide out the right-hand timeline drawer—backed by live SSE updates, provenance badges, live logs, one-click Markdown/JSON report export, in-place Stop, and one-click subagent jumps straight into the right sidebar.
 
 <div align="center">
   <img src="assets/workflow-drawer-light.png" width="49%" alt="Right-side run timeline drawer in light theme" />
@@ -96,7 +115,7 @@ Open the Activity Capsule above the composer, switch to **Workflows**, and click
 </div>
 
 <details>
-<summary><code>/workflow</code> commands & on-disk layout</summary>
+<summary><code>/workflow</code> commands &amp; on-disk layout</summary>
 
 - `/workflow list` — list saved project and global workflows
 - `/workflow <name> key=value` — run a workflow with arguments
@@ -118,13 +137,13 @@ Replaces the stock model menu with a compact two-pane picker: providers on the l
   <img src="assets/model-picker-dark.png" width="49%" alt="Two-pane model picker in dark theme" />
 </div>
 
-At the maximum effort tier, symmetric multi-layer flow particles illuminate the track (blue→green on standard models, blue→violet on GLM FlashX / Highspeed), automatically pausing when Reduced Motion is enabled.
+At the maximum effort tier, symmetric multi-layer flow particles illuminate the track (blue→green on standard models, blue→violet on GLM FlashX / Highspeed), automatically pausing when Reduced Motion or the Visor animation toggle is off.
 
 ---
 
 ## GLM Quota Rings
 
-When routed to GLM Coding Plan, concentric dual rings appear next to the model trigger (zero network requests and zero layout footprint on other routes). The outer ring tracks the 5-hour window, the inner ring tracks weekly usage, and hovering opens the full breakdown with reset timers and manual refresh.
+When routed to GLM Coding Plan, concentric dual rings appear next to the model trigger (zero network requests and zero layout footprint on other routes). The outer ring tracks the 5-hour window, the inner ring tracks weekly usage, and hovering opens the full breakdown with reset timers, burn-rate ETA forecast, and manual refresh.
 
 <div align="center">
   <img src="assets/quota-ring-light.png" width="49%" alt="GLM quota rings and popover in light theme" />
@@ -135,7 +154,7 @@ When routed to GLM Coding Plan, concentric dual rings appear next to the model t
 
 ## Status Capsules & Subagent Cards
 
-A compact capsule row sits above the composer: todos on the left, live agent activity on the right. Active subagents and background jobs roll up into a clickable roster with in-place Stop; once settled, the capsule turns into a persistent completion summary that survives refreshes and tab switches.
+A compact capsule row sits above the composer: todos on the left, live agent activity on the right. Active subagents and background jobs roll up into a clickable roster with inline token/cost display, in-place Stop, and one-click error copy on failed rows; once settled, the capsule turns into a persistent completion summary that survives refreshes and tab switches.
 
 <div align="center">
   <img src="assets/capsule-live.png" width="49%" alt="Live status capsule and active roster" />
@@ -180,15 +199,16 @@ dsh plugin --profile desktop add github:DanMo661/dsh-visor
 
 Restart DSH and reload after installing. Disabling or uninstalling restores the stock UI cleanly.
 
-> **Upgrading from earlier standalone plugins**: if you previously installed `dsh-zui`, `dsh-tps-aurora`, or standalone `dsh-workflows`, disable or uninstall them before enabling `dsh-visor v1.0.2` so they don't compete for slots or `/workflow`.
+> **Upgrading from earlier standalone plugins**: if you previously installed `dsh-zui`, `dsh-tps-aurora`, or standalone `dsh-workflows`, disable or uninstall them before enabling `dsh-visor v1.1.0` so they don't compete for slots or `/workflow`. Your saved workflows in `.dsh/workflows/` and `~/.dsh/workflows/` carry straight over.
 
 ---
 
 ## Notes
 
-- Verified on DeepSeek Harness `0.2.2-rc.5 ~ 0.3.0-rc.2` (Windows Desktop) with zero third-party runtime dependencies.
+- Verified on DeepSeek Harness `0.2.2-rc.5 ~ 0.3.0-rc.2` (Windows Desktop) with zero third-party runtime dependencies and zero external telemetry.
 - Your GLM quota API key is resolved on the Host side via DSH credential references and sent only to the official usage endpoint—never exposed to the browser or logs.
 - Subagent model tags are display-only; actual model dispatch stays controlled by DSH's own settings.
+- See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), or join [Discussions](https://github.com/DanMo661/dsh-visor/discussions) to share `.dwf.js` workflow templates.
 
 ## License & Credits
 

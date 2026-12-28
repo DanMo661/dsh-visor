@@ -1,15 +1,10 @@
 [
-  "assets/model-picker-light.png",
+  "assets/hero-showcase.png",
   "assets/tps-hud-aurora.png",
-  "assets/tps-hud-compact.png",
-  "assets/capsule-live.png",
-  "assets/quota-ring-light.png",
-  "assets/tool-cards.png",
-  "assets/capsule-directory.png",
-  "assets/permission-modes-light.png",
-  "assets/hero-light.png",
-  "assets/capsule-summary.png",
-  "assets/workflow-hub-light.png",
-  "assets/workflow-card-light.png",
-  "assets/workflow-drawer-light.png"
+  "assets/workflow-hub-dark.png",
+  "assets/workflow-card-dark.png",
+  "assets/workflow-drawer-light.png",
+  "assets/model-picker-dark.png",
+  "assets/quota-ring-dark.png",
+  "assets/capsule-live.png"
 ]

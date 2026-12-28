@@ -4,33 +4,52 @@
 
 # DSH Visor
 
-给 DeepSeek Harness 装上一块趁手的仪表盘，顺手把 ZCode 那套工作流也搬了过来。
+**DeepSeek Harness 的极光驾驶舱 & ZCode 风格工作流工作台**
 
-[![Version](https://img.shields.io/badge/version-1.0.2-4D6BFE?style=flat-square)](package.json)
+给 DeepSeek Harness 装上一块趁手的实时仪表盘，并把 ZCode 那套可复用多智能体工作流完整搬进来——零第三方依赖、明暗主题原生跟随、装完即用。
+
+[![CI](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml/badge.svg)](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-1.1.0-4D6BFE?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/github/v/release/DanMo661/dsh-visor?style=flat-square&color=0EA5E9)](https://github.com/DanMo661/dsh-visor/releases)
+[![Stars](https://img.shields.io/github/stars/DanMo661/dsh-visor?style=flat-square&color=F59E0B)](https://github.com/DanMo661/dsh-visor/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#几点说明)
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [在线预览](https://danmo661.github.io/dsh-visor/) · [更新日志](CHANGELOG.md) · [交流讨论](https://github.com/DanMo661/dsh-visor/discussions)
 
 <br />
 
-<img src="assets/hero-light.png" width="49%" alt="浅色主题下的 DSH Visor 输入区全景" />
-<img src="assets/hero-dark.png" width="49%" alt="深色主题下的 DSH Visor 输入区全景" />
+<img src="assets/hero-showcase.png" width="100%" alt="DSH Visor 全景：极光 TPS 仪表盘与 ZCode 风格工作流运行卡" />
 
 </div>
 
-<br />
+### 30 秒安装
 
-平时用 DeepSeek Harness 写代码，总免不了频繁盯着几件事：现在吐字快不快、这轮大概花了多少、上下文是不是快顶到头了、后台子智能体跑到哪一步、GLM 额度还剩多少，还有跑顺手的多智能体工作流下次怎么一键复用。**DSH Visor** 把这些零散的小工具收进同一个插件里，装完即用，样式完全跟随 DSH 的明暗主题。
+- **对话里直接让 Agent 装**：`请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor`
+- **命令行一行安装**：`dsh plugin --profile desktop add github:DanMo661/dsh-visor`
+- **图形界面**：插件管理 → 添加插件 → 粘贴 `https://github.com/DanMo661/dsh-visor`（详见 [安装与升级](#安装与升级)）
+
+<details>
+<summary>查看明暗双主题单屏输入区实机图</summary>
+<br />
+<div align="center">
+  <img src="assets/hero-light.png" width="49%" alt="浅色主题下的 DSH Visor 输入区全景" />
+  <img src="assets/hero-dark.png" width="49%" alt="深色主题下的 DSH Visor 输入区全景" />
+</div>
+</details>
+
+---
+
+平时用 DeepSeek Harness 写代码，总免不了频繁盯着几件事：现在吐字快不快、这轮大概花了多少、上下文是不是快顶到头了、后台子智能体跑到哪一步、GLM 额度还剩多少，还有跑顺手的多智能体工作流下次怎么一键复用。**DSH Visor** 把这些零散的小工具收进同一个插件里，支持在内置「Visor 设置」中按模块自由开关。
 
 | 模块 | 解决什么问题 |
 | :--- | :--- |
-| [**极光状态条**](#极光状态条) | 输入框底下实时看滚动速度（>300 tok/s 触发极光）、本会话估算花费、缓存命中和上下文告警 |
-| [**ZCode 风格工作流**](#zcode-风格工作流) | 把常用编排存成文件带参复用，对话里看横向阶段轨，跑完一键保存，点胶囊直达时间线抽屉 |
+| [**极光状态条与可观测浮层**](#极光状态条) | 输入框底下实时看滚动速度（>300 tok/s 触发极光）、10+ 厂商分段花费账本、TPS 折线图、缓存命中与上下文告警 |
+| [**ZCode 风格工作流**](#zcode-风格工作流) | 把常用编排存成文件带参复用，对话里看横向阶段轨，支持置顶、3 套内置模板、历史 Diff 对比、报告导出与时间线抽屉 |
 | [**模型面板与思考滑杆**](#模型面板与思考滑杆) | 左挑服务商、右选模型，底栏直接拖思考强度和团队协作开关，切模型时窗口纹丝不动 |
-| [**GLM 额度双环**](#glm-额度双环) | 切到 GLM Coding Plan 自动亮起 5 小时与每周双环，悬停看用量明细和重置倒计时 |
-| [**状态胶囊与子智能体卡片**](#状态胶囊与子智能体卡片) | 谁在跑、跑了多久、用的什么模型一目了然，随时可停，结束后汇总常驻在原处 |
-| [**权限模式着色**](#权限模式着色) | 四档权限按颜色区分，开着高权限一眼就能察觉 |
+| [**GLM 额度双环**](#glm-额度双环) | 切到 GLM Coding Plan 自动亮起 5 小时与每周双环，悬停看明细、重置倒计时与消耗速率 ETA 预警 |
+| [**状态胶囊与子智能体卡片**](#状态胶囊与子智能体卡片) | 谁在跑、跑了多久、用的什么模型、消耗多少 Token/花费一目了然，随时可停，失败一键复制报错 |
+| [**权限模式着色 & Visor 设置**](#权限模式着色) | 四档权限按颜色区分；支持按模块开关、币种/汇率/自定义单价、阈值与独立动效开关，多窗口自动同步 |
 
 ---
 
@@ -43,18 +62,18 @@
   <img src="assets/tps-hud-compact.png" width="49%" alt="深色简洁模式：268 tok/s 紫档与红档上下文提醒" />
 </div>
 
-- **滚动吐字速度**：只算最近 20 次已完成采样的解码速率（不含首字等待），聊到上百轮也不会被早期的历史速度拖住；冲过 `300 tok/s` 会触发流动极光和星屑，并按会话记在本地（自动滚动保留最近 60 个会话），刷新页面接着用。
-- **花费、缓存与上下文**：本会话估算花费、总 token、缓存命中和上下文占比都在同一行排开，超阈值自动换色提醒；宽窄屏自动适配且不会出现重复币符。
-- **点击展开详情浮层**：点击统计组或 Token 组胶囊即可原地向上弹出原生风格详情浮层——分别展示**会话统计**（模型用时、工具用时、平均首字 TTFT、近期与全程平均 TPS、估算花费、当前模型与单行费率/无价目说明）与 **Token 用量**（缓存命中率、未缓存输入、缓存读取/写入、输出与推理 token 明细）；两组浮层鼠标与键盘互斥切换，支持 `Esc` 与外点关闭。
+- **滚动吐字速度与折线图**：只算最近 20 次已完成采样的解码速率（不含首字等待），聊到上百轮也不会被早期的历史速度拖住；冲过 `300 tok/s` 会触发流动极光和星屑，并在详情浮层内附带近期 TPS 迷你折线图；按会话持久在本地（滚动保留最近 60 个会话），刷新页面接着用。
+- **分段花费账本、缓存与上下文**：内置 DeepSeek 官方人民币峰谷价，以及 GLM / MiMo / GPT / Claude / Gemini / Qwen / Kimi / MiniMax 公开价目表；按 `tokenUsage` 增量分段记账，中途切模型或跨峰谷依然准确，同时统计今日与近 7 日累计花费；支持低缓存命中率与 TTFT 尖峰轻提示。
+- **点击展开详情浮层**：点击统计组或 Token 组胶囊即可原地向上弹出原生风格详情浮层——分别展示**会话统计**（模型用时、工具用时、平均首字 TTFT、TPS 折线图与全程平均、估算花费、当前模型与单行费率，右上角齿轮直达 **Visor 设置**）与 **Token 用量**（缓存命中率、未缓存输入、缓存读取/写入、输出与推理 token 明细）；鼠标与键盘互斥切换，支持 `Esc` 与外点关闭。
 - **简洁 / 详细自适应**：实时跟着原生 `ui-chat.performanceUsage` 设置切换——切到简洁模式只收起轮次和步数，速度、花费、总 token、缓存、上下文与点击详情浮层照常可用。
 
 <details>
-<summary>查看色阶阈值与计价说明</summary>
+<summary>查看色阶阈值、计价与 Visor 设置说明</summary>
 
 - **速度六档**：`< 70` 红 · `≥ 70` 黄 · `≥ 120` 绿 · `≥ 180` 蓝 · `≥ 250` 紫 · `> 300` 极光渐变 + 星屑（首次越线带一圈扩散光环）
 - **缓存命中**：`≥ 95%` 绿 · `≥ 85%` 黄 · 其余红
 - **上下文占用**：`≤ 50%` 绿 · `> 50%` 黄 · `≥ 70%` 红并带轻脉冲提醒
-- **估算花费**：按 `tokenUsage` 与当前/最近一次请求的模型静态价目表推算（DeepSeek 按官方人民币峰谷价，内置其他模型按美元价 × 7.2 折算，未收录模型显示 `≈ —`；仅作参考，以实际账单为准）
+- **估算花费与设置**：可在 **Visor 设置**（会话统计浮层齿轮或工作流中心工具栏打开）中开关任意模块、切换 `¥ / $`、调整 `USD/CNY` 汇率、配置自定义单价（`model=in,hit,out`）、自定义色阶阈值及独立关闭极光/粒子动效；设置与账本支持多窗口 `localStorage` 实时同步。未收录模型显示 `≈ —`，仅作参考，以实际账单为准。
 
 </details>
 
@@ -62,22 +81,22 @@
 
 ## ZCode 风格工作流
 
-写过一次顺手的多智能体编排，下次没必要再重新敲一遍长提示词。`v1.0.0` 把原先独立的 `dsh-workflows` 合并了进来，并照着 ZCode 的交互细节重新补齐了一遍。
+写过一次顺手的多智能体编排，下次没必要再重新敲一遍长提示词。`v1.0.0` 把原先独立的 `dsh-workflows` 合并了进来，并照着 ZCode 的交互细节重新补齐；`v1.1.0` 进一步加入了置顶收藏、零消耗模板、运行 Diff 对比与报告导出。
 
 ### 1. 已保存工作流中心
 
-在侧栏「自动化任务」旁集成「工作流」页签（宿主页面结构变动时自动退回独立入口）。全局工作流置顶、项目工作流随后按双栏卡片排布，每张卡片直接带着最近一次运行状态和参数标签。
+在侧栏「自动化任务」旁集成「工作流」页签（宿主页面结构变动时自动退回独立入口）。全局工作流置顶、项目工作流随后按双栏卡片排布，支持**收藏置顶**、`已置顶 / 待修复` 快速筛选与 **3 套零消耗开箱模板**（`parallel-code-review`、`bug-fix-verify`、`research-compare`）。
 
 <div align="center">
   <img src="assets/workflow-hub-light.png" width="49%" alt="浅色主题下的已保存工作流中心" />
   <img src="assets/workflow-hub-dark.png" width="49%" alt="深色主题下的已保存工作流中心" />
 </div>
 
-无参的项目工作流点「运行」直接开跑；全局或带参工作流会弹出参数框，全局工作流还能当场指定要跑在哪个项目里。详情页可以在「定义」和「历史」之间切换，直接在线改说明和参数，也支持在项目与全局间互转、交由助手泛化路径，以及导入导出 `.dwf.js` / ZCode 的 `.dwf.ts`。
+无参的项目工作流点「运行」直接开跑；全局或带参工作流会弹出参数框，全局工作流还能当场指定要跑在哪个项目里。详情页可在「定义」和「历史」间切换，支持内联编辑元数据与脚本（带头部与 JS 语法校验）、**两次运行并排 Diff 对比**（含「对比上次成功」快捷按钮）、一键复制定时命令、跨项目互转、AI 泛化提升为全局，以及导入导出 `.dwf.js` / ZCode `.dwf.ts`。
 
 ### 2. 对话内的草稿预览与横向运行卡
 
-助手刚开始写工作流脚本时，对话里会先亮起轻量的草稿预览，实时显示已经写出的阶段；真正跑起来以后，冗长的工具 JSON 自动折成一行摘要，紧接着挂出 ZCode 风格的横向阶段轨道卡——并行分支、阶段重入回环弧线、中性取消态和结算后的耗时 / Token 汇总一应俱全。
+助手刚开始写工作流脚本时，对话里会先亮起轻量的草稿预览，实时显示已经写出的阶段；真正跑起来以后，冗长的工具 JSON 自动折成一行摘要，紧接着挂出 ZCode 风格的横向阶段轨道卡——并行分支、阶段重入回环弧线、中性取消态和结算后的耗时 / Token / 估算花费汇总一应俱全。
 
 <div align="center">
   <img src="assets/workflow-card-light.png" width="49%" alt="浅色主题下的对话内工作流运行卡" />
@@ -88,7 +107,7 @@
 
 ### 3. 实时时间线抽屉
 
-点开输入框上方的活动胶囊，切到「工作流」目录并点任意一条运行记录，右侧直接滑出时间线抽屉：通过 SSE 实时跟进阶段日志、看来源与参数、随时就地停止，点里面的任意子智能体直接跳进右侧边栏看它的完整对话。
+点开输入框上方的活动胶囊，切到「工作流」目录并点任意一条运行记录，右侧直接滑出时间线抽屉：通过 SSE 实时跟进阶段日志、看来源与参数、一键导出 Markdown / JSON 时间线报告、随时就地停止，点里面的任意子智能体直接跳进右侧边栏看它的完整对话。
 
 <div align="center">
   <img src="assets/workflow-drawer-light.png" width="49%" alt="浅色主题下的右侧时间线抽屉" />
@@ -118,13 +137,13 @@
   <img src="assets/model-picker-dark.png" width="49%" alt="深色主题下的双栏模型选择面板" />
 </div>
 
-拉到最高档（Max）时轨道会叠上对称分层流光粒子（普通模型蓝→绿，GLM FlashX / Highspeed 走蓝→紫高速档），系统开启「减少动态效果」时自动静默。
+拉到最高档（Max）时轨道会叠上对称分层流光粒子（普通模型蓝→绿，GLM FlashX / Highspeed 走蓝→紫高速档），系统开启「减少动态效果」或在 Visor 设置中关闭动效时自动静默。
 
 ---
 
 ## GLM 额度双环
 
-切到 GLM Coding Plan 路由时，模型按钮左边会自动亮起同心双环（用其他模型时零请求、不占位）：外环看 5 小时窗口，内环看每周窗口，鼠标移上去展开明细、重置倒计时和手动刷新。
+切到 GLM Coding Plan 路由时，模型按钮左边会自动亮起同心双环（用其他模型时零请求、不占位）：外环看 5 小时窗口，内环看每周窗口，鼠标移上去展开明细、重置倒计时、零额外请求的消耗速率 ETA 预测和手动刷新。
 
 <div align="center">
   <img src="assets/quota-ring-light.png" width="49%" alt="浅色主题下的 GLM 额度双环与面板" />
@@ -135,7 +154,7 @@
 
 ## 状态胶囊与子智能体卡片
 
-输入框上方常驻一行紧凑胶囊：待办在左，活动汇总在右。子智能体跑起来时显示「活跃中 N」，点开能看名册并就地停止；全部结束后自动变成「已完成 N」留在原处，刷新或切走回来都在。
+输入框上方常驻一行紧凑胶囊：待办在左，活动汇总在右。子智能体跑起来时显示「活跃中 N」，点开能看名册（含内联 Token 与估算花费）、就地停止，失败条目支持一键复制错误信息；全部结束后自动变成「已完成 N」留在原处，刷新或切走回来都在。
 
 <div align="center">
   <img src="assets/capsule-live.png" width="49%" alt="运行中的状态胶囊与活动名册" />
@@ -180,15 +199,16 @@ dsh plugin --profile desktop add github:DanMo661/dsh-visor
 
 装完重启 DSH 并刷新页面即可，禁用或卸载后所有改动自动还原。
 
-> **升级提示**：如果之前装过旧名 `dsh-zui`、`dsh-tps-aurora` 或独立的 `dsh-workflows`，启用 `dsh-visor v1.0.2` 前请先把它们禁用或卸载，避免重复占槽位和 `/workflow` 命令。
+> **升级提示**：如果之前装过旧名 `dsh-zui`、`dsh-tps-aurora` 或独立的 `dsh-workflows`，启用 `dsh-visor v1.1.0` 前请先把它们禁用或卸载，避免重复占槽位和 `/workflow` 命令。已有工作流文件保存在 `.dsh/workflows/` 与 `~/.dsh/workflows/`，无需迁移。
 
 ---
 
 ## 几点说明
 
-- 在 DeepSeek Harness `0.2.2-rc.5 ~ 0.3.0-rc.2`（Windows Desktop）上实测通过，零第三方运行时依赖。
+- 在 DeepSeek Harness `0.2.2-rc.5 ~ 0.3.0-rc.2`（Windows Desktop）上实测通过，零第三方运行时依赖，纯本地运行、无遥测。
 - GLM 额度查询的 API Key 只在 Host 侧按凭据引用读取并请求官方接口，绝不传给浏览器，也不进日志。
 - 子智能体的模型标签只做展示，实际派发模型仍由 DSH 自身设置决定。
+- 欢迎查阅 [更新日志](CHANGELOG.md)、[贡献指南](CONTRIBUTING.md) 或在 [Discussions](https://github.com/DanMo661/dsh-visor/discussions) 分享你的工作流模板与想法。
 
 ## 许可与致谢
 

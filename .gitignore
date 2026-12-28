@@ -12,7 +12,5 @@ test/shots/
 
 test/profile-*/
 
-# 小红书配图与宣传视频：由 promo/ 脚本从 assets/ 生成，大体积成品不入库
-promo/**/*.png
-promo/**/*.mp4
-promo/**/*.wav
+# 小红书配图与宣传视频：由 promo/ 脚本从 assets/ 生成，大体积成品及推广草稿不入主仓
+promo/

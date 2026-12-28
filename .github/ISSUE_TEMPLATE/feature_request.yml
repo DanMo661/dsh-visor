@@ -1,0 +1,18 @@
+name: Feature Request / 建议与需求
+description: Propose a new improvement or DSH integration / 提出改进想法或新场景需求
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / 使用场景与痛点
+      placeholder: What problem are you trying to solve in DeepSeek Harness?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望效果
+      placeholder: Describe how you envision it working (screenshots or sketches welcome).
+    validations:
+      required: true

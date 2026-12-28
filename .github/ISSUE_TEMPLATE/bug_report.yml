@@ -1,0 +1,53 @@
+name: Bug Report / 问题反馈
+description: Report a UI glitch, workflow issue, or DSH host compatibility bug / 反馈界面异常、工作流问题或宿主兼容故障
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认已升级到最新版 `dsh-visor`，且已禁用旧版 `dsh-zui` / `dsh-tps-aurora` / 独立 `dsh-workflows`。
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness Version / DSH 版本
+      placeholder: "e.g. 0.3.0-rc.2 (Windows Desktop)"
+    validations:
+      required: true
+  - type: input
+    id: visor-version
+    attributes:
+      label: dsh-visor Version / 插件版本
+      placeholder: "e.g. 1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Affected Module / 涉及模块
+      options:
+        - Aurora Telemetry Strip / 极光状态条与浮层
+        - ZCode-Style Workflows / 工作流中心、运行卡与抽屉
+        - Model Picker & Effort Slider / 双栏模型面板与滑杆
+        - GLM Quota Rings / GLM 额度双环
+        - Status Capsules & Subagents / 状态胶囊与子智能体卡片
+        - Permission Modes / 权限着色
+        - Visor Settings / 设置弹窗
+        - Install or Upgrade / 安装或升级
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Description & Steps to Reproduce / 问题描述与复现步骤
+      placeholder: |
+        1. ...
+        2. ...
+        Expected / 预期：
+        Actual / 实际：
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Errors or Screenshots / 控制台报错或截图（可选）
+      placeholder: Paste DevTools console errors or drag screenshots here.
