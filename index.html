@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DSH Visor — Aurora Cockpit HUD &amp; ZCode Workflows for DeepSeek Harness</title>
+  <meta name="description" content="DeepSeek Harness 极光驾驶舱与 ZCode 风格工作流工作台：实时 TPS/花费/缓存/上下文 HUD、已保存工作流中心 /workflow、双栏模型与思考滑杆、GLM 额度双环、子智能体状态胶囊。零依赖 MIT 开源。" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta property="og:title" content="DSH Visor — Aurora Cockpit &amp; ZCode Workflows for DeepSeek Harness" />
+  <meta property="og:description" content="Live Aurora TPS/cost/context telemetry, ZCode-style /workflow hub & run cards, two-pane model picker, GLM dual quota rings, and subagent capsules. Zero-dependency MIT plugin." />
+  <meta property="og:image" content="https://danmo661.github.io/dsh-visor/assets/hero-showcase.png" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #070b16;
+      --bg-elev: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(19, 28, 48, 0.86);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --code-bg: rgba(2, 6, 23, 0.78);
+      --pill-bg: rgba(30, 41, 59, 0.75);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="light"] {
+      --bg: #f6f8ff;
+      --bg-elev: rgba(255, 255, 255, 0.88);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --border: rgba(148, 163, 184, 0.34);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent2: #7c3aed;
+      --code-bg: #0f172a;
+      --pill-bg: rgba(241, 245, 249, 0.95);
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .bg-fx {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .bg-fx::before, .bg-fx::after {
+      content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.32;
+    }
+    .bg-fx::before { width: 520px; height: 520px; top: -160px; right: -120px; background: radial-gradient(circle, #22d3ee, #3b82f6 55%, transparent 72%); }
+    .bg-fx::after { width: 500px; height: 500px; bottom: -180px; left: -140px; background: radial-gradient(circle, #a855f7, #ec4899 50%, transparent 72%); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      height: 64px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 32px; height: 32px; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text); font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer; transition: transform .16s ease, border-color .16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(100deg, #06b6d4 0%, #4d6bfe 55%, #9333ea 100%);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 8px 24px rgba(77, 107, 254, 0.34);
+    }
+
+    .hero { padding: 54px 0 32px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 16px; border-radius: 999px;
+      background: var(--pill-bg); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+    h1 {
+      margin: 18px auto 12px; max-width: 840px;
+      font-size: clamp(32px, 5vw, 54px); line-height: 1.12; font-weight: 900; letter-spacing: -0.03em;
+    }
+    .grad {
+      background: linear-gradient(95deg, #38bdf8 0%, #60a5fa 35%, #a78bfa 70%, #f472b6 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 720px; margin: 0 auto 24px; font-size: 17px; color: var(--muted); }
+
+    /* Live Animated Aurora HUD Demo Pill */
+    .live-strip {
+      display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: 999px; margin-bottom: 28px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32); font-size: 13px; font-weight: 700; color: #e2e8f0;
+    }
+    .hud-pill { padding: 4px 11px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.22); }
+    .hud-aurora {
+      position: relative; color: #fff; border-color: rgba(125, 211, 252, 0.65);
+      background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #06b6d4);
+      background-size: 260% 100%;
+      animation: auroraFlow 4.2s linear infinite;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .hud-cost { color: #fde68a; border-color: rgba(251, 191, 36, 0.36); background: rgba(120, 53, 15, 0.32); }
+    .hud-cache { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.38); background: rgba(6, 78, 59, 0.36); }
+    .hud-ctx { color: #fcd34d; border-color: rgba(245, 158, 11, 0.42); background: rgba(120, 53, 15, 0.28); }
+    @keyframes auroraFlow { 0% { background-position: 0% 50%; } 100% { background-position: 260% 50%; } }
+
+    .hero-img {
+      width: 100%; border-radius: 22px; border: 1px solid var(--border);
+      box-shadow: var(--shadow); display: block;
+    }
+
+    /* Quick Install Box */
+    .install-box {
+      margin: 28px auto 12px; max-width: 860px; padding: 20px 22px; border-radius: 20px;
+      background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow);
+      text-align: left;
+    }
+    .install-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .cmd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: var(--code-bg); color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; overflow-x: auto;
+    }
+    .copy-btn {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(51, 65, 85, 0.7); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: #3b82f6; border-color: transparent; }
+
+    /* Showcase Gallery */
+    section { padding: 38px 0; }
+    .sec-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; text-align: center; }
+    .sec-sub { color: var(--muted); text-align: center; margin: 0 auto 24px; max-width: 680px; }
+    .gallery-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .gallery-card {
+      padding: 20px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .gallery-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .gallery-meta h3 { margin: 0; font-size: 19px; }
+    .gallery-meta p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .shot-grid img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; }
+
+    .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .feat {
+      padding: 20px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .feat h3 { margin: 0 0 8px; font-size: 17px; }
+    .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    footer {
+      margin-top: 32px; padding: 28px 0 42px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 14px;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .hud-aurora { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg-fx"></div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://github.com/DanMo661/dsh-visor">
+        <img src="./icon.svg" alt="DSH Visor" />
+        <span>DSH Visor</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn" id="langBtn" type="button">English</button>
+        <button class="btn" id="themeBtn" type="button">☀️ Light</button>
+        <a class="btn" href="https://github.com/DanMo661/dsh-visor/releases">v1.1.0</a>
+        <a class="btn btn-primary" href="https://github.com/DanMo661/dsh-visor">⭐ GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">MIT 开源 · 零第三方依赖 · 实测支持 DSH 0.2.2 ~ 0.3.x</span></div>
+      <h1><span data-i18n="h1a">给 DeepSeek Harness 装上</span><br /><span class="grad" data-i18n="h1b">极光驾驶舱与 ZCode 工作流</span></h1>
+      <p class="lead" data-i18n="lead">把实时吐字速度、10+ 厂商分段花费、上下文告警、GLM 额度双环、子智能体胶囊与可复用多智能体工作流整合进同一个主题自适应插件。</p>
+
+      <div class="live-strip" aria-label="Aurora HUD preview">
+        <span class="hud-pill">4 轮 326 步</span>
+        <span class="hud-pill hud-aurora">✦ 334 tok/s</span>
+        <span class="hud-pill hud-cost">¥ 本会话 ≈ ¥4.07</span>
+        <span class="hud-pill">126M tok</span>
+        <span class="hud-pill hud-cache">● 缓存命中 99.6%</span>
+        <span class="hud-pill hud-ctx">◔ 68%</span>
+      </div>
+
+      <img class="hero-img" src="./assets/hero-showcase.png" alt="DSH Visor Showcase" />
+
+      <div class="install-box">
+        <div class="install-tabs" role="tablist">
+          <button class="tab-btn active" data-cmd="agent" type="button" data-i18n="tabAgent">对话内让 Agent 装（推荐）</button>
+          <button class="tab-btn" data-cmd="cli" type="button" data-i18n="tabCli">CLI 命令行</button>
+          <button class="tab-btn" data-cmd="gui" type="button" data-i18n="tabGui">GUI 插件管理</button>
+        </div>
+        <div class="cmd-row">
+          <code id="cmdText">请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor</code>
+          <button class="copy-btn" id="copyBtn" type="button" data-i18n="copy">复制</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sec-title" data-i18n="galTitle">核心模块实机预览</h2>
+      <p class="sec-sub" data-i18n="galSub">点击切换不同模块，右上角可随时切换深色 / 浅色主题对照效果。</p>
+      <div class="gallery-tabs" id="galleryTabs"></div>
+      <div class="gallery-card">
+        <div class="gallery-meta">
+          <div>
+            <h3 id="galName"></h3>
+            <p id="galDesc"></p>
+          </div>
+        </div>
+        <div class="shot-grid" id="shotGrid"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sec-title" data-i18n="whyTitle">为什么选 DSH Visor v1.1.0？</h2>
+      <div class="grid-6" id="featGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span data-i18n="foot">MIT License · 零第三方运行时依赖 · 本地优先</span> ·
+      <a href="https://github.com/DanMo661/dsh-visor">GitHub</a> ·
+      <a href="https://github.com/DanMo661/dsh-visor/blob/main/CHANGELOG.md">Changelog</a> ·
+      <a href="https://github.com/DanMo661/dsh-visor/discussions">Discussions</a>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      zh: {
+        eyebrow: 'MIT 开源 · 零第三方依赖 · 实测支持 DSH 0.2.2 ~ 0.3.x',
+        h1a: '给 DeepSeek Harness 装上',
+        h1b: '极光驾驶舱与 ZCode 工作流',
+        lead: '把实时吐字速度、10+ 厂商分段花费、上下文告警、GLM 额度双环、子智能体胶囊与可复用多智能体工作流整合进同一个主题自适应插件。',
+        tabAgent: '对话内让 Agent 装（推荐）',
+        tabCli: 'CLI 命令行',
+        tabGui: 'GUI 插件管理',
+        copy: '复制',
+        copied: '已复制 ✓',
+        galTitle: '核心模块实机预览',
+        galSub: '点击切换不同模块，右上角可随时切换浅色 / 深色页面氛围。',
+        whyTitle: '为什么选 DSH Visor v1.1.0？',
+        foot: 'MIT License · 零第三方运行时依赖 · 本地优先',
+        cmds: {
+          agent: '请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor',
+          cli: 'dsh plugin --profile desktop add github:DanMo661/dsh-visor',
+          gui: 'https://github.com/DanMo661/dsh-visor',
+        },
+        modules: [
+          { id: 'tps', label: '极光状态条', name: '极光 TPS 状态条与详情浮层', desc: '滚动 20 采样解码速度（>300 tok/s 流动极光）、10+ 厂商分段账本、TPS 折线图、缓存命中与上下文红灯告警。', imgs: ['assets/tps-hud-aurora.png', 'assets/tps-hud-compact.png'] },
+          { id: 'wf-hub', label: '工作流中心', name: 'ZCode 风格已保存工作流中心', desc: '全局置顶 + 项目分组双栏卡片，支持收藏置顶、3 套零消耗开箱模板、无参直跑、跨项目运行与 Run Diff 对比。', imgs: ['assets/workflow-hub-dark.png', 'assets/workflow-hub-light.png'] },
+          { id: 'wf-run', label: '运行卡与抽屉', name: '对话横向运行卡 & SSE 时间线抽屉', desc: '并行/回环 SVG 弧线、汇总耗时与估算花费、零消耗一键保存、右侧抽屉实时日志与 Markdown/JSON 导出。', imgs: ['assets/workflow-card-dark.png', 'assets/workflow-drawer-light.png'] },
+          { id: 'model', label: '双栏模型滑杆', name: '双栏模型选择面板 & 思考强度滑杆', desc: '左挑服务商、右选模型，底栏直拖思考强度（Max 档流光粒子）与团队协作开关，切换窗口纹丝不动。', imgs: ['assets/model-picker-dark.png', 'assets/model-picker-light.png'] },
+          { id: 'quota', label: 'GLM 双环', name: 'GLM Coding Plan 同心额度双环', desc: '切到 GLM 路由自动亮起 5 小时 + 每周双环，悬停看明细、重置倒计时与消耗速率 ETA 预测。', imgs: ['assets/quota-ring-dark.png', 'assets/quota-ring-light.png'] },
+          { id: 'capsule', label: '状态胶囊 & 权限', name: '子智能体状态胶囊、卡片与四色权限', desc: '活跃名册带内联 Token/花费与一键停用、失败一键复制报错、结束汇总常驻；四档权限按颜色一眼区分。', imgs: ['assets/capsule-live.png', 'assets/tool-cards.png', 'assets/permission-modes-dark.png'] },
+        ],
+        feats: [
+          ['⚡ 极光可观测仪表', '超 300 tok/s 触发流动极光与星屑；内置 DeepSeek 峰谷价及 10+ 厂商价目，分段账本跨模型依然准确。'],
+          ['🔀 ZCode 工作流全套还原', '整合原 DSH-Workflows，兼容 .dwf.js / ZCode .dwf.ts，支持收藏置顶、开箱模板、历史 Diff 对比与报告导出。'],
+          ['🎛️ 内置 Visor 设置', '支持按模块开关、¥/$ 币种与汇率、自定义单价覆盖、阈值调整及独立关闭粒子动效，多窗口实时同步。'],
+          ['🔒 纯本地零依赖', '零第三方运行时依赖、无外发遥测；GLM API Key 仅在 Host 侧解析并脱敏，绝不暴露给前端或日志。'],
+          ['🌓 原生明暗主题', '全部界面跟随 DSH 自身 CSS 变量，深浅主题自动适配，禁用或卸载后宿主界面零残留复原。'],
+          ['✅ 636+ 自动化回归', '涵盖静态字典/CSS 门禁、Host 单元测试与 8 套无头 Chrome CDP 浏览器回归，持续 CI 护航。'],
+        ],
+      },
+      en: {
+        eyebrow: 'MIT Open Source · Zero Dependencies · Verified on DSH 0.2.2 ~ 0.3.x',
+        h1a: 'Give DeepSeek Harness an',
+        h1b: 'Aurora Cockpit & ZCode Workflows',
+        lead: 'Live rolling TPS, 10+ provider segmented cost ledger, context alerts, GLM dual quota rings, subagent capsules, and reusable multi-agent workflows in one theme-native plugin.',
+        tabAgent: 'Install via Agent (Recommended)',
+        tabCli: 'CLI Command',
+        tabGui: 'GUI Plugin Manager',
+        copy: 'Copy',
+        copied: 'Copied ✓',
+        galTitle: 'Interactive Module Showcase',
+        galSub: 'Switch tabs below to inspect every module across light and dark themes.',
+        whyTitle: 'Why DSH Visor v1.1.0?',
+        foot: 'MIT License · Zero Runtime Dependencies · Local-First',
+        cmds: {
+          agent: 'Please install https://github.com/DanMo661/dsh-visor with plugin_manager install_bundle',
+          cli: 'dsh plugin --profile desktop add github:DanMo661/dsh-visor',
+          gui: 'https://github.com/DanMo661/dsh-visor',
+        },
+        modules: [
+          { id: 'tps', label: 'Aurora HUD', name: 'Aurora TPS Strip & Detail Popovers', desc: 'Rolling 20-turn decode speed (>300 tok/s aurora ribbon), 10+ provider cost ledger, inline TPS sparkline, cache hit & context alerts.', imgs: ['assets/tps-hud-aurora.png', 'assets/tps-hud-compact.png'] },
+          { id: 'wf-hub', label: 'Workflows Hub', name: 'ZCode-Style Saved Workflows Hub', desc: 'Pinned global & project 2-column cards, favorites, 3 zero-token starter templates, one-click launch, cross-project runs & run diff.', imgs: ['assets/workflow-hub-dark.png', 'assets/workflow-hub-light.png'] },
+          { id: 'wf-run', label: 'Run Card & Drawer', name: 'Horizontal Run Card & SSE Timeline Drawer', desc: 'Parallel/re-entry SVG arcs, settled duration & cost, zero-token one-click save, live SSE logs & Markdown/JSON export.', imgs: ['assets/workflow-card-dark.png', 'assets/workflow-drawer-light.png'] },
+          { id: 'model', label: 'Model Picker', name: 'Two-Pane Model Picker & Effort Slider', desc: 'Providers on the left, models on the right, thought-effort slider (symmetric max-tier particles) & team switch with zero layout jump.', imgs: ['assets/model-picker-dark.png', 'assets/model-picker-light.png'] },
+          { id: 'quota', label: 'GLM Rings', name: 'GLM Coding Plan Concentric Quota Rings', desc: 'Automatic 5-hour & weekly dual rings on GLM routes with hover breakdown, reset countdown & burn-rate ETA forecast.', imgs: ['assets/quota-ring-dark.png', 'assets/quota-ring-light.png'] },
+          { id: 'capsule', label: 'Capsules & Perms', name: 'Subagent Capsules, Cards & Colored Permissions', desc: 'Live roster with inline tokens/cost, in-place Stop, failed-error copy, persistent done summary & 4-color permission badges.', imgs: ['assets/capsule-live.png', 'assets/tool-cards.png', 'assets/permission-modes-dark.png'] },
+        ],
+        feats: [
+          ['⚡ Aurora Telemetry HUD', 'Seamless aurora & sparks above 300 tok/s; built-in pricing for DeepSeek & 10+ providers with an accurate segmented cost ledger.'],
+          ['🔀 ZCode Workflow Parity', 'Absorbs standalone DSH-Workflows with .dwf.js / .dwf.ts support, pins, starter templates, side-by-side run diff & export.'],
+          ['🎛️ Built-In Visor Settings', 'Toggle modules individually, switch CNY/USD & FX rate, define custom per-model prices, tune thresholds, and sync across windows.'],
+          ['🔒 Local-First & Zero Deps', 'Zero third-party runtime dependencies and zero telemetry; GLM keys are resolved strictly on the Host side and redacted everywhere.'],
+          ['🌓 Native Theme Aware', 'Inherits DSH CSS tokens for seamless light/dark adaptation, restoring the stock UI cleanly when disabled or uninstalled.'],
+          ['✅ 636+ Automated Checks', 'Protected by static i18n/CSS lint, Host unit tests, and 8 headless Chrome CDP browser regression suites on CI.'],
+        ],
+      },
+    };
+
+    let lang = navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let activeCmd = 'agent';
+    let activeMod = 'tps';
+
+    function render() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('langBtn').textContent = lang === 'zh' ? 'English' : '简体中文';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (d[key]) el.textContent = d[key];
+      });
+      document.getElementById('cmdText').textContent = d.cmds[activeCmd];
+      document.querySelectorAll('.install-tabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cmd === activeCmd);
+      });
+
+      const gTabs = document.getElementById('galleryTabs');
+      gTabs.innerHTML = '';
+      d.modules.forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tab-btn' + (m.id === activeMod ? ' active' : '');
+        b.textContent = m.label;
+        b.onclick = () => { activeMod = m.id; render(); };
+        gTabs.appendChild(b);
+      });
+      const mod = d.modules.find((m) => m.id === activeMod) || d.modules[0];
+      document.getElementById('galName').textContent = mod.name;
+      document.getElementById('galDesc').textContent = mod.desc;
+      const grid = document.getElementById('shotGrid');
+      grid.innerHTML = mod.imgs.map((src) => `<img src="./${src}" alt="${mod.name}" loading="lazy" />`).join('');
+
+      document.getElementById('featGrid').innerHTML = d.feats.map(([h, p]) => `<div class="feat"><h3>${h}</h3><p>${p}</p></div>`).join('');
+    }
+
+    document.getElementById('langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); };
+    document.getElementById('themeBtn').onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    };
+    document.querySelectorAll('.install-tabs .tab-btn').forEach((b) => {
+      b.onclick = () => { activeCmd = b.dataset.cmd; render(); };
+    });
+    document.getElementById('copyBtn').onclick = async () => {
+      const text = document.getElementById('cmdText').textContent;
+      try { await navigator.clipboard.writeText(text); } catch {}
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = I18N[lang].copied;
+      setTimeout(() => { btn.textContent = I18N[lang].copy; }, 1600);
+    };
+    render();
+  </script>
+</body>
+</html>
