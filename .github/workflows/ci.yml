@@ -31,6 +31,9 @@ jobs:
         run: node test/test-host.cjs
 
       - name: Workflows host unit tests
+        env:
+          LC_ALL: zh_CN.UTF-8
+          LANG: zh_CN.UTF-8
         run: node --test test/workflows-host/*.test.js
 
       - name: Package dry run
