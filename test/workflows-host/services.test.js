@@ -155,7 +155,7 @@ test('index: applyWorkflows wires the command, the end listener, the run records
     assert.equal(typeof command.input.hint, 'string')
     assert.equal(command.recordInput, undefined)
     assert.equal(typeof state.events['workflow/end'], 'function')
-    assert.equal(state.routes.length, 17)
+    assert.equal(state.routes.length, 18)
     assert.deepEqual(Object.keys(state.events).filter((name) => name.startsWith('workflow/')).sort(), ['workflow/agent-end', 'workflow/agent-start', 'workflow/end', 'workflow/log', 'workflow/phase', 'workflow/start'])
     state.events['workflow/phase']({ id: 'r-me', meta: { name: 'n' } }, 'reviewing')
     assert.deepEqual(state.injections, [['remote', 'remote.subagents'], ['connection']])
@@ -247,19 +247,19 @@ test('index: late-arriving real connection replaces connectionFallback routes an
     get: (name) => (name === 'profileContext' ? { home } : undefined),
   }
   const dispose = applyWorkflows(ctx, { version: '1.0.2', connectionFallback: fallbackConn })
-  assert.equal(fallbackRoutes.size, 17)
+  assert.equal(fallbackRoutes.size, 18)
   assert.equal(realRoutes.size, 0)
   // Real connection arrives later -> fallback routes are unmounted and replaced on real connection.
   deliverConnection()
   await new Promise((resolve) => setTimeout(resolve, 10))
   assert.equal(fallbackRoutes.size, 0)
-  assert.equal(realRoutes.size, 17)
+  assert.equal(realRoutes.size, 18)
   await dispose()
   assert.equal(realRoutes.size, 0)
   assert.equal(localeOffCount, 1)
 })
 
-test('index: Cordis traceable connection proxy handoff keeps all 17 workflow routes registered with duplicate-rejecting fetch.register', async (t) => {
+test('index: Cordis traceable connection proxy handoff keeps all 18 workflow routes registered with duplicate-rejecting fetch.register', async (t) => {
   const { apply: applyRoot } = await import('../../index.js')
   for (const asyncDispose of [false, true]) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `dwf-cordis-${asyncDispose ? 'async' : 'sync'}-`))
@@ -346,7 +346,8 @@ test('index: Cordis traceable connection proxy handoff keeps all 17 workflow rou
     assert.equal(fetchRoutes.has('/api/dsh-visor/quota'), true)
     assert.equal(fetchRoutes.has('/api/dsh-workflows/list'), true)
     assert.equal(fetchRoutes.has('/api/dsh-workflows/health'), true)
-    assert.equal(fetchRoutes.size, 18)
+    assert.equal(fetchRoutes.has('/api/dsh-workflows/update-script'), true)
+    assert.equal(fetchRoutes.size, 19)
 
     const listRes = await fetchRoutes.get('/api/dsh-workflows/list').fetch(
       new Request(`http://dsh.internal/api/dsh-workflows/list?cwd=${encodeURIComponent(tmp)}`),
@@ -354,6 +355,38 @@ test('index: Cordis traceable connection proxy handoff keeps all 17 workflow rou
     assert.equal(listRes.status, 200)
     const listBody = await listRes.json()
     assert.ok(Array.isArray(listBody.items))
+
+    // Validate POST /api/dsh-workflows/update-script: 404 on missing, 422/400 on bad syntax, 200 on valid edit.
+    const wfDir = path.join(tmp, '.dsh', 'workflows')
+    fs.mkdirSync(wfDir, { recursive: true })
+    const validScript = '/* dsh-workflow\ndescription: Demo\n*/\nphase("One")\nreturn "ok"\n'
+    const missingRes = await fetchRoutes.get('/api/dsh-workflows/update-script').fetch(
+      new Request('http://dsh.internal/api/dsh-workflows/update-script', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cwd: tmp, name: 'demo', scope: 'project', content: validScript }),
+      }),
+    )
+    assert.equal(missingRes.status, 404)
+    fs.writeFileSync(path.join(wfDir, 'demo.dwf.js'), validScript, 'utf8')
+    const badRes = await fetchRoutes.get('/api/dsh-workflows/update-script').fetch(
+      new Request('http://dsh.internal/api/dsh-workflows/update-script', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cwd: tmp, name: 'demo', scope: 'project', content: '/* dsh-workflow\ndescription: Demo\n*/\nfunction (broken {' }),
+      }),
+    )
+    assert.ok(badRes.status >= 400 && badRes.status < 500)
+    const updatedScript = '/* dsh-workflow\ndescription: Updated\n*/\nphase("Two")\nreturn "done"\n'
+    const okRes = await fetchRoutes.get('/api/dsh-workflows/update-script').fetch(
+      new Request('http://dsh.internal/api/dsh-workflows/update-script', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cwd: tmp, name: 'demo', scope: 'project', content: updatedScript }),
+      }),
+    )
+    assert.equal(okRes.status, 200)
+    assert.equal(fs.readFileSync(path.join(wfDir, 'demo.dwf.js'), 'utf8'), updatedScript)
 
     await dispose()
     assert.equal(fetchRoutes.size, 0)

@@ -166,6 +166,34 @@ function runPureLogicChecks() {
   check('EFFORT_BUBBLES & HIGHSPEED_BUBBLES are vertically symmetric around y=7 inside 14px track',
     checkSymmetric(logic.EFFORT_BUBBLES, 16) && checkSymmetric(logic.HIGHSPEED_BUBBLES, 32));
 
+  // v1.1.0 pure logic checks: expanded pricing, custom overrides, currency, segmented ledger, anomalies, quota ETA, settings
+  check('expanded pricing covers gpt-4.1, claude-sonnet-4, gemini-2.5-pro and supports custom CNY/USD overrides',
+    logic.priceFor('gpt-4.1', false).input === 14.4
+    && logic.priceFor('claude-sonnet-4', false, { usdCny: 7 }).input === 21
+    && logic.priceFor('gemini-2.5-pro', false).output === 72
+    && logic.priceFor('my-local-model', false, { customPrices: 'my-local-model=2,0.5,6' }).output === 6
+    && logic.priceFor('my-usd-model', false, { usdCny: 7, customPrices: 'my-usd-model=1,0.1,4 usd' }).output === 28);
+  check('formatMoney switches cleanly between CNY and USD',
+    logic.formatMoney(7.2, { currency: 'CNY', usdCny: 7.2 }) === '¥7.20'
+    && logic.formatMoney(7.2, { currency: 'USD', usdCny: 7.2 }) === '$1.00');
+  let ledger = logic.advanceLedgerState(undefined, { uncachedInputTokens: 1_000_000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 }, { ttftMs: 1000, ttftSteps: 1 }, 'deepseek-flash', false);
+  ledger = logic.advanceLedgerState(ledger, { uncachedInputTokens: 2_000_000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 }, { ttftMs: 2000, ttftSteps: 2 }, 'deepseek-v4-pro', false);
+  check('segmented ledger accumulates cost accurately across model switches and resets cleanly',
+    Math.abs(ledger.costCny - 5.5) < 0.0001
+    && ledger.hasPriced === true
+    && logic.advanceLedgerState(ledger, { uncachedInputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 }, { ttftMs: 100, ttftSteps: 1 }, 'deepseek-flash', false).costCny < 0.01);
+  check('detectAnomalies flags low cache hit on large multi-step sessions',
+    logic.detectAnomalies({ stats: { steps: 5 }, usage: { uncachedInputTokens: 60_000, cacheReadTokens: 10_000, cacheWriteTokens: 0, outputTokens: 500 }, ledger: { spark: [] }, t: (k, v) => k + ':' + JSON.stringify(v) }).some((a) => a.kind === 'cache-drop'));
+  const nowMs = 1_000_000_000;
+  check('quotaBurnForecast warns when pace exceeds window and stays quiet right after reset',
+    logic.quotaBurnForecast({ usedPct: 60, resetAt: nowMs + 3 * 3600_000 }, 5 * 3600_000, nowMs).kind === 'risk'
+    && logic.quotaBurnForecast({ usedPct: 20, resetAt: nowMs + 3 * 3600_000 }, 5 * 3600_000, nowMs).kind === 'safe'
+    && logic.quotaBurnForecast({ usedPct: 80, resetAt: nowMs + 4.95 * 3600_000 }, 5 * 3600_000, nowMs) === null
+    && logic.quotaBurnForecast({ usedPct: 100, resetAt: nowMs + 3600_000 }, 5 * 3600_000, nowMs).kind === 'exhausted');
+  const norm = logic.normalizeVisorSettings({ ctxWarn: 80, ctxDanger: 50, rollingWindow: 999, currency: 'USD', modules: { quotaRing: false } });
+  check('normalizeVisorSettings clamps bounds and preserves dependency ordering',
+    norm.ctxWarn === 80 && norm.ctxDanger === 81 && norm.rollingWindow === 100 && norm.currency === 'USD' && norm.modules.quotaRing === false && norm.modules.hud === true);
+
   // Cordis 4.2 strict inject contract: accessing any service not in plugin.inject on ctx throws
   // `cannot get property "<name>" without inject` (the exact runtime bug that broke DSH 0.3.0-rc.2 mount).
   const registered = [];
@@ -612,6 +640,8 @@ function runPureLogicChecks() {
       && emptyCompact.tier === 'red'
       && emptyCompact.meterColor === 'rgb(201, 42, 58)',
       emptyCompact);
+    const ctxMatched = await page.evaluate("document.querySelector('[data-dsc-hud=\"activity\"]')?.getAttribute('data-dsc-ctx-matched')");
+    check('ActivityHud exposes data-dsc-ctx-matched="true" diagnostic for ContextMeter :has() selector', ctxMatched === 'true', ctxMatched);
   } finally {
     await finish(page, 'tps');
   }

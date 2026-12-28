@@ -131,6 +131,34 @@ if (!wfSource) {
 }
 
 for (const note of notes) console.log('note  ' + note);
+// ---- 3. src/client 拼接一致性 & 文档版本一致性 ----
+if (!process.env.ZUI_CLIENT) {
+  const rootDir = path.join(__dirname, '..');
+  const srcDir = path.join(rootDir, 'src', 'client');
+  if (fs.existsSync(srcDir)) {
+    const parts = fs.readdirSync(srcDir).filter((name) => name.endsWith('.js')).sort();
+    const built = Buffer.concat(parts.map((name) => fs.readFileSync(path.join(srcDir, name))));
+    const actual = fs.readFileSync(path.join(rootDir, 'client.js'));
+    if (!actual.equals(built)) {
+      problems.push('client.js is out of sync with src/client/*.js (run: npm run build:client)');
+    }
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  const ver = pkg.version;
+  const readmeZh = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
+  const readmeEn = fs.readFileSync(path.join(rootDir, 'README.en.md'), 'utf8');
+  const notice = fs.readFileSync(path.join(rootDir, 'NOTICE.md'), 'utf8');
+  if (!readmeZh.includes(`version-${ver}-`) || !readmeZh.includes(`dsh-visor v${ver}`)) {
+    problems.push(`README.md version does not match package.json (${ver})`);
+  }
+  if (!readmeEn.includes(`version-${ver}-`) || !readmeEn.includes(`dsh-visor v${ver}`)) {
+    problems.push(`README.en.md version does not match package.json (${ver})`);
+  }
+  if (!notice.includes(`dsh-visor\` v${ver}`)) {
+    problems.push(`NOTICE.md version does not match package.json (${ver})`);
+  }
+}
+
 for (const problem of problems) console.log('FAIL  ' + problem);
 console.log(`\nzh=${zh.size} en=${en.size} cssClasses=${defined.size} wfZh=${wfZh.size} wfEn=${wfEn.size} wfCssClasses=${wfDefined.size} problems=${problems.length} notes=${notes.length}`);
 process.exit(problems.length === 0 ? 0 : 1);

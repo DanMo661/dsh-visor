@@ -252,7 +252,7 @@ test('visor-merge: index.js combined quota + workflows lifecycle under strict Co
   const env = createStrictCordisEnv({ home, project })
   const dispose = applyRoot(env.rootCtx, {})
 
-  // Both quota and all 17 workflow routes are registered, plus /workflow command.
+  // Both quota and all 18 workflow routes are registered, plus /workflow command.
   assert.equal(env.routes.has('/api/dsh-visor/quota'), true)
   assert.equal(env.routes.has('/api/dsh-workflows/health'), true)
   assert.equal(env.routes.has('/api/dsh-workflows/events'), true)

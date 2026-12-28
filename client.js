@@ -217,7 +217,45 @@
       'tps.dialog.activityAria': '会话统计：{counts}，点击查看详情',
       'tps.dialog.usageAria': 'Token 用量：{total}，点击查看详情',
       'tps.dialog.rateNote': '{period} · 单价 ¥/M：入 {input} / 缓 {hit} / 出 {output}',
+      'tps.dialog.rateNoteUsd': '{period} · 单价 $/M：入 {input} / 缓 {hit} / 出 {output}',
       'tps.dialog.noRateNote': '暂无该模型价目，花费暂无法估算',
+      'tps.dialog.sparkTitle': '近期 TPS 趋势',
+      'tps.dialog.sparkRange': '{min}–{max} tok/s',
+      'tps.dialog.todayCost': '今日估算',
+      'tps.dialog.weekCost': '近 7 日',
+      'tps.dialog.settings': 'Visor 设置',
+      'tps.anomaly.cacheDrop': '缓存命中率偏低（{percent}%）',
+      'tps.anomaly.ttftSpike': '首字延迟飙高（{value}）',
+      'tps.session.period.custom': '自定义单价',
+      'agent.copyError': '复制报错',
+      'agent.errorCopied': '已复制',
+      'quota.eta.exhausted': '已触顶',
+      'quota.eta.risk': '按当前速率约 {eta} 后触顶',
+      'quota.eta.safe': '按当前速率可撑到重置',
+      'settings.title': 'Visor 设置',
+      'settings.close': '关闭设置',
+      'settings.modules': '功能模块',
+      'settings.mod.hud': '极光状态条',
+      'settings.mod.modelPicker': '双栏模型面板',
+      'settings.mod.quotaRing': 'GLM 额度双环',
+      'settings.mod.capsules': '状态胶囊',
+      'settings.mod.permissionTint': '权限模式着色',
+      'settings.mod.workflows': '工作流中心',
+      'settings.billing': '计价与显示',
+      'settings.currency': '币种',
+      'settings.usdCny': 'USD/CNY 汇率',
+      'settings.customPrices': '自定义单价（每行 model=入,缓,出，元/M；末尾加 usd 为美元）',
+      'settings.customPricesPh': 'my-model=2,0.2,8',
+      'settings.thresholds': '阈值与动效',
+      'settings.rollingWindow': '滚动采样数',
+      'settings.tpsUltra': '极光阈值',
+      'settings.ctxWarn': '上下文黄档 %',
+      'settings.ctxDanger': '上下文红档 %',
+      'settings.cacheGood': '缓存绿档 %',
+      'settings.cacheWarn': '缓存黄档 %',
+      'settings.reduceMotion': '关闭极光与粒子动效',
+      'settings.reset': '恢复默认',
+      'settings.done': '完成',
     },
     en: {
       'todo.running': 'In progress',
@@ -370,7 +408,45 @@
       'tps.dialog.activityAria': 'Session statistics: {counts}. Click for details.',
       'tps.dialog.usageAria': 'Token usage: {total}. Click for details.',
       'tps.dialog.rateNote': '{period} · ¥/M: in {input} / hit {hit} / out {output}',
+      'tps.dialog.rateNoteUsd': '{period} · $/M: in {input} / hit {hit} / out {output}',
       'tps.dialog.noRateNote': 'No pricing for this model; cost cannot be estimated',
+      'tps.dialog.sparkTitle': 'Recent TPS trend',
+      'tps.dialog.sparkRange': '{min}–{max} tok/s',
+      'tps.dialog.todayCost': 'Today est.',
+      'tps.dialog.weekCost': 'Last 7d',
+      'tps.dialog.settings': 'Visor settings',
+      'tps.anomaly.cacheDrop': 'Cache hit rate dropped ({percent}%)',
+      'tps.anomaly.ttftSpike': 'TTFT spiked ({value})',
+      'tps.session.period.custom': 'custom rate',
+      'agent.copyError': 'Copy error',
+      'agent.errorCopied': 'Copied',
+      'quota.eta.exhausted': 'Exhausted',
+      'quota.eta.risk': 'At current pace, hits 100% in ~{eta}',
+      'quota.eta.safe': 'On track to last until reset',
+      'settings.title': 'Visor settings',
+      'settings.close': 'Close settings',
+      'settings.modules': 'Modules',
+      'settings.mod.hud': 'Aurora telemetry strip',
+      'settings.mod.modelPicker': 'Two-pane model picker',
+      'settings.mod.quotaRing': 'GLM quota rings',
+      'settings.mod.capsules': 'Status capsules',
+      'settings.mod.permissionTint': 'Permission mode tint',
+      'settings.mod.workflows': 'Workflows hub',
+      'settings.billing': 'Billing & display',
+      'settings.currency': 'Currency',
+      'settings.usdCny': 'USD/CNY rate',
+      'settings.customPrices': 'Custom prices (model=in,hit,out per line, CNY/M; suffix usd for USD)',
+      'settings.customPricesPh': 'my-model=2,0.2,8',
+      'settings.thresholds': 'Thresholds & motion',
+      'settings.rollingWindow': 'Rolling window',
+      'settings.tpsUltra': 'Aurora TPS',
+      'settings.ctxWarn': 'Context warn %',
+      'settings.ctxDanger': 'Context danger %',
+      'settings.cacheGood': 'Cache good %',
+      'settings.cacheWarn': 'Cache warn %',
+      'settings.reduceMotion': 'Disable aurora & particle animations',
+      'settings.reset': 'Reset defaults',
+      'settings.done': 'Done',
     },
   };
 
@@ -805,6 +881,42 @@
     '@keyframes dsc-tps-burst{from{opacity:.85;transform:scale(.96)}to{opacity:0;transform:scale(1.25)}}',
     '@media (max-width:760px){.dsc-tps-cost-label,.dsc-tps-coin{display:none}.dsc-tps-cost{padding-left:8px}}',
     '@media (prefers-reduced-motion:reduce){.dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}.dsc-tps-spark,.dsc-tps-burst{display:none}[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){transition:none}[data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){animation:none}}',
+    'body[data-dsc-reduce-motion="true"] .dsc-tps-speed[data-tier="ultra"]{animation:none;background-position:35% 50%}',
+    'body[data-dsc-reduce-motion="true"] .dsc-tps-spark,body[data-dsc-reduce-motion="true"] .dsc-tps-burst,body[data-dsc-reduce-motion="true"] .dsc-slider-bubbles{display:none}',
+    'body[data-dsc-reduce-motion="true"] [data-composer-dock]:has([data-dsc-hud="activity"][data-context-tier="red"]) button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle){animation:none}',
+    '.dsc-quota-eta{margin-top:2px;font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary)}',
+    '.dsc-quota-eta[data-tone="warn"]{color:var(--dsw-alias-state-warn-primary)}',
+    '.dsc-quota-eta[data-tone="error"]{color:var(--dsw-alias-state-error-primary)}',
+    '.dsc-copyerr{flex:none;position:relative;z-index:2;height:22px;padding:0 7px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-state-error-primary);font:inherit;font-size:11px;line-height:20px;cursor:pointer;white-space:nowrap}',
+    '.dsc-copyerr:hover{background:var(--dsw-alias-interactive-bg-hover)}',
+    '.dsc-tps-gear{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer}',
+    '.dsc-tps-gear:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}',
+    '.dsc-tps-sparkbox{margin-top:2px;padding-top:6px;border-top:0.5px solid var(--dsw-alias-border-l1)}',
+    '.dsc-tps-sparkhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary)}',
+    '.dsc-tps-sparksvg{display:block;width:100%;height:30px;overflow:visible}',
+    '.dsc-tps-sparkline{fill:none;stroke:var(--dsc-tps-c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+    '.dsc-tps-sparkarea{fill:color-mix(in srgb,var(--dsc-tps-c) 16%,transparent)}',
+    '.dsc-tps-sparkdot{fill:var(--dsc-tps-c)}',
+    '.dsc-tps-anomaly{display:flex;align-items:center;gap:6px;margin:2px 0 0;padding:4px 7px;border-radius:6px;background:color-mix(in srgb,var(--dsc-tps-amber) 12%,transparent);color:var(--dsc-tps-amber);font-size:11px;line-height:15px}',
+    '.dsc-tps-anomaly-dot{display:inline-block;width:5px;height:5px;flex:none;border-radius:50%;background:var(--dsc-tps-amber)}',
+    '.dsc-tps-totals{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding-top:5px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary)}',
+    '.dsc-settings-backdrop{position:fixed;inset:0;z-index:1320;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.38);backdrop-filter:blur(2px)}',
+    '.dsc-settings-panel{box-sizing:border-box;width:min(440px,100%);max-height:min(82vh,640px);display:flex;flex-direction:column;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-specific-menu,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);box-shadow:0 18px 48px rgba(0,0,0,.28);overflow:hidden;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.45}',
+    '.dsc-settings-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:0.5px solid var(--dsw-alias-border-l1);font-size:14px;font-weight:600}',
+    '.dsc-settings-body{flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:14px}',
+    '.dsc-settings-sec{display:flex;flex-direction:column;gap:8px}',
+    '.dsc-settings-sec-title{margin:0;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dsw-alias-label-tertiary);text-transform:uppercase}',
+    '.dsc-settings-mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}',
+    '.dsc-settings-mod{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:8px;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer}',
+    '.dsc-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}',
+    '.dsc-settings-field{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}',
+    '.dsc-settings-input,.dsc-settings-area{box-sizing:border-box;width:100%;padding:5px 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}',
+    '.dsc-settings-area{min-height:60px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;resize:vertical}',
+    '.dsc-settings-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-top:0.5px solid var(--dsw-alias-border-l1)}',
+    '.dsc-settings-btn{height:28px;padding:0 12px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;cursor:pointer}',
+    '.dsc-settings-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}',
+    '.dsc-settings-btn--primary{border-color:transparent;background:var(--dsw-alias-brand-primary,#3964fe);color:#fff}',
+    '.dsc-settings-btn--primary:hover{filter:brightness(1.06)}',
   ].join('');
 
   // === WORKFLOWS MODULE START ===
@@ -1155,6 +1267,38 @@
       'sidebar.title': 'Automations & Workflows',
       'integrated.tabs.label': 'Page sections',
       'integrated.tab.workflows': 'Workflows',
+      'filter.pinned': 'Pinned',
+      'filter.invalid': 'Needs fix',
+      'hub.pin': 'Pin workflow',
+      'hub.unpin': 'Unpin workflow',
+      'hub.templates': 'Templates',
+      'hub.templates.title': 'Starter templates',
+      'hub.templates.intro': 'Install a ready-to-run workflow locally at zero LLM cost. Edit or generalize anytime.',
+      'hub.templates.use': 'Install',
+      'hub.templates.installed': 'Installed template "{name}"',
+      'hub.templates.emptyLabel': 'Or start from a built-in template',
+      'hub.schedule': 'Schedule',
+      'hub.schedule.copied': 'Copied "{cmd}" \u2014 paste into Automations to schedule',
+      'hub.settings': 'Visor settings',
+      'detail.script.edit': 'Edit',
+      'detail.script.save': 'Save script',
+      'detail.script.cancel': 'Cancel',
+      'detail.script.saved': 'Script saved',
+      'detail.script.dirty': 'Unsaved changes',
+      'detail.script.saveFailed': 'Could not save script: {message}',
+      'detail.script.editHint': 'Ctrl/Cmd+S to save. Header and JS syntax are validated before writing.',
+      'card.figure.cost': 'Est. cost',
+      'timeline.exportMd': 'Export MD',
+      'timeline.exportJson': 'Export JSON',
+      'timeline.exported': 'Exported {format} report',
+      'runs.compare': 'Compare',
+      'runs.compareClear': 'Clear',
+      'runs.compareTitle': 'Run comparison',
+      'runs.compareField': 'Field',
+      'runs.compareDuration': 'Duration',
+      'runs.compareSummary': 'Summary',
+      'runs.compareNoDiff': 'Identical arguments',
+      'runs.compareWithOk': 'Diff vs last OK',
     },
     zh: {
       'panel': '工作流',
@@ -1488,6 +1632,38 @@
       'sidebar.title': '自动化与工作流',
       'integrated.tabs.label': '页面分区',
       'integrated.tab.workflows': '工作流',
+      'filter.pinned': '已置顶',
+      'filter.invalid': '需修复',
+      'hub.pin': '置顶工作流',
+      'hub.unpin': '取消置顶',
+      'hub.templates': '模板',
+      'hub.templates.title': '开箱模板',
+      'hub.templates.intro': '零消耗直接安装现成工作流到本地，随时可编辑或让助手调整。',
+      'hub.templates.use': '安装',
+      'hub.templates.installed': '已安装模板「{name}」',
+      'hub.templates.emptyLabel': '也可以直接从内置模板开始',
+      'hub.schedule': '定时运行',
+      'hub.schedule.copied': '已复制「{cmd}」— 粘贴到自动化任务即可定时运行',
+      'hub.settings': 'Visor 设置',
+      'detail.script.edit': '编辑',
+      'detail.script.save': '保存脚本',
+      'detail.script.cancel': '取消',
+      'detail.script.saved': '脚本已保存',
+      'detail.script.dirty': '有未保存的修改',
+      'detail.script.saveFailed': '保存脚本失败：{message}',
+      'detail.script.editHint': '支持 Ctrl/Cmd+S 保存；写入前会校验头部与 JS 语法。',
+      'card.figure.cost': '估算花费',
+      'timeline.exportMd': '导出 MD',
+      'timeline.exportJson': '导出 JSON',
+      'timeline.exported': '已导出 {format} 报告',
+      'runs.compare': '对比',
+      'runs.compareClear': '清除',
+      'runs.compareTitle': '运行记录对比',
+      'runs.compareField': '项',
+      'runs.compareDuration': '耗时',
+      'runs.compareSummary': '摘要',
+      'runs.compareNoDiff': '参数一致',
+      'runs.compareWithOk': '对比上次成功',
     },
   };
 
@@ -2056,7 +2232,34 @@
     '[data-dwf-slot="detail"]{display:contents}',
     '@media (max-width:1100px){.dwf-detail{--dwf-gutter:20px}}',
     '@media (max-width:760px){.dwf-page{flex-direction:column;overflow:auto}.dwf-listPane{flex:none}.dwf-scroll{flex:none;overflow:visible}.dwf-detail{flex:none;border-left:0}.dwf-detailScroll{overflow:visible}[data-dwf-tab="workflows"][data-dwf-detail] [data-dwf-list-pane]{display:none}[data-dwf-slot="detail"]>.dwf-detail{flex-basis:100%;border-left:0}}',
-    '@media (prefers-reduced-motion:reduce){.dwf-spinner,.dwf-status--running .dwf-dot,.dwf-lastRun--running .dwf-dot::after,.dwf-hub-card,.dwf-menu,.dwf-detail,.dwf-overlay,.dwf-dialog,.dwf-toast,.dwf-rc-spin,.dwf-rc-eye,.dwf-rc-lamp,.dwf-rc-lamp::after,.dwf-rc-status-icon::after,.dwf-rc-draw,.dwf-rc-march,.dwf-rc-arrive,.dwf-rc-mark,.dwf-rc-unfold,.dwf-rc-swap,.dwf-rc-col[data-status=running] .dwf-rc-lamp,.dwf-rc-col[data-status=running] .dwf-rc-lamp::after,.dwf-rc[data-run-status=running] .dwf-rc-status-icon,.dwf-rc[data-run-status=running] .dwf-rc-status-icon::after,.dwf-timelineArrive,.dwf-timelineMark,.dwf-timelinePhaseBody,.dwf-timelineLamp[data-status=running],.dwf-sidebar-title,.dwf-tv-lamp,.dwf-drawer-panel{animation:none!important;transition:none!important}.dwf-projectSelect,.dwf-btn,.dwf-chip,.dwf-search,.dwf-hub-card::before,.dwf-hub-cardTitleBtn,.dwf-hub-cardIcon,.dwf-hub-cardArrow,.dwf-hub-argChip,.dwf-hub-runBtn svg,.dwf-menuBtn,.dwf-menuItem,.dwf-segBtn,.dwf-input,.dwf-rc-script,.dwf-rc-toggle,.dwf-rc-chevron,.dwf-rc-plot,.dwf-rc-chip-wrap,.dwf-rc-chip,.dwf-rc-chip-state,.dwf-rc-chip-go,.dwf-rc-stop,.dwf-rc-more,.dwf-rc-more-faces .dwf-rc-avatar,.dwf-rc-ledge-lamp,.dwf-rc-sb,.dwf-rc-runstop,.dwf-timelinePhaseHead,.dwf-timelineLamp,.dwf-timelineChevron,.dwf-timelinePill[data-open=true],.dwf-timelineGo,.dwf-timelineMore,.dwf-timelineMore .dwf-timelineGo{transition:none!important}}',
+    '.dwf-pinBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;transition:background-color .14s ease,color .14s ease}',
+    '@media (hover:hover){.dwf-pinBtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}',
+    '.dwf-pinBtn[aria-pressed="true"]{color:var(--dsw-alias-state-warn-primary)}',
+    '.dwf-tplStrip{margin-top:20px;padding:14px 16px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}',
+    '.dwf-tplHead{margin:0 0 10px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary)}',
+    '.dwf-tplGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}',
+    '.dwf-tplCard{display:flex;flex-direction:column;gap:6px;padding:12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-base)}',
+    '.dwf-tplName{font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary)}',
+    '.dwf-tplDesc{margin:0;flex:1;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+    '.dwf-tplList{display:flex;flex-direction:column;gap:8px}',
+    '.dwf-tplRow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}',
+    '.dwf-tplMeta{min-width:0;display:flex;flex-direction:column;gap:2px}',
+    '.dwf-scriptEdit{display:flex;flex-direction:column;gap:8px;padding:10px}',
+    '.dwf-scriptArea{box-sizing:border-box;width:100%;min-height:240px;max-height:520px;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace);font-size:12px;line-height:20px;resize:vertical}',
+    '.dwf-scriptArea:focus-visible{outline:none;border-color:var(--dsw-alias-state-business-primary)}',
+    '.dwf-scriptFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.dwf-scriptDirty{font-size:12px;color:var(--dsw-alias-state-warn-primary)}',
+    '.dwf-scriptErr{padding:6px 10px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-interactive-bg-hover-danger,var(--dsw-alias-interactive-bg-hover));color:var(--dsw-alias-state-error-primary);font-size:12px}',
+    '.dwf-cmp{margin-bottom:14px;padding:12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}',
+    '.dwf-cmpHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;font-weight:500}',
+    '.dwf-cmpTable{width:100%;border-collapse:collapse;font-size:12px;line-height:18px}',
+    '.dwf-cmpTable th,.dwf-cmpTable td{padding:6px 8px;border-top:.5px solid var(--dsw-alias-border-l3);text-align:left;vertical-align:top}',
+    '.dwf-cmpTable th{color:var(--dsw-alias-label-secondary);font-weight:500}',
+    '.dwf-cmpDiff{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-state-warn-primary)}',
+    '.dwf-cmpCell{word-break:break-word;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace);font-size:11px}',
+    '.dwf-cmpCheck{margin-right:6px;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
+    '.dwf-exportGroup{display:inline-flex;align-items:center;gap:4px}',
+    '@media (prefers-reduced-motion:reduce){.dwf-spinner,.dwf-status--running .dwf-dot,.dwf-lastRun--running .dwf-dot::after,.dwf-hub-card,.dwf-menu,.dwf-detail,.dwf-overlay,.dwf-dialog,.dwf-toast,.dwf-rc-spin,.dwf-rc-eye,.dwf-rc-lamp,.dwf-rc-lamp::after,.dwf-rc-status-icon::after,.dwf-rc-draw,.dwf-rc-march,.dwf-rc-arrive,.dwf-rc-mark,.dwf-rc-unfold,.dwf-rc-swap,.dwf-rc-col[data-status=running] .dwf-rc-lamp,.dwf-rc-col[data-status=running] .dwf-rc-lamp::after,.dwf-rc[data-run-status=running] .dwf-rc-status-icon,.dwf-rc[data-run-status=running] .dwf-rc-status-icon::after,.dwf-timelineArrive,.dwf-timelineMark,.dwf-timelinePhaseBody,.dwf-timelineLamp[data-status=running],.dwf-sidebar-title,.dwf-tv-lamp,.dwf-drawer-panel{animation:none!important;transition:none!important}.dwf-projectSelect,.dwf-btn,.dwf-chip,.dwf-search,.dwf-hub-card::before,.dwf-hub-cardTitleBtn,.dwf-hub-cardIcon,.dwf-hub-cardArrow,.dwf-hub-argChip,.dwf-hub-runBtn svg,.dwf-menuBtn,.dwf-menuItem,.dwf-segBtn,.dwf-input,.dwf-pinBtn,.dwf-rc-script,.dwf-rc-toggle,.dwf-rc-chevron,.dwf-rc-plot,.dwf-rc-chip-wrap,.dwf-rc-chip,.dwf-rc-chip-state,.dwf-rc-chip-go,.dwf-rc-stop,.dwf-rc-more,.dwf-rc-more-faces .dwf-rc-avatar,.dwf-rc-ledge-lamp,.dwf-rc-sb,.dwf-rc-runstop,.dwf-timelinePhaseHead,.dwf-timelineLamp,.dwf-timelineChevron,.dwf-timelinePill[data-open=true],.dwf-timelineGo,.dwf-timelineMore,.dwf-timelineMore .dwf-timelineGo{transition:none!important}}',
   ].join('');
 
   // === WORKFLOWS PURE LOGIC & API ===
@@ -2344,6 +2547,222 @@
     if (Number.isFinite(run.tokens) && run.tokens >= 0) return run.tokens;
     return null;
   }
+
+  /** Estimate total run cost (CNY) by summing deduplicated child session usages via `estimateCostFn`. */
+  function aggregateRunCost(run, sessions, estimateCostFn, fallbackModel) {
+    if (!run || typeof run !== 'object' || typeof estimateCostFn !== 'function') return null;
+    const childIds = new Set();
+    if (Array.isArray(run.phases)) {
+      for (const phase of run.phases) {
+        if (!phase || !Array.isArray(phase.members)) continue;
+        for (const member of phase.members) {
+          if (member && typeof member.childId === 'string' && member.childId) childIds.add(member.childId);
+        }
+      }
+    }
+    if (Array.isArray(run.agents)) {
+      for (const agent of run.agents) {
+        if (agent && typeof agent.childId === 'string' && agent.childId) childIds.add(agent.childId);
+      }
+    }
+    let total = 0;
+    let found = 0;
+    if (sessions && typeof sessions === 'object' && childIds.size > 0) {
+      const projections = sessions.projectionsBySession && typeof sessions.projectionsBySession === 'object' ? sessions.projectionsBySession : null;
+      const byId = sessions.byId && typeof sessions.byId === 'object' ? sessions.byId : null;
+      const byUsage = sessions.tokenUsageBySession && typeof sessions.tokenUsageBySession === 'object' ? sessions.tokenUsageBySession : null;
+      for (const cid of childIds) {
+        const vals = (projections && projections[cid] && projections[cid].values)
+          || (byId && byId[cid] && byId[cid].projectionValues)
+          || null;
+        const usageObj = (vals && vals.tokenUsage)
+          || (byId && byId[cid] && byId[cid].usage)
+          || (byUsage && byUsage[cid])
+          || null;
+        if (!usageObj) continue;
+        const sel = vals && vals.modelSelection;
+        const modelId = (sel && sel.lastUsed && sel.lastUsed.model) || (sel && sel.next && sel.next.model) || fallbackModel || null;
+        const cost = estimateCostFn(usageObj, modelId);
+        if (Number.isFinite(cost) && cost >= 0) {
+          total += cost;
+          found += 1;
+        }
+      }
+    }
+    if (found > 0) return total;
+    if (run.usage && fallbackModel) {
+      const c = estimateCostFn(run.usage, fallbackModel);
+      if (Number.isFinite(c) && c >= 0) return c;
+    }
+    return null;
+  }
+
+  /** Compare two run records' args objects into compact `{ key, before, after, kind }` rows. */
+  function diffRunArgs(leftArgs, rightArgs) {
+    const a = leftArgs && typeof leftArgs === 'object' ? leftArgs : {};
+    const b = rightArgs && typeof rightArgs === 'object' ? rightArgs : {};
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+    const out = [];
+    for (const key of keys) {
+      const hasA = Object.prototype.hasOwnProperty.call(a, key);
+      const hasB = Object.prototype.hasOwnProperty.call(b, key);
+      const va = hasA ? JSON.stringify(a[key]) : undefined;
+      const vb = hasB ? JSON.stringify(b[key]) : undefined;
+      if (hasA && hasB && va === vb) continue;
+      out.push({
+        key,
+        before: hasA ? va : '\u2014',
+        after: hasB ? vb : '\u2014',
+        kind: !hasA ? 'added' : !hasB ? 'removed' : 'changed',
+      });
+    }
+    return out;
+  }
+
+  /** Render a workflow run + timeline snapshot as a clean shareable Markdown report. */
+  function formatTimelineMarkdown(run, data) {
+    const src = data || run || {};
+    const name = (run && run.name) || (data && data.name) || 'workflow';
+    const status = (data && data.status) || (run && run.status) || 'unknown';
+    const lines = [
+      '# Workflow Run: ' + name,
+      '',
+      '- **Status**: ' + status,
+      ...((run && (run.runId || run.id)) ? ['- **Run ID**: `' + (run.runId || run.id) + '`'] : []),
+      ...(src.startedAt ? ['- **Started**: ' + src.startedAt] : []),
+      ...(src.endedAt ? ['- **Ended**: ' + src.endedAt] : []),
+      ...(run && run.source ? ['- **Source**: ' + run.source] : []),
+      ...(run && run.args && Object.keys(run.args).length > 0 ? ['- **Args**: `' + JSON.stringify(run.args) + '`'] : []),
+    ];
+    const phases = data && Array.isArray(data.phases) ? data.phases : [];
+    const loose = data && Array.isArray(data.agents) ? data.agents : [];
+    if (phases.length > 0 || loose.length > 0) {
+      lines.push('', '## Phases');
+      for (const phase of phases) {
+        lines.push('', '### ' + (phase.title || 'Phase') + (phase.status ? ' (' + phase.status + ')' : ''));
+        for (const agent of (Array.isArray(phase.agents) ? phase.agents : [])) {
+          const note = agent.summary ? ' — ' + String(agent.summary).replace(/\s+/g, ' ').slice(0, 200) : '';
+          lines.push('- **' + (agent.label || 'agent') + '** [' + (agent.status || 'unknown') + ']' + note);
+        }
+      }
+      if (loose.length > 0) {
+        lines.push('', '### Unphased');
+        for (const agent of loose) {
+          lines.push('- **' + (agent.label || 'agent') + '** [' + (agent.status || 'unknown') + ']');
+        }
+      }
+    }
+    const log = data && Array.isArray(data.log) ? data.log : [];
+    if (log.length > 0) {
+      lines.push('', '## Log', '```text');
+      for (const entry of log) {
+        lines.push(((entry && entry.t) ? entry.t + ' ' : '') + String(entry && entry.message !== undefined ? entry.message : ''));
+      }
+      lines.push('```');
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  /** Trigger a client-side file download with zero backend calls. */
+  function wfDownloadText(filename, content, mime) {
+    if (typeof document === 'undefined' || typeof Blob !== 'function' || !URL || typeof URL.createObjectURL !== 'function') return false;
+    try {
+      const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /** Built-in starter templates installed via existing POST /api/dsh-workflows/import-file (0 LLM tokens). */
+  const WF_TEMPLATES = [
+    {
+      name: 'parallel-code-review',
+      titleZh: '并行代码审查',
+      titleEn: 'Parallel Code Review',
+      descZh: '并发派发安全、性能与可维护性三个审查子智能体，最后汇总问题表。',
+      descEn: 'Run security, performance, and maintainability reviewers in parallel, then summarize.',
+      content: [
+        '/* dsh-workflow',
+        'description: Parallel code review across security, performance, and maintainability',
+        'whenToUse: Before opening a PR or after a large refactor',
+        'args:',
+        '  target:',
+        '    type: string',
+        '    default: "."',
+        '    description: Files or directory to review',
+        '*/',
+        'phase("Review")',
+        'const reports = await parallel([',
+        '  () => agent({ label: "security-reviewer", prompt: "Audit " + args.target + " for security issues, secrets, injection, and auth flaws. Return a concise markdown table." }),',
+        '  () => agent({ label: "perf-reviewer", prompt: "Audit " + args.target + " for algorithmic bottlenecks, unnecessary I/O, and memory leaks. Return a concise markdown table." }),',
+        '  () => agent({ label: "quality-reviewer", prompt: "Audit " + args.target + " for bugs, edge cases, dead code, and test gaps. Return a concise markdown table." }),',
+        '])',
+        'phase("Synthesize")',
+        'return await agent({ label: "lead-reviewer", prompt: "Deduplicate and prioritize these review findings into P0/P1/P2:\\n\\n" + JSON.stringify(reports) })',
+        '',
+      ].join('\n'),
+    },
+    {
+      name: 'bug-fix-verify',
+      titleZh: 'Bug 定位修复与验证',
+      titleEn: 'Bug Triage, Fix & Verify',
+      descZh: '先定位根因，再最小改动修复，最后独立跑验证回归。',
+      descEn: 'Diagnose root cause, apply a minimal fix, and verify independently.',
+      content: [
+        '/* dsh-workflow',
+        'description: Diagnose a bug, apply a minimal fix, and verify with tests',
+        'whenToUse: When reproducing and fixing an isolated bug safely',
+        'args:',
+        '  issue:',
+        '    type: string',
+        '    required: true',
+        '    description: Bug description or failing test',
+        '*/',
+        'phase("Diagnose")',
+        'const diagnosis = await agent({ label: "investigator", prompt: "Find the root cause of this bug without editing files yet: " + args.issue })',
+        'phase("Fix")',
+        'const fix = await agent({ label: "fixer", prompt: "Apply the smallest clean fix for this root cause and explain changed files:\\n\\n" + diagnosis })',
+        'phase("Verify")',
+        'return await agent({ label: "verifier", prompt: "Run relevant tests and review the diff for regressions:\\n\\n" + fix })',
+        '',
+      ].join('\n'),
+    },
+    {
+      name: 'research-compare',
+      titleZh: '多方案并行调研对比',
+      titleEn: 'Multi-Option Research Compare',
+      descZh: '并行调研多个候选方案或库，统一维度输出对比结论。',
+      descEn: 'Research multiple approaches in parallel and synthesize a trade-off matrix.',
+      content: [
+        '/* dsh-workflow',
+        'description: Compare approaches in parallel and produce a concise trade-off table',
+        'whenToUse: When evaluating libraries, architectures, or design trade-offs',
+        'args:',
+        '  topic:',
+        '    type: string',
+        '    required: true',
+        '    description: Decision or problem statement',
+        '*/',
+        'phase("Explore")',
+        'const findings = await parallel([',
+        '  () => agent({ label: "minimal-option", prompt: "Propose the simplest low-dependency approach for: " + args.topic }),',
+        '  () => agent({ label: "robust-option", prompt: "Propose the most scalable/robust approach for: " + args.topic }),',
+        '])',
+        'phase("Compare")',
+        'return await agent({ label: "synthesizer", prompt: "Build a side-by-side trade-off table and give a clear recommendation:\\n\\n" + JSON.stringify(findings) })',
+        '',
+      ].join('\n'),
+    },
+  ];
 
   function formatCompactTokens(count) {
     if (!Number.isFinite(count) || count < 0) return '';
@@ -2906,6 +3325,10 @@
     cardIsFailed,
     cardIsCancelled,
     aggregateRunTokens,
+    aggregateRunCost,
+    diffRunArgs,
+    formatTimelineMarkdown,
+    WF_TEMPLATES,
     timelineLayout,
     assignArcLanes,
     arcTerminalOffsets,
@@ -2995,6 +3418,7 @@
     saveFromSession: (payload) => wfCall('save-from-session', { body: payload }).then(wfShape),
     importFile: (payload) => wfCall('import-file', { body: payload }).then(wfShape),
     updateMeta: (cwd, name, scope, meta) => wfCall('update-meta', { body: { cwd, name, ...(scope ? { scope } : {}), meta } }).then(wfShape),
+    updateScript: (cwd, name, scope, content) => wfCall('update-script', { body: { cwd, name, ...(scope ? { scope } : {}), content } }).then(wfShape),
     stop: (runId) => wfCall('stop', { body: { runId } }).then(wfShape),
     timeline: (runId, signal) => wfCall('timeline', { query: { runId }, signal }).then(wfShape),
   };
@@ -3429,7 +3853,15 @@
       more: () => glyph({ width: 14, height: 14 }, h('circle', { cx: 3.5, cy: 8, r: 1, fill: 'currentColor', stroke: 'none' }), h('circle', { cx: 8, cy: 8, r: 1, fill: 'currentColor', stroke: 'none' }), h('circle', { cx: 12.5, cy: 8, r: 1, fill: 'currentColor', stroke: 'none' })),
       bookmark: () => glyph({ width: 12, height: 12 }, h('path', { d: 'M4 2.5h8a.5.5 0 0 1 .5.5v10.5L8 10.5 3.5 13.5V3a.5.5 0 0 1 .5-.5z' })),
       timeline: () => glyph({ width: 12, height: 12 }, h('circle', { cx: 4, cy: 4, r: 1.5 }), h('circle', { cx: 4, cy: 12, r: 1.5 }), h('path', { d: 'M4 5.5v5M7.5 4h5M7.5 8h4M7.5 12h5' })),
+      star: (filled) => glyph({ width: 13, height: 13 }, h('path', { d: 'M8 2.2l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z', fill: filled ? 'currentColor' : 'none' })),
+      clock: () => glyph({ width: 13, height: 13 }, h('circle', { cx: 8, cy: 8, r: 5.5 }), h('path', { d: 'M8 4.8V8l2.2 1.4' })),
+      template: () => glyph({ width: 13, height: 13 }, h('rect', { x: 2.2, y: 2.5, width: 11.6, height: 11, rx: 1.8 }), h('path', { d: 'M2.2 6h11.6M6.5 6v7.5' })),
     };
+
+    const WF_FALLBACK_SETTINGS = { modules: { workflows: true } };
+    const WF_NO_PINS = { getSnapshot: () => WF_EMPTY, subscribe: () => () => {}, has: () => false, toggle() {} };
+    const wfSettingsStore = bridge.visorSettingsStore || { getSnapshot: () => WF_FALLBACK_SETTINGS, subscribe: () => () => {} };
+    const wfPins = bridge.wfPinsStore || WF_NO_PINS;
 
     const CARD_GLYPH = {
       chevron: (props) => glyph(props, h('path', { d: 'M4 6l4 4 4-4' })),
@@ -3901,27 +4333,75 @@
     }
 
     // ---- Detail / MetaEditor / RunsSection -----------------------------------------
-    function ScriptBlock({ script, path, onCopyPath }) {
+    function ScriptBlock({ script, path, onCopyPath, onSaveScript }) {
       const [copyState, setCopyState] = useState('idle');
+      const [editing, setEditing] = useState(false);
+      const [draft, setDraft] = useState('');
+      const [saving, setSaving] = useState(false);
+      const [saveErr, setSaveErr] = useState('');
       const alive = useRef(true);
       const timer = useRef(null);
       useEffect(() => () => { alive.current = false; if (timer.current) clearTimeout(timer.current); }, []);
-      const lines = typeof script === 'string' ? script.replace(/\n$/, '').split('\n').length : 0;
+      useEffect(() => { setEditing(false); setSaveErr(''); }, [path]);
+      const sourceText = typeof script === 'string' ? script : '';
+      const lines = sourceText ? sourceText.replace(/\n$/, '').split('\n').length : 0;
+      const dirty = editing && draft !== sourceText;
       const copy = async () => {
-        const ok = await wfCopyText(script);
+        const ok = await wfCopyText(sourceText);
         if (!alive.current) return;
         setCopyState(ok ? 'done' : 'fail');
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => { if (alive.current) setCopyState('idle'); }, 2000);
+      };
+      const startEdit = () => {
+        setDraft(sourceText);
+        setSaveErr('');
+        setEditing(true);
+      };
+      const submitEdit = async () => {
+        if (!onSaveScript || saving) return;
+        setSaving(true);
+        setSaveErr('');
+        try {
+          await onSaveScript(draft);
+          if (!alive.current) return;
+          setEditing(false);
+        } catch (error) {
+          if (alive.current) setSaveErr(wt('detail.script.saveFailed', { message: wfErrorText(error, wt) }));
+        } finally {
+          if (alive.current) setSaving(false);
+        }
       };
       const label = copyState === 'done' ? wt('detail.copied') : copyState === 'fail' ? wt('detail.copyFailed') : wt('detail.copy');
       return h('div', { className: 'dwf-script' },
         h('div', { className: 'dwf-scriptBar' },
           h('span', null, wt('detail.script'), lines ? ' \u00b7 ' + wt('detail.script.lines', { count: lines }) : ''),
           h('span', { className: 'dwf-scriptTools' },
+            onSaveScript && !editing ? h(Button, { size: 'sm', variant: 'ghost', onClick: startEdit, icon: Glyph.pencil() }, wt('detail.script.edit')) : null,
             h(Button, { size: 'sm', variant: 'ghost', onClick: copy, 'aria-label': wt('detail.copy'), title: wt('detail.copy'), icon: copyState === 'done' ? Glyph.check() : Glyph.copy() }, label),
             onCopyPath && path ? h(Button, { size: 'sm', variant: 'ghost', onClick: onCopyPath, 'aria-label': wt('detail.copyPath'), title: path }, wt('detail.copyPath')) : null)),
-        h('pre', { tabIndex: 0, 'aria-label': wt('detail.script') }, h('code', null, typeof script === 'string' ? script : '')));
+        editing
+          ? h('div', { className: 'dwf-scriptEdit' },
+            saveErr ? h('div', { className: 'dwf-scriptErr', role: 'alert' }, saveErr) : null,
+            h('textarea', {
+              className: 'dwf-scriptArea',
+              value: draft,
+              spellCheck: false,
+              'aria-label': wt('detail.script'),
+              onChange: (event) => setDraft(event.target.value),
+              onKeyDown: (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+                  event.preventDefault();
+                  void submitEdit();
+                }
+              },
+            }),
+            h('div', { className: 'dwf-scriptFoot' },
+              h('span', { className: dirty ? 'dwf-scriptDirty' : 'dwf-optional' }, dirty ? wt('detail.script.dirty') : wt('detail.script.editHint')),
+              h('span', { className: 'dwf-scriptTools' },
+                h(Button, { size: 'sm', variant: 'ghost', disabled: saving, onClick: () => { setEditing(false); setSaveErr(''); } }, wt('detail.script.cancel')),
+                h(Button, { size: 'sm', variant: 'primary', busy: saving, disabled: !dirty, onClick: submitEdit }, wt('detail.script.save')))))
+          : h('pre', { tabIndex: 0, 'aria-label': wt('detail.script') }, h('code', null, sourceText)));
     }
 
     function displayDefault(value) {
@@ -4129,6 +4609,54 @@
 
     function RunsSection({ locale, runs, canOpen, onOpen, onRerun, onRevise, now, onSelect, openId }) {
       const items = (runs.data && Array.isArray(runs.data.items)) ? runs.data.items : WF_EMPTY;
+      const [compareIds, setCompareIds] = useState([]);
+      const toggleCompare = (id) => {
+        setCompareIds((prev) => {
+          if (prev.includes(id)) return prev.filter((x) => x !== id);
+          if (prev.length >= 2) return [prev[1], id];
+          return [...prev, id];
+        });
+      };
+      const lastOkRun = useMemo(() => items.find((r) => r && r.status === 'completed') || null, [items]);
+      const cmpPair = compareIds.length === 2
+        ? [items.find((r) => r.id === compareIds[0]), items.find((r) => r.id === compareIds[1])].filter(Boolean)
+        : [];
+      let compareBox = null;
+      if (cmpPair.length === 2) {
+        const [a, b] = cmpPair;
+        const durOf = (r) => (r.startedAt && r.endedAt ? cardSpan(Date.parse(r.endedAt) - Date.parse(r.startedAt)) : '\u2014');
+        const argDiffs = diffRunArgs(a.args, b.args);
+        compareBox = h('div', { className: 'dwf-cmp', role: 'region', 'aria-label': wt('runs.compareTitle') },
+          h('div', { className: 'dwf-cmpHead' },
+            h('span', null, wt('runs.compareTitle')),
+            h(Button, { size: 'sm', variant: 'ghost', onClick: () => setCompareIds([]) }, wt('runs.compareClear'))),
+          h('table', { className: 'dwf-cmpTable' },
+            h('thead', null, h('tr', null,
+              h('th', null, wt('runs.compareField')),
+              h('th', null, a.startedAt ? wfStamp(a.startedAt, locale) : a.id),
+              h('th', null, b.startedAt ? wfStamp(b.startedAt, locale) : b.id))),
+            h('tbody', null,
+              h('tr', { className: a.status !== b.status ? 'dwf-cmpDiff' : undefined },
+                h('td', null, wt('runs.status')),
+                h('td', null, h(StatusBadge, { status: a.status })),
+                h('td', null, h(StatusBadge, { status: b.status }))),
+              h('tr', { className: durOf(a) !== durOf(b) ? 'dwf-cmpDiff' : undefined },
+                h('td', null, wt('runs.compareDuration')),
+                h('td', { className: 'dwf-cmpCell' }, durOf(a)),
+                h('td', { className: 'dwf-cmpCell' }, durOf(b))),
+              argDiffs.length === 0
+                ? h('tr', null, h('td', null, wt('runs.args')), h('td', { colSpan: 2, className: 'dwf-optional' }, wt('runs.compareNoDiff')))
+                : argDiffs.map((d) => h('tr', { key: d.key, className: 'dwf-cmpDiff' },
+                  h('td', { className: 'dwf-cmpCell' }, d.key),
+                  h('td', { className: 'dwf-cmpCell' }, d.before),
+                  h('td', { className: 'dwf-cmpCell' }, d.after))),
+              (a.summary || b.summary)
+                ? h('tr', null,
+                  h('td', null, wt('runs.compareSummary')),
+                  h('td', { className: 'dwf-cmpCell' }, String(a.summary || '\u2014').slice(0, 120)),
+                  h('td', { className: 'dwf-cmpCell' }, String(b.summary || '\u2014').slice(0, 120)))
+                : null)));
+      }
       let body;
       if (runs.status === 'loading' || runs.status === 'idle') {
         body = h('div', { className: 'dwf-inlineState', role: 'status' }, h('span', { className: 'dwf-spinner', 'aria-hidden': true }), wt('runs.loading'));
@@ -4146,18 +4674,29 @@
             const argsText = wfCompactJson(run.args) || wt('runs.noArgs');
             const open = Boolean(onSelect);
             const dur = run.startedAt && run.endedAt ? cardSpan(Date.parse(run.endedAt) - Date.parse(run.startedAt)) : '';
+            const checked = compareIds.includes(run.id);
+            const canDiffOk = lastOkRun && run.id !== lastOkRun.id && run.status === 'failed';
             return h('tr', {
               key: run.id,
               className: wfCls(open && 'dwf-runRow', open && openId === run.id && 'dwf-runRow--open'),
-              onClick: open ? (event) => { if (!event.target.closest('button:not(.dwf-runLink)')) onSelect(run, event.target.closest('.dwf-runLink') || event.currentTarget); } : undefined,
+              onClick: open ? (event) => { if (!event.target.closest('button:not(.dwf-runLink),input')) onSelect(run, event.target.closest('.dwf-runLink') || event.currentTarget); } : undefined,
             },
-              h('td', null, open
-                ? h('button', { type: 'button', className: 'dwf-runLink', 'aria-label': wt('runs.openTimeline'), 'aria-pressed': openId === run.id },
-                  h('time', { className: 'dwf-runTime', dateTime: run.startedAt || undefined }, started || wt('time.unknown')),
-                  started ? h('span', { className: 'dwf-runRelative' }, wfRelative(run.startedAt, locale, wt, now)) : null)
-                : h('time', { className: 'dwf-runTime', dateTime: run.startedAt || undefined },
-                  started || wt('time.unknown'),
-                  started ? h('span', { className: 'dwf-runRelative' }, wfRelative(run.startedAt, locale, wt, now)) : null)),
+              h('td', null,
+                h('span', { style: { display: 'inline-flex', alignItems: 'center' } },
+                  items.length >= 2 ? h('input', {
+                    type: 'checkbox',
+                    className: 'dwf-cmpCheck',
+                    checked,
+                    'aria-label': wt('runs.compare'),
+                    onChange: () => toggleCompare(run.id),
+                  }) : null,
+                  open
+                    ? h('button', { type: 'button', className: 'dwf-runLink', 'aria-label': wt('runs.openTimeline'), 'aria-pressed': openId === run.id },
+                      h('time', { className: 'dwf-runTime', dateTime: run.startedAt || undefined }, started || wt('time.unknown')),
+                      started ? h('span', { className: 'dwf-runRelative' }, wfRelative(run.startedAt, locale, wt, now)) : null)
+                    : h('time', { className: 'dwf-runTime', dateTime: run.startedAt || undefined },
+                      started || wt('time.unknown'),
+                      started ? h('span', { className: 'dwf-runRelative' }, wfRelative(run.startedAt, locale, wt, now)) : null))),
               h('td', null,
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' } },
                   h(StatusBadge, { status: run.status }),
@@ -4166,7 +4705,8 @@
               h('td', null, h('code', { className: 'dwf-code dwf-args', title: argsText }, argsText), run.summary ? h(RunSummary, { text: String(run.summary) }) : null),
               h('td', null, h('span', { className: 'dwf-runActions' },
                 h(Button, { size: 'sm', variant: 'ghost', icon: Glyph.play(), disabled: !onRerun, title: wt('runs.rerunFor'), onClick: (event) => onRerun(run, event.currentTarget) }, wt('action.rerun')),
-                h(Button, { size: 'sm', variant: 'ghost', disabled: !onRevise, title: wt('runs.reviseFor'), onClick: (event) => onRevise(run, event.currentTarget) }, wt('action.revise')))),
+                h(Button, { size: 'sm', variant: 'ghost', disabled: !onRevise, title: wt('runs.reviseFor'), onClick: (event) => onRevise(run, event.currentTarget) }, wt('action.revise')),
+                canDiffOk ? h(Button, { size: 'sm', variant: 'ghost', onClick: () => setCompareIds([lastOkRun.id, run.id]) }, wt('runs.compareWithOk')) : null)),
               h('td', null, canOpen && run.sessionId
                 ? h(Button, { size: 'sm', variant: 'ghost', icon: Glyph.open(), onClick: () => onOpen(run) }, wt('runs.open'))
                 : h('code', { className: 'dwf-code', title: wt('runs.unavailable') }, run.sessionId || wt('args.none'))));
@@ -4175,13 +4715,14 @@
       return h('section', { className: 'dwf-section', 'aria-label': wt('runs.label'), 'aria-busy': runs.status === 'refreshing' || undefined },
         h('h3', { className: 'dwf-sectionTitle' }, wt('runs.title'), runs.data ? h('span', { className: 'dwf-count' }, String(items.length)) : null),
         runs.error && runs.data ? h(ErrorBox, { title: wt('runs.error'), error: runs.error, onRetry: runs.retry, compact: true }) : null,
+        compareBox,
         body);
     }
 
     function DetailPane({
       locale, selected, detail, runs, canOpen, onOpenRun, onSelectRun, openRunId, onClose,
       onRun, onRerun, onRevise, onEdit, editing, metaBusy, metaFailure, metaWarnings, metaEpoch,
-      onMetaSubmit, onMetaDiscard, onCopyPath, onExport, onPromote, onPromoteAi, onMoveToProject, onDelete,
+      onMetaSubmit, onMetaDiscard, onCopyPath, onExport, onSchedule, onSaveScript, onPromote, onPromoteAi, onMoveToProject, onDelete,
       promoteBusy, actionError, now, onKeyDown,
     }) {
       const panelRef = useRef(null);
@@ -4215,6 +4756,7 @@
             h(Button, { icon: Glyph.pencil(), disabled: editing, onClick: onRevise }, wt('action.revise')),
             h(Button, { icon: Glyph.copy(), onClick: onCopyPath }, wt('detail.copyPath')),
             item.script ? h(Button, { icon: Glyph.download(), onClick: onExport }, wt('hub.export')) : null,
+            item.valid ? h(Button, { icon: Glyph.clock(), onClick: onSchedule }, wt('hub.schedule')) : null,
             wfScopeOf(item) === 'project' ? h(Button, { busy: promoteBusy, icon: Glyph.up(), disabled: !item.valid, onClick: onPromote }, wt('action.promote')) : null,
             wfScopeOf(item) === 'project' ? h(Button, { busy: promoteBusy, disabled: !item.valid, onClick: onPromoteAi }, wt('hub.promoteAi')) : null,
             wfScopeOf(item) === 'global' ? h(Button, { disabled: !item.valid, onClick: onMoveToProject }, wt('hub.moveToProject')) : null,
@@ -4252,7 +4794,7 @@
                   item.warnings.map((warning, index) => h('p', { key: index }, warning)))) : null,
               h('div', { key: 'script', className: 'dwf-section' },
                 h('h3', { className: 'dwf-sectionTitle' }, wt('detail.script')),
-                h(ScriptBlock, { script: item.script, path: item.path, onCopyPath }),
+                h(ScriptBlock, { script: item.script, path: item.path, onCopyPath, onSaveScript: item.valid ? onSaveScript : null }),
                 h('p', { className: 'dwf-scriptHint' }, wt('detail.script.hint'))))
             : h(RunsSection, { key: 'runs', locale, runs, canOpen, onOpen: onOpenRun, onRerun: editing ? null : onRerun, onRevise: editing ? null : onRevise, onSelect: onSelectRun, openId: openRunId, now }),
         ];
@@ -4901,6 +5443,25 @@
                 record && record.workflowScope ? h(ScopeTag, { scope: wfScopeOf({ scope: record.workflowScope }) }) : null),
               h('div', { className: 'dwf-drawer-actions' },
                 isRunning && runId ? h(Button, { size: 'sm', variant: 'danger', busy: stopping, onClick: handleStop }, CARD_GLYPH.stop({ width: 10, height: 10 }), wt('hub.stopRun')) : null,
+                liveData ? h('span', { className: 'dwf-exportGroup' },
+                  h(Button, {
+                    size: 'sm',
+                    variant: 'ghost',
+                    icon: Glyph.download(),
+                    onClick: () => {
+                      const md = formatTimelineMarkdown(mergedRun, liveData);
+                      wfDownloadText((mergedRun.name || 'workflow') + '-' + (runId || 'run') + '.md', md, 'text/markdown;charset=utf-8');
+                      toastStore.show(wt('timeline.exported', { format: 'MD' }), 'success');
+                    },
+                  }, wt('timeline.exportMd')),
+                  h(Button, {
+                    size: 'sm',
+                    variant: 'ghost',
+                    onClick: () => {
+                      wfDownloadText((mergedRun.name || 'workflow') + '-' + (runId || 'run') + '.json', JSON.stringify({ run: mergedRun, timeline: liveData }, null, 2), 'application/json;charset=utf-8');
+                      toastStore.show(wt('timeline.exported', { format: 'JSON' }), 'success');
+                    },
+                  }, wt('timeline.exportJson'))) : null,
                 !isRunning && savedWf ? h(Button, { size: 'sm', icon: Glyph.play(), onClick: () => setDialog('run') }, wt('card.rerun')) : null,
                 !isRunning ? h(WorkflowRunSaveControls, {
                   runId,
@@ -5592,6 +6153,13 @@
       const figure = useMemo(() => cardFigures(run, Boolean(live)), [run, live]);
       const aggregatedTokens = useMemo(() => (settled ? aggregateRunTokens(run, sessionsSnap) : null), [settled, run, sessionsSnap]);
       const tokenFigure = aggregatedTokens !== null ? formatCompactTokens(aggregatedTokens) : '';
+      const aggregatedCost = useMemo(() => {
+        if (!settled || typeof bridge.estimateCost !== 'function') return null;
+        const parentSel = sessionsSnap && sessionsSnap.projectionsBySession && sessionsSnap.projectionsBySession[sessionId] && sessionsSnap.projectionsBySession[sessionId].values && sessionsSnap.projectionsBySession[sessionId].values.modelSelection;
+        const fallbackModel = (parentSel && parentSel.lastUsed && parentSel.lastUsed.model) || (parentSel && parentSel.next && parentSel.next.model) || null;
+        return aggregateRunCost(run, sessionsSnap, bridge.estimateCost, fallbackModel);
+      }, [settled, run, sessionsSnap, sessionId]);
+      const costFigure = aggregatedCost !== null && aggregatedCost > 0 && typeof bridge.formatMoney === 'function' ? '\u2248 ' + bridge.formatMoney(aggregatedCost) : '';
 
       const [unfolded, setUnfolded] = useState(() => new Set());
       const onUnfold = useCallback((key) => setUnfolded((prev) => { const next = new Set(prev); next.add(key); return next; }), []);
@@ -5643,6 +6211,7 @@
       const metricItems = [
         ['card.run.duration', figure.duration],
         ...(tokenFigure ? [['card.figure.tokens', tokenFigure]] : []),
+        ...(costFigure ? [['card.figure.cost', costFigure]] : []),
         ['card.figure.agents', figure.agents],
         ['card.figure.phases', figure.phases],
       ];
@@ -5815,7 +6384,7 @@
     }
 
     // ---- Hub Controller & ZCode Grouped Card UI (Feature E) ------------------------
-    const WF_FILTERS = [['all', 'filter.all'], ['project', 'filter.project'], ['global', 'filter.global']];
+    const WF_FILTERS = [['all', 'filter.all'], ['project', 'filter.project'], ['global', 'filter.global'], ['pinned', 'filter.pinned'], ['invalid', 'filter.invalid']];
 
     function matchLatestRun(runsList, item) {
       if (!Array.isArray(runsList) || !item) return null;
@@ -5840,7 +6409,7 @@
         wt('hub.lastRun', { status: wt(WF_STATUS_KEY[status] || 'status.unknown'), time: rel }));
     }
 
-    function CardMenu({ item, onViewDetails, onRevise, onCopyPath, onPromote, onPromoteAi, onMoveToProject, onExport, onDelete }) {
+    function CardMenu({ item, onViewDetails, onRevise, onCopyPath, onPromote, onPromoteAi, onMoveToProject, onExport, onSchedule, onDelete }) {
       const [open, setOpen] = useState(false);
       const [pos, setPos] = useState({ top: 0, left: 0 });
       const btnRef = useRef(null);
@@ -5900,6 +6469,7 @@
               h('button', { type: 'button', role: 'menuitem', className: 'dwf-menuItem', onClick: () => runAndClose(onRevise, btnRef.current) }, Glyph.pencil(), wt('action.revise')),
               h('button', { type: 'button', role: 'menuitem', className: 'dwf-menuItem', onClick: () => runAndClose(onCopyPath) }, Glyph.copy(), wt('detail.copyPath')),
               h('button', { type: 'button', role: 'menuitem', className: 'dwf-menuItem', onClick: () => runAndClose(onExport) }, Glyph.download(), wt('hub.export')),
+              item.valid !== false && onSchedule ? h('button', { type: 'button', role: 'menuitem', className: 'dwf-menuItem', onClick: () => runAndClose(onSchedule) }, Glyph.clock(), wt('hub.schedule')) : null,
               h('div', { className: 'dwf-menuSep', role: 'separator' }),
               scope === 'project'
                 ? h(React.Fragment, null,
@@ -5970,14 +6540,29 @@
 
       const items = list.data && Array.isArray(list.data.items) ? list.data.items : WF_EMPTY;
       const allRunItems = allRuns.data && Array.isArray(allRuns.data.items) ? allRuns.data.items : WF_EMPTY;
+      const pinList = useSyncExternalStore(wfPins.subscribe, wfPins.getSnapshot);
+      const pinKeyOf = useCallback((item) => wfScopeOf(item) + ':' + item.name, []);
+      const isPinned = useCallback((item) => pinList.includes(pinKeyOf(item)), [pinList, pinKeyOf]);
+      const togglePin = useCallback((item) => wfPins.toggle(pinKeyOf(item)), [pinKeyOf]);
       const rows = useMemo(() => {
         const needle = query.trim().toLowerCase();
-        return items.filter((item) => (filter === 'all' || wfScopeOf(item) === filter)
-          && (needle === ''
+        const filtered = items.filter((item) => {
+          const scope = wfScopeOf(item);
+          const matchFilter = filter === 'all'
+            || (filter === 'pinned' ? pinList.includes(scope + ':' + item.name)
+              : filter === 'invalid' ? item.valid === false
+                : scope === filter);
+          return matchFilter && (needle === ''
             || String(item.name || '').toLowerCase().includes(needle)
             || String(item.description || '').toLowerCase().includes(needle)
-            || String(item.whenToUse || '').toLowerCase().includes(needle)));
-      }, [items, filter, query]);
+            || String(item.whenToUse || '').toLowerCase().includes(needle));
+        });
+        return filtered.slice().sort((a, b) => {
+          const pa = pinList.includes(wfScopeOf(a) + ':' + a.name) ? 0 : 1;
+          const pb = pinList.includes(wfScopeOf(b) + ':' + b.name) ? 0 : 1;
+          return pa - pb;
+        });
+      }, [items, filter, query, pinList]);
 
       useEffect(() => {
         if (selected && list.status === 'ready' && !items.some((item) => wfSameItem(item, selected))) setSelected(null);
@@ -6299,6 +6884,29 @@
         }
       };
 
+      const scheduleWorkflow = async (item) => {
+        if (!item) return;
+        const cmd = '/workflow ' + item.name;
+        await wfCopyText(cmd);
+        notify('success', wt('hub.schedule.copied', { cmd }));
+      };
+
+      const installTemplate = async (tpl) => {
+        if (!tpl || !cwd) return;
+        const targetScope = filter === 'global' ? 'global' : 'project';
+        await runImportPayload({ filename: tpl.name + '.dwf.js', name: tpl.name, content: tpl.content, scope: targetScope, cwd });
+        if (mounted.current) notify('success', wt('hub.templates.installed', { name: tpl.name }));
+      };
+
+      const handleSaveScript = async (content) => {
+        if (!selected || !cwd) return;
+        await wfApi.updateScript(cwd, selected.name, selected.scope, content);
+        if (!mounted.current) return;
+        notify('success', wt('detail.script.saved'));
+        detail.retry();
+        list.retry();
+      };
+
       const newWorkflow = (event) => setDialog({ type: 'create', trigger: event ? event.currentTarget : null });
       const selectedItem = selected && detail.data ? detail.data : null;
 
@@ -6309,6 +6917,7 @@
         select, openRun, closeRun, closeDetail, onPageKeyDown, newWorkflow, refreshAll, onImportFileChange, runImportPayload,
         triggerRunForItem, handleRunSubmit, handleCreateSubmit, handleDelete, handlePromote, handleMoveToProject, handleOpenRun,
         metaEditing, metaBusy, metaFailure, metaWarnings, metaEpoch, toggleMetaEdit, discardMeta, handleMetaSubmit, copyPath, exportWorkflow,
+        isPinned, togglePin, scheduleWorkflow, installTemplate, handleSaveScript,
         rerun, rerunLatest, revise, handleReviseSubmit,
         canOpen: canOpenAnySession(), selectedItem,
       };
@@ -6346,6 +6955,20 @@
         h('div', { className: 'dwf-toolbarTools' },
           h('span', { className: 'dwf-count' }, wt('hub.count', { count: c.rows.length })),
           h(Button, { size: 'sm', variant: 'ghost', icon: Glyph.refresh(), busy: refreshing, onClick: c.refreshAll }, wt('hub.refresh')),
+          h(Button, {
+            size: 'sm',
+            variant: 'ghost',
+            icon: Glyph.template(),
+            disabled: c.cwd === null,
+            onClick: (event) => c.setDialog({ type: 'templates', trigger: event.currentTarget }),
+          }, wt('hub.templates')),
+          typeof bridge.openVisorSettings === 'function' ? h(Button, {
+            size: 'icon',
+            variant: 'ghost',
+            'aria-label': wt('hub.settings'),
+            title: wt('hub.settings'),
+            onClick: () => bridge.openVisorSettings(),
+          }, typeof bridge.settingsIcon === 'function' ? bridge.settingsIcon() : Glyph.more()) : null,
           h(Button, {
             size: 'sm',
             variant: 'outline',
@@ -6406,6 +7029,14 @@
               h('span', { className: 'dwf-hub-cardName', title: item.name }, item.name),
               h('span', { className: 'dwf-hub-cardArrow', 'aria-hidden': true }, Glyph.open({ width: 12, height: 12 }))),
             h(ScopeTag, { scope }),
+            h('button', {
+              type: 'button',
+              className: 'dwf-pinBtn',
+              'aria-pressed': c.isPinned(item),
+              'aria-label': wt(c.isPinned(item) ? 'hub.unpin' : 'hub.pin'),
+              title: wt(c.isPinned(item) ? 'hub.unpin' : 'hub.pin'),
+              onClick: (event) => { event.stopPropagation(); c.togglePin(item); },
+            }, Glyph.star(c.isPinned(item))),
             invalid ? Tag({ kind: 'invalid', label: wt('list.invalid') }) : null),
           h('p', { className: wfCls('dwf-hub-cardDesc', invalid && 'dwf-hub-cardDesc--error'), title: summary }, summary),
           argNames.length > 0
@@ -6433,6 +7064,7 @@
                 onPromoteAi: () => c.handlePromote(item, 'ai'),
                 onMoveToProject: (trigger) => c.setDialog({ type: 'move', workflow: item, trigger }),
                 onExport: () => c.exportWorkflow(item),
+                onSchedule: () => c.scheduleWorkflow(item),
                 onDelete: (trigger) => c.setDialog({ type: 'delete', workflow: item, trigger }),
               })))));
     }
@@ -6487,13 +7119,23 @@
       const empty = items.length === 0;
       const searched = query.trim();
       if (!empty && c.filter !== 'project' && !searched) return null; // empty global group CTA renders in GroupedWorkflowCards
-      return State({
-        icon: h(Blank, { size: 32 }),
-        title: wt('list.empty.title'),
-        children: empty ? [h('p', { key: 'chat' }, wt('list.empty.chat')), h('p', { key: 'page' }, wt('list.empty.page'))]
-          : h('p', null, wt(searched ? 'list.empty.search' : 'list.empty.filter', searched ? { query: searched } : undefined)),
-        action: empty ? h(Button, { variant: 'outline', icon: Glyph.plus(), onClick: c.newWorkflow }, wt('create.new')) : null,
-      });
+      return h('div', null,
+        State({
+          icon: h(Blank, { size: 32 }),
+          title: wt('list.empty.title'),
+          children: empty ? [h('p', { key: 'chat' }, wt('list.empty.chat')), h('p', { key: 'page' }, wt('list.empty.page'))]
+            : h('p', null, wt(searched ? 'list.empty.search' : 'list.empty.filter', searched ? { query: searched } : undefined)),
+          action: empty ? h(Button, { variant: 'outline', icon: Glyph.plus(), onClick: c.newWorkflow }, wt('create.new')) : null,
+        }),
+        empty && cwd !== null ? h('section', { className: 'dwf-tplStrip', 'aria-label': wt('hub.templates.title') },
+          h('p', { className: 'dwf-tplHead' }, wt('hub.templates.emptyLabel')),
+          h('div', { className: 'dwf-tplGrid' }, WF_TEMPLATES.map((tpl) => {
+            const isZh = String(c.locale || '').toLowerCase().startsWith('zh');
+            return h('div', { key: tpl.name, className: 'dwf-tplCard' },
+              h('span', { className: 'dwf-tplName' }, isZh ? tpl.titleZh : tpl.titleEn),
+              h('p', { className: 'dwf-tplDesc' }, isZh ? tpl.descZh : tpl.descEn),
+              h(Button, { size: 'sm', variant: 'outline', busy: c.importBusy, onClick: () => c.installTemplate(tpl) }, wt('hub.templates.use')));
+          }))) : null);
     }
 
     function WorkflowsBody({ c }) {
@@ -6519,6 +7161,8 @@
         onMetaSubmit: c.handleMetaSubmit, onMetaDiscard: c.discardMeta,
         onCopyPath: () => c.copyPath(c.selectedItem),
         onExport: () => c.exportWorkflow(c.selectedItem),
+        onSchedule: () => c.scheduleWorkflow(c.selectedItem),
+        onSaveScript: (content) => c.handleSaveScript(content),
         onPromote: () => c.handlePromote(c.selectedItem, 'copy'),
         onPromoteAi: () => c.handlePromote(c.selectedItem, 'ai'),
         onMoveToProject: (event) => c.setDialog({ type: 'move', workflow: c.selectedItem, trigger: event.currentTarget }),
@@ -6573,6 +7217,20 @@
           onClose: () => { if (!c.importBusy) c.setDialog(null); },
           returnFocusTo,
         });
+      }
+      if (dialog.type === 'templates') {
+        const isZh = String(c.locale || '').toLowerCase().startsWith('zh');
+        return h(Dialog, {
+          title: wt('hub.templates.title'),
+          intro: wt('hub.templates.intro'),
+          onClose: () => c.setDialog(null),
+          returnFocusTo,
+          footer: h(Button, { onClick: () => c.setDialog(null) }, wt('card.close')),
+        }, h('div', { className: 'dwf-tplList' }, WF_TEMPLATES.map((tpl) => h('div', { key: tpl.name, className: 'dwf-tplRow' },
+          h('div', { className: 'dwf-tplMeta' },
+            h('span', { className: 'dwf-tplName' }, isZh ? tpl.titleZh : tpl.titleEn),
+            h('span', { className: 'dwf-tplDesc' }, isZh ? tpl.descZh : tpl.descEn)),
+          h(Button, { size: 'sm', variant: 'primary', busy: c.importBusy, onClick: () => c.installTemplate(tpl) }, wt('hub.templates.use'))))));
       }
       return null;
     }
@@ -6740,9 +7398,11 @@
     }
 
     function SchedulesIntegrator(props) {
+      const wfSettings = useSyncExternalStore(wfSettingsStore.subscribe, wfSettingsStore.getSnapshot);
+      const wfEnabled = wfSettings.modules.workflows !== false;
       const useMaybe = (hook, selector) => (typeof hook === 'function' ? hook(selector) : undefined);
       const activePanel = useMaybe(props.usePanelInfo, (info) => (info ? info.activePanelId : null));
-      const active = activePanel === SCHEDULES_PANEL;
+      const active = wfEnabled && activePanel === SCHEDULES_PANEL;
       const [tab, setTab] = useState('automations');
       const [anchors, setAnchors] = useState(null);
       const modeRef = useRef('idle');
@@ -7004,12 +7664,14 @@
 
     const NO_MODE = { getSnapshot: () => 'idle', subscribe: () => () => {} };
     function SidebarLabel(props) {
+      const wfSettings = useSyncExternalStore(wfSettingsStore.subscribe, wfSettingsStore.getSnapshot);
+      const wfEnabled = wfSettings.modules.workflows !== false;
       const label = wt('sidebar.title');
       const [slot, setSlot] = useState(null);
       const integration = useRef(null);
       const reported = useRef('');
       const modeSource = props.integratorMode || NO_MODE;
-      const standalone = useSyncExternalStore(modeSource.subscribe, modeSource.getSnapshot) === 'standalone';
+      const standalone = !wfEnabled || useSyncExternalStore(modeSource.subscribe, modeSource.getSnapshot) === 'standalone';
       const latest = useRef({});
       latest.current = {
         label,
@@ -8181,6 +8843,13 @@
       const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
       const ICON = {
+        /** 设置齿轮（Visor 设置弹窗入口）。 */
+        settings() {
+          return svg({ ...STROKE }, [
+            h('circle', { key: 'c', cx: 8, cy: 8, r: 2.3 }),
+            h('path', { key: 'p', d: 'M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.9.9M11.2 11.2l.9.9M12.1 3.9l-.9.9M4.8 11.2l-.9.9' }),
+          ]);
+        },
         /** 清单（待办胶囊图标）。 */
         checks() {
           return svg({ ...STROKE }, [
@@ -8854,8 +9523,370 @@
         }
       }
 
-      function AgentRow({ agent, now, onOpen, onStop, model, t }) {
+      // ------------------------------------------------------------------
+      // Visor 轻量设置、置顶记忆与跨标签页同步
+      // ------------------------------------------------------------------
+      const VISOR_SETTINGS_KEY = PLUGIN_ID + ':settings:v1';
+      const WF_PINS_KEY = PLUGIN_ID + ':wf-pins:v1';
+      const VISOR_MOD_KEYS = ['hud', 'modelPicker', 'quotaRing', 'capsules', 'permissionTint', 'workflows'];
+      const DEFAULT_VISOR_SETTINGS = Object.freeze({
+        modules: Object.freeze({
+          hud: true,
+          modelPicker: true,
+          quotaRing: true,
+          capsules: true,
+          permissionTint: true,
+          workflows: true,
+        }),
+        currency: 'CNY',
+        usdCny: 7.2,
+        customPrices: '',
+        rollingWindow: 20,
+        tpsUltra: 300,
+        ctxWarn: 50,
+        ctxDanger: 70,
+        cacheGood: 95,
+        cacheWarn: 85,
+        reduceMotion: false,
+      });
+
+      function clampNum(value, min, max, fallback) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function normalizeVisorSettings(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const rawMods = src.modules && typeof src.modules === 'object' ? src.modules : {};
+        const modules = {};
+        for (const key of VISOR_MOD_KEYS) {
+          modules[key] = rawMods[key] !== false;
+        }
+        const ctxWarn = Math.round(clampNum(src.ctxWarn, 10, 95, DEFAULT_VISOR_SETTINGS.ctxWarn));
+        const ctxDanger = Math.max(ctxWarn + 1, Math.round(clampNum(src.ctxDanger, 15, 100, DEFAULT_VISOR_SETTINGS.ctxDanger)));
+        const cacheWarn = Math.round(clampNum(src.cacheWarn, 10, 99, DEFAULT_VISOR_SETTINGS.cacheWarn));
+        const cacheGood = Math.max(cacheWarn + 1, Math.round(clampNum(src.cacheGood, 50, 100, DEFAULT_VISOR_SETTINGS.cacheGood)));
+        return {
+          modules,
+          currency: src.currency === 'USD' ? 'USD' : 'CNY',
+          usdCny: Number(clampNum(src.usdCny, 0.1, 100, DEFAULT_VISOR_SETTINGS.usdCny).toFixed(4)),
+          customPrices: typeof src.customPrices === 'string' ? src.customPrices : '',
+          rollingWindow: Math.round(clampNum(src.rollingWindow, 5, 100, DEFAULT_VISOR_SETTINGS.rollingWindow)),
+          tpsUltra: Math.round(clampNum(src.tpsUltra, 100, 2000, DEFAULT_VISOR_SETTINGS.tpsUltra)),
+          ctxWarn,
+          ctxDanger: Math.min(100, ctxDanger),
+          cacheGood: Math.min(100, cacheGood),
+          cacheWarn,
+          reduceMotion: src.reduceMotion === true,
+        };
+      }
+
+      function applyReduceMotionAttr(on) {
+        try {
+          if (typeof document !== 'undefined' && document.body) {
+            if (on) document.body.setAttribute('data-dsc-reduce-motion', 'true');
+            else document.body.removeAttribute('data-dsc-reduce-motion');
+          }
+        } catch (error) { /* ignore */ }
+      }
+
+      function readStoredSettings() {
+        try {
+          const raw = window.localStorage.getItem(VISOR_SETTINGS_KEY);
+          if (!raw) return normalizeVisorSettings(DEFAULT_VISOR_SETTINGS);
+          return normalizeVisorSettings(JSON.parse(raw));
+        } catch (error) {
+          return normalizeVisorSettings(DEFAULT_VISOR_SETTINGS);
+        }
+      }
+
+      const visorSettingsStore = (() => {
+        let current = readStoredSettings();
+        const listeners = new Set();
+        const emit = () => {
+          applyReduceMotionAttr(current.reduceMotion);
+          listeners.forEach((fn) => { try { fn(); } catch (error) { /* ignore */ } });
+        };
+        return {
+          getSnapshot: () => current,
+          subscribe(listener) {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+          update(patch) {
+            const next = normalizeVisorSettings(typeof patch === 'function' ? patch(current) : { ...current, ...(patch || {}) });
+            current = next;
+            try { window.localStorage.setItem(VISOR_SETTINGS_KEY, JSON.stringify(next)); } catch (error) { /* ignore */ }
+            emit();
+            return next;
+          },
+          reset() {
+            return this.update(DEFAULT_VISOR_SETTINGS);
+          },
+          reloadFromStorage() {
+            current = readStoredSettings();
+            emit();
+          },
+        };
+      })();
+
+      function useVisorSettings() {
+        return useSyncExternalStore(visorSettingsStore.subscribe, visorSettingsStore.getSnapshot);
+      }
+
+      function readStoredPins() {
+        try {
+          const raw = window.localStorage.getItem(WF_PINS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list.filter((x) => typeof x === 'string' && x) : [];
+        } catch (error) {
+          return [];
+        }
+      }
+
+      const wfPinsStore = (() => {
+        let list = readStoredPins();
+        const listeners = new Set();
+        const emit = () => listeners.forEach((fn) => { try { fn(); } catch (error) { /* ignore */ } });
+        return {
+          getSnapshot: () => list,
+          subscribe(listener) {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+          has(key) {
+            return list.includes(key);
+          },
+          toggle(key) {
+            if (!key) return;
+            const latest = readStoredPins();
+            const set = new Set(latest);
+            if (set.has(key)) set.delete(key);
+            else set.add(key);
+            list = Array.from(set);
+            try { window.localStorage.setItem(WF_PINS_KEY, JSON.stringify(list)); } catch (error) { /* ignore */ }
+            emit();
+          },
+          reloadFromStorage() {
+            list = readStoredPins();
+            emit();
+          },
+        };
+      })();
+
+      const visorSettingsModalStore = (() => {
+        let open = false;
+        let lang = 'zh';
+        let tFn = null;
+        const listeners = new Set();
+        const emit = () => listeners.forEach((fn) => { try { fn(); } catch (error) { /* ignore */ } });
+        return {
+          getSnapshot: () => open,
+          meta: () => ({ lang, tFn }),
+          subscribe(listener) {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+          open(opts) {
+            if (opts && opts.lang) lang = opts.lang;
+            if (opts && opts.t) tFn = opts.t;
+            open = true;
+            emit();
+          },
+          close() {
+            if (!open) return;
+            open = false;
+            emit();
+          },
+        };
+      })();
+
+      function VisorSettingsModal({ open, onClose, t }) {
+        const settings = useVisorSettings();
+        useEffect(() => {
+          if (!open || typeof document === 'undefined') return undefined;
+          const onKey = (event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              onClose();
+            }
+          };
+          document.addEventListener('keydown', onKey, true);
+          return () => document.removeEventListener('keydown', onKey, true);
+        }, [open, onClose]);
+        if (!open || typeof document === 'undefined' || !document.body) return null;
+        const setField = (key, value) => visorSettingsStore.update((prev) => ({ ...prev, [key]: value }));
+        const toggleMod = (key) => visorSettingsStore.update((prev) => ({
+          ...prev,
+          modules: { ...prev.modules, [key]: !prev.modules[key] },
+        }));
+        const numInput = (key, value, min, max, step) => h('input', {
+          type: 'number',
+          className: 'dsc-settings-input',
+          value: String(value),
+          min,
+          max,
+          step: step || 1,
+          onChange: (event) => setField(key, event.target.value),
+        });
+        return ReactDOM.createPortal(
+          h(
+            'div',
+            {
+              className: 'dsc-settings-backdrop',
+              'data-window-drag-exclude': '',
+              onMouseDown: (event) => { if (event.target === event.currentTarget) onClose(); },
+            },
+            h(
+              'div',
+              { className: 'dsc-settings-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('settings.title'), 'data-dsc-settings': 'true' },
+              h(
+                'div',
+                { className: 'dsc-settings-head' },
+                h('span', null, t('settings.title')),
+                h('button', { type: 'button', className: 'dsc-tps-gear', 'aria-label': t('settings.close'), onClick: onClose }, '×'),
+              ),
+              h(
+                'div',
+                { className: 'dsc-settings-body' },
+                h(
+                  'section',
+                  { className: 'dsc-settings-sec' },
+                  h('h3', { className: 'dsc-settings-sec-title' }, t('settings.modules')),
+                  h(
+                    'div',
+                    { className: 'dsc-settings-mods' },
+                    VISOR_MOD_KEYS.map((key) => {
+                      const on = settings.modules[key] !== false;
+                      return h(
+                        'label',
+                        { key, className: 'dsc-settings-mod' },
+                        h('span', null, t('settings.mod.' + key)),
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            role: 'switch',
+                            className: 'dsc-switch',
+                            'aria-checked': on,
+                            onClick: () => toggleMod(key),
+                          },
+                          h('span', { className: 'dsc-switch-knob', 'aria-hidden': true }),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                h(
+                  'section',
+                  { className: 'dsc-settings-sec' },
+                  h('h3', { className: 'dsc-settings-sec-title' }, t('settings.billing')),
+                  h(
+                    'div',
+                    { className: 'dsc-settings-grid' },
+                    h(
+                      'label',
+                      { className: 'dsc-settings-field' },
+                      h('span', null, t('settings.currency')),
+                      h(
+                        'select',
+                        {
+                          className: 'dsc-settings-input',
+                          value: settings.currency,
+                          onChange: (event) => setField('currency', event.target.value),
+                        },
+                        h('option', { value: 'CNY' }, 'CNY (¥)'),
+                        h('option', { value: 'USD' }, 'USD ($)'),
+                      ),
+                    ),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.usdCny')), numInput('usdCny', settings.usdCny, 0.1, 100, 0.1)),
+                  ),
+                  h(
+                    'label',
+                    { className: 'dsc-settings-field' },
+                    h('span', null, t('settings.customPrices')),
+                    h('textarea', {
+                      className: 'dsc-settings-area',
+                      value: settings.customPrices,
+                      placeholder: t('settings.customPricesPh'),
+                      onChange: (event) => setField('customPrices', event.target.value),
+                    }),
+                  ),
+                ),
+                h(
+                  'section',
+                  { className: 'dsc-settings-sec' },
+                  h('h3', { className: 'dsc-settings-sec-title' }, t('settings.thresholds')),
+                  h(
+                    'div',
+                    { className: 'dsc-settings-grid' },
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.rollingWindow')), numInput('rollingWindow', settings.rollingWindow, 5, 100, 1)),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.tpsUltra')), numInput('tpsUltra', settings.tpsUltra, 100, 2000, 10)),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.ctxWarn')), numInput('ctxWarn', settings.ctxWarn, 10, 95, 1)),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.ctxDanger')), numInput('ctxDanger', settings.ctxDanger, 15, 100, 1)),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.cacheGood')), numInput('cacheGood', settings.cacheGood, 50, 100, 1)),
+                    h('label', { className: 'dsc-settings-field' }, h('span', null, t('settings.cacheWarn')), numInput('cacheWarn', settings.cacheWarn, 10, 99, 1)),
+                  ),
+                  h(
+                    'label',
+                    { className: 'dsc-settings-mod' },
+                    h('span', null, t('settings.reduceMotion')),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        role: 'switch',
+                        className: 'dsc-switch',
+                        'aria-checked': settings.reduceMotion,
+                        onClick: () => setField('reduceMotion', !settings.reduceMotion),
+                      },
+                      h('span', { className: 'dsc-switch-knob', 'aria-hidden': true }),
+                    ),
+                  ),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'dsc-settings-foot' },
+                h('button', { type: 'button', className: 'dsc-settings-btn', onClick: () => visorSettingsStore.reset() }, t('settings.reset')),
+                h('button', { type: 'button', className: 'dsc-settings-btn dsc-settings-btn--primary', onClick: onClose }, t('settings.done')),
+              ),
+            ),
+          ),
+          document.body,
+        );
+      }
+
+      async function copyTextQuiet(text) {
+        const value = String(text ?? '');
+        if (!value) return false;
+        try {
+          if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(value);
+            return true;
+          }
+        } catch (error) { /* fallback */ }
+        try {
+          const area = document.createElement('textarea');
+          area.value = value;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          return ok;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function AgentRow({ agent, now, onOpen, onStop, model, usageText, costText, errorSummary, t }) {
         const failedFlag = useTransientFlag(FEEDBACK_MS);
+        const copiedFlag = useTransientFlag(FEEDBACK_MS);
+        const [copied, setCopied] = copiedFlag;
         const [stopping, failed, reason, runStop] = useStopAction(
           async (id) => {
             const result = await onStop(id);
@@ -8866,9 +9897,10 @@
         );
         const canStop = agent.running && !agent.external && typeof onStop === 'function';
         const canOpen = !agent.external && !agent.anonymous && typeof onOpen === 'function';
+        const canCopyError = !canStop && agent.state === 'failed' && Boolean(errorSummary);
         const elapsed = elapsedOf(agent.timing, agent.running, now);
         const detail = agent.title && agent.title !== agent.label ? agent.title : undefined;
-        const sub = [detail, modeLabel(agent, t), stateLabel(agent, t), elapsed === undefined ? null : formatDuration(elapsed, t)].filter(Boolean).join(' · ');
+        const sub = [detail, modeLabel(agent, t), stateLabel(agent, t), elapsed === undefined ? null : formatDuration(elapsed, t), usageText, costText].filter(Boolean).join(' · ');
         // 停止失败：副标题换成带原因的一行（原因取不到时退回不带原因的说法），title 放完整原因。
         const note = failed ? (reason ? t('agent.stopFailedReason', { reason }) : t('agent.stopFailed')) : sub;
         return h(
@@ -8876,13 +9908,29 @@
           { className: cls('dsc-item', canOpen && 'dsc-item--clickable'), 'data-state': agent.state },
           canOpen ? h('button', { key: 'hit', type: 'button', className: 'dsc-item-hit', 'aria-label': t('agent.openFor', { name: agent.label }), onClick: () => onOpen(agent) }) : null,
           h('span', { key: 'face', className: 'dsc-glyph' }, h(Face, { name: agentColorKey(agent), state: agent.state, size: 16 })),
-            h(
-              'span',
-              { key: 'main', className: 'dsc-main' },
-              h(TitleLine, { key: 'title', label: agent.label, model }),
-              h('span', { className: cls('dsc-sub', failed && 'dsc-sub--error'), title: failed && reason ? reason : sub }, note),
-            ),
+          h(
+            'span',
+            { key: 'main', className: 'dsc-main' },
+            h(TitleLine, { key: 'title', label: agent.label, model }),
+            h('span', { className: cls('dsc-sub', failed && 'dsc-sub--error'), title: failed && reason ? reason : sub }, note),
+          ),
           canStop ? h(StopButton, { key: 'stop', armed: false, busy: stopping, label: t('agent.stop'), confirmLabel: t('agent.stop'), onStop: () => runStop(agent.id) }) : null,
+          canCopyError
+            ? h(
+                'button',
+                {
+                  key: 'copyerr',
+                  type: 'button',
+                  className: 'dsc-copyerr',
+                  title: errorSummary,
+                  onClick: (event) => {
+                    event.stopPropagation();
+                    void copyTextQuiet(errorSummary).then((ok) => { if (ok) setCopied(true); });
+                  },
+                },
+                t(copied ? 'agent.errorCopied' : 'agent.copyError'),
+              )
+            : null,
         );
       }
 
@@ -9244,9 +10292,35 @@
         );
       }
 
-      /** 面板里的一行：标签 | 大号已用百分比，细进度条，重置时间（5 小时给 HH:mm，周 / 工具给「M月D日」）。 */
+      /** 根据已用百分比与重置时间推算当前消耗速率是否能撑到重置（零额外请求）。 */
+      const QUOTA_WINDOW_MS = { fiveHour: 5 * 3600_000, weekly: 7 * 86400_000 };
+
+      function quotaBurnForecast(usage, windowMs, now = Date.now()) {
+        if (!usage || !windowMs || usage.usedPct === null || usage.resetAt === null) return null;
+        if (usage.usedPct >= 100) return { kind: 'exhausted' };
+        const remainingMs = usage.resetAt - now;
+        if (!(remainingMs > 0 && remainingMs < windowMs)) return null;
+        const elapsedMs = windowMs - remainingMs;
+        // 刚重置不久或用量太低时波动大，不做噪声预测。
+        if (elapsedMs < windowMs * 0.04 || usage.usedPct < 5) return null;
+        const ratePerMs = usage.usedPct / elapsedMs;
+        const etaMs = (100 - usage.usedPct) / ratePerMs;
+        if (etaMs < remainingMs) return { kind: 'risk', etaMs };
+        return { kind: 'safe' };
+      }
+
+      /** 面板里的一行：标签 | 大号已用百分比，细进度条，重置时间（5 小时给 HH:mm，周 / 工具给「M月D日」）及速率预测。 */
       function quotaRow({ id, label, usage, when, t }) {
         const tone = usage.usedPct === null ? undefined : quotaTone(usage.usedPct);
+        const forecast = quotaBurnForecast(usage, QUOTA_WINDOW_MS[id]);
+        const etaText = !forecast
+          ? null
+          : forecast.kind === 'exhausted'
+            ? t('quota.eta.exhausted')
+            : forecast.kind === 'risk'
+              ? t('quota.eta.risk', { eta: formatDuration(forecast.etaMs, t) })
+              : t('quota.eta.safe');
+        const etaTone = forecast && forecast.kind === 'exhausted' ? 'error' : forecast && forecast.kind === 'risk' ? 'warn' : undefined;
         return h(
           'div',
           { key: id, className: 'dsc-quota-row', 'data-window': id },
@@ -9259,6 +10333,7 @@
           // 进度条的取色：「每周」那一行和内环同一套（低于 60% 是蓝），另外两行照档位走。大号数字不变，照档位变色。
           h('div', { className: 'dsc-quota-bar' }, h('div', { className: 'dsc-quota-fill', ...(id === 'weekly' ? quotaWeekProps(usage.usedPct) : quotaToneProps(usage.usedPct)), style: { width: (usage.usedPct ?? 0) + '%' } })),
           usage.resetAt === null ? null : h('div', { className: 'dsc-quota-reset' }, t('quota.resetsAt', { time: when(usage.resetAt) })),
+          etaText ? h('div', { className: 'dsc-quota-eta', 'data-tone': etaTone }, etaText) : null,
         );
       }
 
@@ -9572,11 +10647,12 @@
           setOpen(false);
         };
 
+        const visorSettings = useVisorSettings();
         const current = state.current;
         // 额度圆环：只在当前模型走 GLM Coding Plan 路由（provider id 含 coding，如 zai-coding-cn）时请求数据，
         // 其余 provider 零请求、不渲染。hook 必须排在下面「座位不可用就返回 null」之前。
         const codingPlan = current !== null && typeof current.provider === 'string' && current.provider.toLowerCase().includes('coding');
-        const quota = useQuota(codingPlan);
+        const quota = useQuota(codingPlan && visorSettings.modules.quotaRing !== false);
         let currentModel;
         for (const group of state.groups) {
           const hit = current !== null ? group.models.find((model) => group.id === current.provider && model.id === current.model) : undefined;
@@ -10383,6 +11459,20 @@
         // 行上的模型标签：当前会话的模型目录翻名 + 各子会话的 modelSelection 投影（只有挂载或刷新之后才有）。
         const catalog = typeof actions.useModelCatalog === 'function' ? actions.useModelCatalog(sessionId) : EMPTY;
         const tagOf = (agent) => modelTag(projections?.[agent.id]?.values?.modelSelection, catalog);
+        const agentMetaOf = (agent) => {
+          const vals = projections?.[agent.id]?.values || summaries?.[agent.id]?.projectionValues || {};
+          const usage = vals.tokenUsage || summaries?.[agent.id]?.usage || null;
+          const total = usage ? (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0) + (usage.outputTokens ?? 0) : 0;
+          const usageText = total > 0 ? t('tps.tokens', { value: formatCompact(total) }) : null;
+          const sel = vals.modelSelection;
+          const modelId = sel?.lastUsed?.model ?? sel?.next?.model ?? null;
+          const cost = usage && modelId && typeof actions.estimateCost === 'function' ? actions.estimateCost(usage, modelId) : null;
+          const costText = cost !== null && typeof actions.formatMoney === 'function' ? t('tps.session.cost', { amount: actions.formatMoney(cost) }) : null;
+          const summary = summaries?.[agent.id];
+          const errRaw = agent.error || summary?.error?.message || summary?.lastError || (typeof summary?.error === 'string' ? summary.error : '') || (agent.state === 'failed' ? (summary?.summary || agent.title || '') : '');
+          const errorSummary = errRaw ? String(errRaw).trim().slice(0, 400) : '';
+          return { usageText, costText, errorSummary };
+        };
         // 打开浮层时给名册里的子智能体各补一次投影（每次打开最多 20 个）；关上后清零，下次打开再补。
         const refreshed = useRef(new Set());
         const rosterIds = [...running, ...ended].map((agent) => agent.id).join(',');
@@ -10466,7 +11556,7 @@
             }
           }
           if (running.length > 0) {
-            sections.push(h('ul', { key: 'running', className: 'dsc-list' }, running.map((agent) => h(AgentRow, { key: agent.id, agent, now, onStop: stopChild, onOpen: canNavigate ? openChild : undefined, model: tagOf(agent), t }))));
+            sections.push(h('ul', { key: 'running', className: 'dsc-list' }, running.map((agent) => h(AgentRow, { key: agent.id, agent, now, onStop: stopChild, onOpen: canNavigate ? openChild : undefined, model: tagOf(agent), ...agentMetaOf(agent), t }))));
           }
           if (liveJobsView) sections.push(liveJobsView);
           if (commandsView) sections.push(commandsView);
@@ -10476,7 +11566,7 @@
           const endedShown = ended.slice(0, budget);
           budget -= endedShown.length;
           if (endedShown.length > 0) {
-            sections.push(h('ul', { key: 'ended', className: 'dsc-list' }, endedShown.map((agent) => h(AgentRow, { key: agent.id, agent, now, onOpen: canNavigate ? openChild : undefined, model: tagOf(agent), t }))));
+            sections.push(h('ul', { key: 'ended', className: 'dsc-list' }, endedShown.map((agent) => h(AgentRow, { key: agent.id, agent, now, onOpen: canNavigate ? openChild : undefined, model: tagOf(agent), ...agentMetaOf(agent), t }))));
           }
           const settledJobsView = endedJobs.length > 0 && jobs && budget > 0
             ? h('ul', { key: 'settled', className: 'dsc-list' }, endedJobs.slice().reverse().slice(0, budget).map((job) => h(JobRow, { key: String(job.id), job, sessionId, service: jobs, now, t })))
@@ -10776,6 +11866,8 @@
 
       /** slot 条目：标准 props 不齐（极旧的 DSH）时退回最简待办胶囊。 */
       function StatusDock(props) {
+        const visorSettings = useVisorSettings();
+        if (visorSettings.modules.capsules === false) return h('div', { className: 'dsc-row', 'data-dsc-disabled': 'capsules' });
         const { useProjection, useSessions, useSessionStatus, useConversation } = props;
         if (
           typeof useProjection !== 'function' ||
@@ -10910,6 +12002,7 @@
       }
 
       function renderPermissionSeat(props, ctx, self) {
+        const visorSettings = useVisorSettings();
         // 查找会抛（见 shadowedPermissionEntry）：只有「宿主确实没有权限条目」才返回 null。
         const entry = shadowedPermissionEntry(ctx, self);
         if (!entry) return null;
@@ -10919,7 +12012,7 @@
         const extra = face.catalog ? { usePermissionCatalog: observableHookOf(face.catalog) } : {};
         return h(
           'div',
-          { className: 'dsc-perm', 'data-dsc-perm': PERMISSION_TONE[mode] ?? 'default' },
+          { className: 'dsc-perm', 'data-dsc-perm': visorSettings.modules.permissionTint === false ? 'off' : (PERMISSION_TONE[mode] ?? 'default') },
           h(entry.component, { ...props, ...face.rest, ...extra }),
         );
       }
@@ -10936,8 +12029,9 @@
         input: Number((input * USD_CNY).toFixed(4)),
         hit: Number((hit * USD_CNY).toFixed(4)),
         output: Number((output * USD_CNY).toFixed(4)),
+        usd: { input, hit, output },
       });
-      // DeepSeek 官方人民币价目（元/百万 token，空闲价；高峰翻倍），其余内置模型按 models.dev 美元挂牌价 × 7.2 折算。
+      // DeepSeek 官方人民币价目（元/百万 token，空闲价；高峰翻倍），其余内置模型按公开美元挂牌价 × usdCny 折算（默认 7.2，可在 Visor 设置调整/覆盖）。
       const TPS_PRICES = {
         'deepseek-flash': { input: 1, hit: 0.02, output: 4, deepseek: true },
         'deepseek-v4-pro': { input: 4.5, hit: 0.15, output: 13.5, deepseek: true },
@@ -10954,6 +12048,19 @@
         'mimo-v2.6-pro': usdPrice(0.435, 0.0036, 0.87),
         'mimo-v2.6-pro-ultraspeed': usdPrice(4.35, 0.036, 8.7),
         'mimo-v2.6-flash': usdPrice(0.14, 0.0028, 0.28),
+        'gpt-5': usdPrice(1.25, 0.125, 10),
+        'gpt-4.1': usdPrice(2, 0.5, 8),
+        'o3': usdPrice(2, 0.5, 8),
+        'claude-sonnet-4': usdPrice(3, 0.3, 15),
+        'claude-opus-4': usdPrice(15, 1.5, 75),
+        'gemini-2.5-pro': usdPrice(1.25, 0.3125, 10),
+        'gemini-2.5-flash': usdPrice(0.3, 0.075, 2.5),
+        'qwen3.8-max': usdPrice(1.5, 0.15, 4.5),
+        'qwen3.8-flash': usdPrice(0.15, 0.016, 0.47),
+        'kimi-k3': usdPrice(2, 0.2, 10),
+        'kimi-k2.6': usdPrice(0.95, 0.16, 4),
+        'minimax-m3': usdPrice(0.3, 0.03, 1.2),
+        'minimax-m2.7': usdPrice(0.3, 0.03, 1.2),
       };
       const TPS_MODEL_ALIASES = {
         'deepseek-v4-flash': 'deepseek-flash',
@@ -10962,6 +12069,8 @@
         'deepseek-v4.1-flash-1017': 'deepseek-flash',
         'deepseek-v4.1-flash-1214': 'deepseek-flash',
         'deepseek-v4-pro-0813': 'deepseek-v4-pro',
+        'claude-sonnet-4-0': 'claude-sonnet-4',
+        'claude-opus-4-0': 'claude-opus-4',
       };
 
       function normalizeModel(model) {
@@ -10973,6 +12082,27 @@
         return TPS_MODEL_ALIASES[key] ?? key;
       }
 
+      function parseCustomPrices(text) {
+        const map = {};
+        if (typeof text !== 'string' || !text.trim()) return map;
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#')) continue;
+          const eq = line.indexOf('=');
+          if (eq <= 0) continue;
+          const key = normalizeModel(line.slice(0, eq));
+          if (!key) continue;
+          const rhs = line.slice(eq + 1).trim();
+          const isUsd = /\busd$/i.test(rhs);
+          const nums = rhs.replace(/\s*(?:usd|cny)$/i, '').split(',').map((s) => Number(s.trim()));
+          if (nums.length !== 3 || nums.some((n) => !Number.isFinite(n) || n < 0)) continue;
+          map[key] = isUsd
+            ? { input: nums[0], hit: nums[1], output: nums[2], isUsd: true, custom: true }
+            : { input: nums[0], hit: nums[1], output: nums[2], isUsd: false, custom: true };
+        }
+        return map;
+      }
+
       /** DeepSeek 官方高峰时段（UTC 周一至周五 01–04、06–10）。 */
       function isDeepSeekPeak(date = new Date()) {
         const day = date.getUTCDay();
@@ -10981,10 +12111,37 @@
         return (hour >= 1 && hour < 4) || (hour >= 6 && hour < 10);
       }
 
-      function priceFor(model, peak = false) {
+      function priceFor(model, peak = false, options) {
         if (!model) return null;
-        const base = TPS_PRICES[canonicalModel(model)];
+        const fx = options && Number.isFinite(options.usdCny) && options.usdCny > 0 ? options.usdCny : USD_CNY;
+        const rawKey = normalizeModel(model);
+        const canonKey = TPS_MODEL_ALIASES[rawKey] ?? rawKey;
+        const customMap = options && options.customPrices
+          ? (typeof options.customPrices === 'string' ? parseCustomPrices(options.customPrices) : options.customPrices)
+          : null;
+        const custom = customMap ? (customMap[rawKey] ?? customMap[canonKey]) : null;
+        if (custom) {
+          const mult = custom.isUsd ? fx : 1;
+          return {
+            input: Number((custom.input * mult).toFixed(4)),
+            hit: Number((custom.hit * mult).toFixed(4)),
+            output: Number((custom.output * mult).toFixed(4)),
+            deepseek: false,
+            peakApplied: false,
+            custom: true,
+          };
+        }
+        const base = TPS_PRICES[canonKey];
         if (!base) return null;
+        if (base.usd) {
+          return {
+            input: Number((base.usd.input * fx).toFixed(4)),
+            hit: Number((base.usd.hit * fx).toFixed(4)),
+            output: Number((base.usd.output * fx).toFixed(4)),
+            deepseek: false,
+            peakApplied: false,
+          };
+        }
         const factor = base.deepseek && peak ? 2 : 1;
         return {
           input: base.input * factor,
@@ -11013,9 +12170,11 @@
         return Math.round(percent * 10) / 10;
       }
 
-      function cacheTier(percent) {
-        if (percent >= 95) return 'green';
-        if (percent >= 85) return 'amber';
+      function cacheTier(percent, settings) {
+        const good = settings && Number.isFinite(settings.cacheGood) ? settings.cacheGood : 95;
+        const warn = settings && Number.isFinite(settings.cacheWarn) ? settings.cacheWarn : 85;
+        if (percent >= good) return 'green';
+        if (percent >= warn) return 'amber';
         return 'red';
       }
 
@@ -11028,15 +12187,18 @@
         return Math.min(100, Math.round(used / capacity * 100));
       }
 
-      function contextTier(percent) {
+      function contextTier(percent, settings) {
         if (percent === null || percent === undefined) return null;
-        if (percent >= CONTEXT_DANGER_PERCENT) return 'red';
-        if (percent > CONTEXT_WARN_PERCENT) return 'amber';
+        const warn = settings && Number.isFinite(settings.ctxWarn) ? settings.ctxWarn : CONTEXT_WARN_PERCENT;
+        const danger = settings && Number.isFinite(settings.ctxDanger) ? settings.ctxDanger : CONTEXT_DANGER_PERCENT;
+        if (percent >= danger) return 'red';
+        if (percent > warn) return 'amber';
         return 'green';
       }
 
-      function tpsTier(value) {
-        if (value > 300) return 'ultra';
+      function tpsTier(value, settings) {
+        const ultraThreshold = settings && Number.isFinite(settings.tpsUltra) ? settings.tpsUltra : 300;
+        if (value > ultraThreshold) return 'ultra';
         if (value >= 250) return 'violet';
         if (value >= 180) return 'blue';
         if (value >= 120) return 'green';
@@ -11052,9 +12214,10 @@
       const emptyRolling = () => ({ lastTokens: null, lastMs: null, lastSteps: null, records: [] });
       const rollingCache = new Map();
 
-      function advanceRollingState(state, stats) {
+      function advanceRollingState(state, stats, maxSamples = RECENT_TPS_STEPS) {
         const base = state ?? emptyRolling();
         if (!stats) return base;
+        const cap = Number.isFinite(maxSamples) && maxSamples >= 1 ? Math.round(maxSamples) : RECENT_TPS_STEPS;
         const tokens = stats.decodeTokens ?? 0;
         const ms = stats.decodeMs ?? 0;
         const steps = stats.steps ?? 0;
@@ -11073,7 +12236,7 @@
             lastTokens: tokens,
             lastMs: ms,
             lastSteps: steps,
-            records: [...base.records, record].slice(-RECENT_TPS_STEPS),
+            records: [...base.records, record].slice(-cap),
           };
         }
         if (tokens < base.lastTokens || ms < base.lastMs) {
@@ -11098,8 +12261,14 @@
       }
 
       const ROLLING_KEY_PREFIX = PLUGIN_ID + ':rolling:v1:';
+      const LEDGER_KEY_PREFIX = PLUGIN_ID + ':ledger:v1:';
+      const DAILY_KEY = PLUGIN_ID + ':daily:v1';
       const MAX_ROLLING_SESSIONS = 60;
+      const MAX_DAILY_DAYS = 31;
+      const MAX_SPARK_POINTS = 20;
       let lastRollingTs = 0;
+
+      const storageSyncSource = createRevisionSource();
 
       function rollingKey(sessionId) {
         return ROLLING_KEY_PREFIX + sessionId;
@@ -11145,14 +12314,14 @@
         }
       }
 
-      function pruneRollingStorage(keepKey) {
+      function prunePrefixedStorage(prefix, keepKey, cacheMap) {
         try {
           const storage = window.localStorage;
           if (!storage || typeof storage.length !== 'number') return;
           const entries = [];
           for (let i = 0; i < storage.length; i += 1) {
             const k = storage.key(i);
-            if (typeof k === 'string' && k.startsWith(ROLLING_KEY_PREFIX)) {
+            if (typeof k === 'string' && k.startsWith(prefix)) {
               let ts = 0;
               try {
                 const parsed = JSON.parse(storage.getItem(k) || '');
@@ -11168,7 +12337,7 @@
             if (excess <= 0) break;
             if (entry.key === keepKey) continue;
             storage.removeItem(entry.key);
-            rollingCache.delete(entry.key.slice(ROLLING_KEY_PREFIX.length));
+            if (cacheMap) cacheMap.delete(entry.key.slice(prefix.length));
             excess -= 1;
           }
         } catch (error) { /* 存储不可用时静默 */ }
@@ -11182,10 +12351,10 @@
         return state;
       }
 
-      function observeRolling(sessionId, stats) {
+      function observeRolling(sessionId, stats, maxSamples) {
         if (!sessionId) return emptyRolling();
         const previous = loadRolling(sessionId);
-        const next = advanceRollingState(previous, stats);
+        const next = advanceRollingState(previous, stats, maxSamples);
         if (next !== previous) {
           lastRollingTs = Math.max(Date.now(), lastRollingTs + 1);
           const stamped = { ...next, updatedAt: lastRollingTs };
@@ -11193,11 +12362,212 @@
           const key = rollingKey(sessionId);
           try {
             window.localStorage.setItem(key, JSON.stringify(stamped));
-            pruneRollingStorage(key);
+            prunePrefixedStorage(ROLLING_KEY_PREFIX, key, rollingCache);
           } catch (error) { /* 存储配额满时静默 */ }
           return stamped;
         }
         return next;
+      }
+
+      // ---- Segmented session cost ledger + daily totals + sparkline ----
+      const ledgerCache = new Map();
+      const emptyLedger = () => ({ last: null, costCny: 0, hasPriced: false, unpricedTokens: 0, lastTtftMs: null, lastTtftSteps: null, spark: [] });
+      const dateKeyOf = (date = new Date()) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      };
+
+      function peekLedger(sessionId) {
+        if (!sessionId) return emptyLedger();
+        const cached = ledgerCache.get(sessionId);
+        if (cached) return cached;
+        try {
+          const raw = window.localStorage.getItem(LEDGER_KEY_PREFIX + sessionId);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return { ...emptyLedger(), ...parsed, spark: Array.isArray(parsed.spark) ? parsed.spark : [] };
+          }
+        } catch (error) { /* ignore */ }
+        return emptyLedger();
+      }
+
+      function advanceLedgerState(state, usage, stats, modelName, peak, options) {
+        const base = state ?? emptyLedger();
+        if (!usage) return base;
+        const u = {
+          uncached: Math.max(0, usage.uncachedInputTokens ?? 0),
+          read: Math.max(0, usage.cacheReadTokens ?? 0),
+          write: Math.max(0, usage.cacheWriteTokens ?? 0),
+          output: Math.max(0, usage.outputTokens ?? 0),
+        };
+        const total = u.uncached + u.read + u.write + u.output;
+        if (total === 0) return base;
+        const prev = base.last;
+        const reset = prev && (u.uncached < prev.uncached || u.read < prev.read || u.write < prev.write || u.output < prev.output);
+        const delta = (!prev || reset)
+          ? u
+          : {
+              uncached: u.uncached - prev.uncached,
+              read: u.read - prev.read,
+              write: u.write - prev.write,
+              output: u.output - prev.output,
+            };
+        const deltaTotal = delta.uncached + delta.read + delta.write + delta.output;
+        const ttftSteps = stats && typeof stats.ttftSteps === 'number' ? stats.ttftSteps : null;
+        const ttftMs = stats && typeof stats.ttftMs === 'number' ? stats.ttftMs : null;
+        const ttftChanged = ttftSteps !== null && ttftSteps !== base.lastTtftSteps;
+        if (prev && !reset && deltaTotal === 0 && !ttftChanged) return base;
+
+        const rate = modelName ? priceFor(modelName, peak, options) : null;
+        const deltaCost = rate ? computeCost({
+          uncachedInputTokens: delta.uncached,
+          cacheReadTokens: delta.read,
+          cacheWriteTokens: delta.write,
+          outputTokens: delta.output,
+        }, rate) : null;
+
+        let spark = base.spark;
+        if (stats && ttftChanged && ttftSteps > (base.lastTtftSteps ?? 0) && ttftMs !== null && ttftMs >= (base.lastTtftMs ?? 0)) {
+          const dSteps = ttftSteps - (base.lastTtftSteps ?? 0);
+          const dTtft = (ttftMs - (base.lastTtftMs ?? 0)) / Math.max(1, dSteps);
+          const cachePct = cacheHitPercent({ uncachedInputTokens: delta.uncached, cacheReadTokens: delta.read, cacheWriteTokens: delta.write });
+          const nextPt = { ttftMs: Math.round(dTtft), cachePct, ts: Date.now() };
+          spark = [...spark, nextPt].slice(-MAX_SPARK_POINTS);
+        }
+
+        const startCost = reset ? 0 : base.costCny;
+        const startHasPriced = reset ? false : base.hasPriced;
+        const startUnpriced = reset ? 0 : base.unpricedTokens;
+        return {
+          last: u,
+          costCny: startCost + (deltaCost ?? 0),
+          hasPriced: startHasPriced || deltaCost !== null,
+          unpricedTokens: startUnpriced + (deltaCost === null ? deltaTotal : 0),
+          lastTtftMs: ttftMs,
+          lastTtftSteps: ttftSteps,
+          spark,
+          deltaCost: deltaCost ?? 0,
+          deltaTokens: reset ? 0 : deltaTotal,
+          updatedAt: Date.now(),
+        };
+      }
+
+      function addDailyDelta(costCny, tokens) {
+        if (!(tokens > 0) && !(costCny > 0)) return;
+        try {
+          const raw = window.localStorage.getItem(DAILY_KEY);
+          const map = raw ? JSON.parse(raw) : {};
+          const clean = map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+          const today = dateKeyOf();
+          const cur = clean[today] && typeof clean[today] === 'object' ? clean[today] : { costCny: 0, tokens: 0 };
+          clean[today] = {
+            costCny: (Number(cur.costCny) || 0) + (Number.isFinite(costCny) ? costCny : 0),
+            tokens: (Number(cur.tokens) || 0) + (Number.isFinite(tokens) ? tokens : 0),
+            updatedAt: Date.now(),
+          };
+          const keys = Object.keys(clean).sort();
+          while (keys.length > MAX_DAILY_DAYS) delete clean[keys.shift()];
+          window.localStorage.setItem(DAILY_KEY, JSON.stringify(clean));
+        } catch (error) { /* ignore */ }
+      }
+
+      function readDailyTotals() {
+        try {
+          const raw = window.localStorage.getItem(DAILY_KEY);
+          const map = raw ? JSON.parse(raw) : {};
+          if (!map || typeof map !== 'object') return { todayCost: 0, weekCost: 0, todayTokens: 0, weekTokens: 0 };
+          const now = new Date();
+          const todayKey = dateKeyOf(now);
+          const todayEntry = map[todayKey] || {};
+          let weekCost = 0;
+          let weekTokens = 0;
+          for (let i = 0; i < 7; i += 1) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            const e = map[dateKeyOf(d)];
+            if (e && typeof e === 'object') {
+              weekCost += Number(e.costCny) || 0;
+              weekTokens += Number(e.tokens) || 0;
+            }
+          }
+          return {
+            todayCost: Number(todayEntry.costCny) || 0,
+            todayTokens: Number(todayEntry.tokens) || 0,
+            weekCost,
+            weekTokens,
+          };
+        } catch (error) {
+          return { todayCost: 0, weekCost: 0, todayTokens: 0, weekTokens: 0 };
+        }
+      }
+
+      function observeLedger(sessionId, usage, stats, modelName, peak, options) {
+        if (!sessionId || !usage) return emptyLedger();
+        const prev = peekLedger(sessionId);
+        const isSeed = prev.last === null;
+        const next = advanceLedgerState(prev, usage, stats, modelName, peak, options);
+        if (next !== prev) {
+          const { deltaCost, deltaTokens, ...persisted } = next;
+          if (ledgerCache.has(sessionId)) ledgerCache.delete(sessionId);
+          ledgerCache.set(sessionId, persisted);
+          while (ledgerCache.size > MAX_ROLLING_SESSIONS) {
+            const oldest = ledgerCache.keys().next().value;
+            if (oldest === undefined) break;
+            ledgerCache.delete(oldest);
+          }
+          const key = LEDGER_KEY_PREFIX + sessionId;
+          try {
+            window.localStorage.setItem(key, JSON.stringify(persisted));
+            prunePrefixedStorage(LEDGER_KEY_PREFIX, key, ledgerCache);
+          } catch (error) { /* ignore */ }
+          // Skip adding historical session totals on initial seed so opening an old chat does not spike "today".
+          if (!isSeed && (deltaCost > 0 || deltaTokens > 0)) addDailyDelta(deltaCost, deltaTokens);
+          return persisted;
+        }
+        return prev;
+      }
+
+      function detectAnomalies({ stats, usage, ledger, t }) {
+        const out = [];
+        if (usage && stats && stats.steps >= 3) {
+          const billed = (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0);
+          const pct = cacheHitPercent(usage);
+          if (billed >= 50_000 && pct !== null && pct < 50) {
+            out.push({ kind: 'cache-drop', text: t('tps.anomaly.cacheDrop', { percent: formatPercent(pct) }) });
+          }
+        }
+        if (stats && stats.ttftSteps >= 3 && stats.ttftMs > 0 && ledger && Array.isArray(ledger.spark) && ledger.spark.length > 0) {
+          const avgTtft = stats.ttftMs / stats.ttftSteps;
+          const latestTtft = ledger.spark[ledger.spark.length - 1]?.ttftMs ?? 0;
+          if (latestTtft > 3000 && latestTtft > avgTtft * 2.5) {
+            out.push({ kind: 'ttft-spike', text: t('tps.anomaly.ttftSpike', { value: formatStatDuration(latestTtft, t) }) });
+          }
+        }
+        return out;
+      }
+
+      function installStorageSync() {
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {};
+        const onStorage = (event) => {
+          const key = event && event.key;
+          if (!key) return;
+          if (key === VISOR_SETTINGS_KEY) {
+            visorSettingsStore.reloadFromStorage();
+          } else if (key === WF_PINS_KEY) {
+            wfPinsStore.reloadFromStorage();
+          } else if (key.startsWith(ROLLING_KEY_PREFIX)) {
+            rollingCache.delete(key.slice(ROLLING_KEY_PREFIX.length));
+            storageSyncSource.bump();
+          } else if (key.startsWith(LEDGER_KEY_PREFIX)) {
+            ledgerCache.delete(key.slice(LEDGER_KEY_PREFIX.length));
+            storageSyncSource.bump();
+          } else if (key === DAILY_KEY) {
+            storageSyncSource.bump();
+          }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
       }
 
       function formatPercent(value) {
@@ -11217,6 +12587,18 @@
         if (value >= 1) return '¥' + value.toFixed(2);
         if (value >= 0.01) return '¥' + value.toFixed(3);
         return '¥' + value.toFixed(4);
+      }
+
+      function formatMoney(cnyValue, settings) {
+        if (settings && settings.currency === 'USD') {
+          const fx = Number.isFinite(settings.usdCny) && settings.usdCny > 0 ? settings.usdCny : USD_CNY;
+          const usd = cnyValue / fx;
+          if (!Number.isFinite(usd) || usd <= 0) return '$0.00';
+          if (usd >= 1) return '$' + usd.toFixed(2);
+          if (usd >= 0.01) return '$' + usd.toFixed(3);
+          return '$' + usd.toFixed(4);
+        }
+        return formatCny(cnyValue);
       }
 
       function formatRate(value) {
@@ -11247,6 +12629,45 @@
         return { '--dsc-tps-c': 'var(--dsc-tps-' + (tier === 'ultra' ? 'violet' : tier) + ')' };
       }
 
+      function Sparkline({ records, tier, t }) {
+        const points = useMemo(() => {
+          if (!Array.isArray(records)) return [];
+          return records
+            .filter((r) => r && r.ms > 0 && r.tokens > 0)
+            .map((r) => formatTpsNumber(r.tokens / (r.ms / 1000)));
+        }, [records]);
+        if (points.length < 2) return null;
+        const w = 180;
+        const ht = 28;
+        const min = Math.min(...points);
+        const max = Math.max(...points);
+        const span = Math.max(1, max - min);
+        const coords = points.map((v, i) => [
+          Number(((i / (points.length - 1)) * w).toFixed(1)),
+          Number((ht - 3 - ((v - min) / span) * (ht - 6)).toFixed(1)),
+        ]);
+        const linePath = coords.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+        const areaPath = linePath + ' L' + w + ',' + ht + ' L0,' + ht + ' Z';
+        const last = coords[coords.length - 1];
+        return h(
+          'div',
+          { className: 'dsc-tps-sparkbox', style: tierStyle(tier || 'green') },
+          h(
+            'div',
+            { className: 'dsc-tps-sparkhead' },
+            h('span', null, t('tps.dialog.sparkTitle')),
+            h('span', null, t('tps.dialog.sparkRange', { min, max })),
+          ),
+          h(
+            'svg',
+            { className: 'dsc-tps-sparksvg', viewBox: '0 0 ' + w + ' ' + ht, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+            h('path', { className: 'dsc-tps-sparkarea', d: areaPath }),
+            h('path', { className: 'dsc-tps-sparkline', d: linePath }),
+            h('circle', { className: 'dsc-tps-sparkdot', cx: last[0], cy: last[1], r: 2.3 }),
+          ),
+        );
+      }
+
       function GaugeIcon() {
         return h(
           'svg',
@@ -11268,6 +12689,9 @@
       }
 
       function ActivityHud(props) {
+        const visorSettings = useVisorSettings();
+        const storageRev = useSyncExternalStore(storageSyncSource.subscribe, storageSyncSource.getSnapshot);
+        void storageRev;
         const useProjection = props.useProjection;
         const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
         const perfStore = props.performanceUsage;
@@ -11277,11 +12701,13 @@
         const selection = useProjection('modelSelection');
         const pressure = useProjection('contextPressure');
         const compact = performanceMode === 'compact';
+        const hudEnabled = visorSettings.modules.hud !== false;
 
         const [open, setOpen] = useState(false);
         const openRef = useRef(false);
         openRef.current = open;
         const anchorRef = useRef(null);
+        const rootRef = useRef(null);
         const close = useCallback(() => setOpen(false), []);
         useEffect(() => (props.popoverCoord ? props.popoverCoord.register(close) : undefined), [props.popoverCoord, close]);
         const toggle = useCallback(() => {
@@ -11293,22 +12719,40 @@
           }
         }, [props.popoverCoord, close]);
 
-        const hasStats = Boolean(stats && stats.steps > 0);
+        const model = selection?.lastUsed ?? selection?.next ?? null;
+        const modelName = model?.model ?? t('tps.session.nomodel');
+        const peak = isDeepSeekPeak();
+        const priceOpts = useMemo(() => ({ usdCny: visorSettings.usdCny, customPrices: visorSettings.customPrices }), [visorSettings.usdCny, visorSettings.customPrices]);
+
+        const hasStats = hudEnabled && Boolean(stats && stats.steps > 0);
         const [, setRollingTick] = useState(0);
         const rollingBase = props.sessionId ? peekRolling(props.sessionId) : emptyRolling();
-        const rollingNext = hasStats ? advanceRollingState(rollingBase, stats) : rollingBase;
+        const rollingNext = hasStats ? advanceRollingState(rollingBase, stats, visorSettings.rollingWindow) : rollingBase;
         const recent = rollingFromState(rollingNext);
+        const ledgerSnap = props.sessionId ? peekLedger(props.sessionId) : emptyLedger();
         useEffect(() => {
           if (!hasStats || !props.sessionId) return;
           const prev = rollingCache.get(props.sessionId);
-          const saved = observeRolling(props.sessionId, stats);
-          if (saved !== prev) setRollingTick((n) => n + 1);
-        }, [hasStats, props.sessionId, stats?.decodeTokens, stats?.decodeMs, stats?.steps]);
+          const saved = observeRolling(props.sessionId, stats, visorSettings.rollingWindow);
+          const prevL = ledgerCache.get(props.sessionId);
+          const savedL = usage ? observeLedger(props.sessionId, usage, stats, model?.model ?? null, peak, priceOpts) : prevL;
+          if (saved !== prev || savedL !== prevL) setRollingTick((n) => n + 1);
+        }, [hasStats, props.sessionId, stats?.decodeTokens, stats?.decodeMs, stats?.steps, stats?.ttftMs, stats?.ttftSteps, usage?.uncachedInputTokens, usage?.cacheReadTokens, usage?.cacheWriteTokens, usage?.outputTokens, model?.model, visorSettings.rollingWindow, priceOpts]);
+
+        // Diagnostic attribute so regressions in host ContextMeter DOM (CSS :has() match) are detectable.
+        useEffect(() => {
+          const el = rootRef.current;
+          if (!el || !hasStats || typeof document === 'undefined') return;
+          try {
+            const matched = Boolean(document.querySelector('[data-composer-dock] button[aria-haspopup="dialog"]:not(.dsc-tps-trigger):has(svg circle + circle)'));
+            el.setAttribute('data-dsc-ctx-matched', matched ? 'true' : 'false');
+          } catch (error) { /* ignore unsupported :has */ }
+        }, [hasStats, pressure?.projectedTokens, pressure?.pressureTokens]);
 
         const sessionTps = stats && stats.decodeMs > 0 ? stats.decodeTokens / (stats.decodeMs / 1000) : null;
         const tps = recent ? recent.tps : sessionTps;
         const tpsNumber = tps === null ? null : formatTpsNumber(tps);
-        const tier = tpsNumber === null ? null : tpsTier(tpsNumber);
+        const tier = tpsNumber === null ? null : tpsTier(tpsNumber, visorSettings);
         const ultra = tier === 'ultra';
         const hasVisible = hasStats && (!compact || tpsNumber !== null || Boolean(usage));
 
@@ -11328,7 +12772,7 @@
         if (!hasStats) return null;
 
         const contextPercent = contextUsagePercent(pressure);
-        const contextLevel = contextTier(contextPercent);
+        const contextLevel = contextTier(contextPercent, visorSettings);
         const countsText = t('tps.counts', { turns: stats.turns, steps: stats.steps });
         const countsTitle = t('tps.counts.tooltip', { turns: stats.turns, steps: stats.steps });
         const speedTitle = tpsNumber === null ? undefined : recent
@@ -11341,22 +12785,23 @@
             })
           : t('tps.speed.tooltip.session', { tps: tpsNumber, tier: t('tps.tier.' + tier) });
 
-        const model = selection?.lastUsed ?? selection?.next ?? null;
-        const modelName = model?.model ?? t('tps.session.nomodel');
-        const peak = isDeepSeekPeak();
-        const rate = model ? priceFor(model.model, peak) : null;
-        const cost = usage && rate ? computeCost(usage, rate) : null;
+        const rate = model ? priceFor(model.model, peak, priceOpts) : null;
+        const fallbackCost = usage && rate ? computeCost(usage, rate) : null;
+        const cost = ledgerSnap.hasPriced ? ledgerSnap.costCny : fallbackCost;
         const period = rate
-          ? t(rate.peakApplied ? 'tps.session.period.peak' : rate.deepseek ? 'tps.session.period.offPeak' : 'tps.session.period.list')
+          ? t(rate.custom ? 'tps.session.period.custom' : rate.peakApplied ? 'tps.session.period.peak' : rate.deepseek ? 'tps.session.period.offPeak' : 'tps.session.period.list')
           : '';
+        const isUsd = visorSettings.currency === 'USD';
         const rateText = rate
           ? t('tps.session.rate', {
-              input: formatRate(rate.input),
-              hit: formatRate(rate.hit),
-              output: formatRate(rate.output),
+              input: formatRate(isUsd ? rate.input / visorSettings.usdCny : rate.input),
+              hit: formatRate(isUsd ? rate.hit / visorSettings.usdCny : rate.hit),
+              output: formatRate(isUsd ? rate.output / visorSettings.usdCny : rate.output),
             })
           : '';
-        const costText = cost === null ? t('tps.session.unknown') : t('tps.session.cost', { amount: formatCny(cost) });
+        const costText = cost === null ? t('tps.session.unknown') : t('tps.session.cost', { amount: formatMoney(cost, visorSettings) });
+        const anomalies = detectAnomalies({ stats, usage, ledger: ledgerSnap, t });
+        const daily = open ? readDailyTotals() : null;
 
         let costChip = null;
         if (usage) {
@@ -11371,7 +12816,7 @@
           costChip = h(
             'span',
             { className: 'dsc-tps-cost', title: open ? undefined : title, 'data-cost-known': cost !== null ? 'true' : 'false' },
-            h('span', { className: 'dsc-tps-coin', 'aria-hidden': 'true' }, '¥'),
+            h('span', { className: 'dsc-tps-coin', 'aria-hidden': 'true' }, isUsd ? '$' : '¥'),
             h('span', { className: 'dsc-tps-cost-label' }, t('tps.session.label')),
             h('span', { className: 'dsc-tps-cost-val' }, costText),
           );
@@ -11413,6 +12858,7 @@
         return h(
           'span',
           {
+            ref: rootRef,
             className: 'dsc-tps-root',
             'data-dsc-hud': 'activity',
             'data-context-tier': contextLevel ?? undefined,
@@ -11462,6 +12908,9 @@
                     )
                   : null,
                 costChip,
+                anomalies.length > 0
+                  ? h('span', { className: 'dsc-tps-anomaly-dot', title: anomalies.map((a) => a.text).join('\n'), 'aria-label': anomalies[0].text })
+                  : null,
               )
             : null,
           hasVisible
@@ -11475,7 +12924,25 @@
                     'div',
                     { className: 'dsc-tps-pop-head' },
                     h('span', { className: 'dsc-tps-pop-title' }, h(GaugeIcon), h('span', null, popTitle)),
-                    h('span', { className: 'dsc-tps-pop-val' }, countsText),
+                    h(
+                      'span',
+                      { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } },
+                      h('span', { className: 'dsc-tps-pop-val' }, countsText),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'dsc-tps-gear',
+                          title: t('tps.dialog.settings'),
+                          'aria-label': t('tps.dialog.settings'),
+                          onClick: () => {
+                            setOpen(false);
+                            visorSettingsModalStore.open({ lang: props.lang, t });
+                          },
+                        },
+                        ICON.settings(),
+                      ),
+                    ),
                   ),
                   h('div', { className: 'dsc-tps-pop-rule', 'aria-hidden': 'true' }),
                   h(
@@ -11499,16 +12966,26 @@
                       ),
                     ),
                   ),
+                  anomalies.map((item) => h('div', { key: item.kind, className: 'dsc-tps-anomaly' }, h('span', { className: 'dsc-tps-anomaly-dot', 'aria-hidden': 'true' }), item.text)),
+                  h(Sparkline, { records: rollingNext.records, tier, t }),
+                  daily && (daily.todayTokens > 0 || daily.weekTokens > 0 || daily.todayCost > 0 || daily.weekCost > 0)
+                    ? h(
+                        'div',
+                        { className: 'dsc-tps-totals' },
+                        h('span', null, t('tps.dialog.todayCost') + ': ' + formatMoney(daily.todayCost, visorSettings)),
+                        h('span', null, t('tps.dialog.weekCost') + ': ' + formatMoney(daily.weekCost, visorSettings)),
+                      )
+                    : null,
                   usage
                     ? h(
                         'p',
                         { className: 'dsc-tps-pop-note' },
                         rate
-                          ? t('tps.dialog.rateNote', {
+                          ? t(isUsd ? 'tps.dialog.rateNoteUsd' : 'tps.dialog.rateNote', {
                               period,
-                              input: formatRate(rate.input),
-                              hit: formatRate(rate.hit),
-                              output: formatRate(rate.output),
+                              input: formatRate(isUsd ? rate.input / visorSettings.usdCny : rate.input),
+                              hit: formatRate(isUsd ? rate.hit / visorSettings.usdCny : rate.hit),
+                              output: formatRate(isUsd ? rate.output / visorSettings.usdCny : rate.output),
                             })
                           : t('tps.dialog.noRateNote'),
                       )
@@ -11520,6 +12997,7 @@
       }
 
       function UsageHud(props) {
+        const visorSettings = useVisorSettings();
         const useProjection = props.useProjection;
         const t = useMemo(() => makeT(props.t, props.lang), [props.t, props.lang]);
         const usage = useProjection('tokenUsage');
@@ -11540,7 +13018,7 @@
 
         const billed = usage ? (usage.uncachedInputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0) : 0;
         const total = usage ? billed + (usage.outputTokens ?? 0) : 0;
-        const hasUsage = Boolean(usage && total > 0);
+        const hasUsage = visorSettings.modules.hud !== false && Boolean(usage && total > 0);
 
         useEffect(() => {
           setOpen(false);
@@ -11553,7 +13031,7 @@
 
         const percent = cacheHitPercent(usage);
         const percentText = percent === null ? null : formatPercent(percent);
-        const tier = percent === null ? null : cacheTier(percent);
+        const tier = percent === null ? null : cacheTier(percent, visorSettings);
         const cacheTitle = percent === null ? undefined : t('tps.cache.tooltip', { percent: percentText });
         const tokenText = t('tps.tokens', { value: formatCompact(total) });
         const exactTotal = t('tps.tokens', { value: formatExact(total) });
@@ -11744,8 +13222,20 @@
           style.setAttribute('data-plugin', PLUGIN_ID);
           document.head.appendChild(style);
           ctx.effect(() => () => style.remove(), PLUGIN_ID + ': styles');
+          applyReduceMotionAttr(visorSettingsStore.getSnapshot().reduceMotion);
+          ctx.effect(() => installStorageSync(), PLUGIN_ID + ': storage-sync');
+
+          const estimateCost = (usage, modelId) => {
+            if (!usage || !modelId) return null;
+            const s = visorSettingsStore.getSnapshot();
+            const rate = priceFor(modelId, isDeepSeekPeak(), { usdCny: s.usdCny, customPrices: s.customPrices });
+            return rate ? computeCost(usage, rate) : null;
+          };
+          const formatMoneyCurrent = (cnyAmount) => formatMoney(cnyAmount, visorSettingsStore.getSnapshot());
 
           const actions = {
+            estimateCost,
+            formatMoney: formatMoneyCurrent,
             // 名册 / 目录行上的模型标签：父会话的模型目录（可选服务 modelDirectories，经 ctx.inject 写入 services）把型号 id 翻成显示名。
             // 做成身份稳定的 hook 经 actions 传进胶囊，绝不直接读未声明在顶层 inject 里的 ctx.modelDirectories。
             useModelCatalog: makeModelCatalogHook(() => services.modelDirectories),
@@ -11805,6 +13295,14 @@
             openSession: actions.openSession,
             stopSubagent: actions.stopSubagent,
             getSubagentTokens: (targetId, sessionsSnap) => WF_LOGIC.aggregateRunTokens({ phases: [], agents: [{ childId: targetId }] }, sessionsSnap),
+            estimateCost,
+            formatMoney: formatMoneyCurrent,
+            useVisorSettings,
+            visorSettingsStore,
+            wfPinsStore,
+            openVisorSettings: () => visorSettingsModalStore.open({ lang: currentLang(), t: makeT(t, currentLang()) }),
+            copyTextQuiet,
+            settingsIcon: () => ICON.settings(),
             sessions: ctx.sessions,
             uiWorkspace: ctx.uiWorkspace,
             currentLang,
@@ -11822,9 +13320,17 @@
           const jobsWatch = createRevisionSource();
           const entryProps = (props) => ({ ...props, jobs: jobsHolder, jobsWatch, actions, lang, t });
           ctx.slots.inject(SLOT, () =>
-            ctx.slots.register({ name: SLOT, id: TODO_ID, priority: TODO_PRIORITY, order: 0, locale: NS }, (props) =>
-              h(StatusBoundary, { fallbackProps: entryProps(props) }, h(StatusDock, entryProps(props))),
-            ),
+            ctx.slots.register({ name: SLOT, id: TODO_ID, priority: TODO_PRIORITY, order: 0, locale: NS }, (props) => {
+              const modalOpen = useSyncExternalStore(visorSettingsModalStore.subscribe, visorSettingsModalStore.getSnapshot);
+              const meta = visorSettingsModalStore.meta();
+              const modalT = meta.tFn || makeT(t, currentLang());
+              return h(
+                React.Fragment,
+                null,
+                h(StatusBoundary, { fallbackProps: entryProps(props) }, h(StatusDock, entryProps(props))),
+                modalOpen ? h(VisorSettingsModal, { open: true, onClose: () => visorSettingsModalStore.close(), t: modalT }) : null,
+              );
+            }),
           );
           ctx.inject(['jobs'], (scope) => {
             jobsHolder.current = scope.jobs;
@@ -11924,6 +13430,19 @@
                   // 而不是画一个点一下就卡死的（这个开关自加进来就没接过线）。
                   (props) => {
                     useSyncExternalStore(agentTeamWatch.subscribe, agentTeamWatch.getSnapshot);
+                    const s = useVisorSettings();
+                    if (s.modules.modelPicker === false) {
+                      try {
+                        const entries = ctx.slots.entries('conversation.input.model');
+                        const host = Array.isArray(entries) ? entries.find((e) => e && typeof e.component === 'function' && (e.options?.priority ?? 0) > -2) : null;
+                        if (host) {
+                          const injectFn = typeof host.inject === 'function' ? host.inject : host.options?.inject;
+                          const face = typeof injectFn === 'function' ? injectFn(props.sessionId) ?? {} : {};
+                          const { hooks: _h, ...rest } = face;
+                          return h(host.component, { ...props, ...rest });
+                        }
+                      } catch (error) { /* fall back to ModelSeat */ }
+                    }
                     const toggle = agentTeam.toggle;
                     const sessionId = props.sessionId;
                     return h(ModelSeat, {
@@ -11992,6 +13511,12 @@
           formatStatDuration,
           priceFor,
           computeCost,
+          parseCustomPrices,
+          formatMoney,
+          advanceLedgerState,
+          detectAnomalies,
+          quotaBurnForecast,
+          normalizeVisorSettings,
           isDeepSeekPeak,
           canonicalModel,
           EFFORT_BUBBLES,

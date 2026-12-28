@@ -671,7 +671,7 @@ test('plugin: routes register on the connection service, or are skipped without 
     'GET /api/dsh-workflows/timeline', 'GET /api/dsh-workflows/check-name', 'GET /api/dsh-workflows/events',
     'POST /api/dsh-workflows/run', 'POST /api/dsh-workflows/create', 'POST /api/dsh-workflows/delete', 'POST /api/dsh-workflows/promote',
     'POST /api/dsh-workflows/move-to-project', 'POST /api/dsh-workflows/revise', 'POST /api/dsh-workflows/save-from-session', 'POST /api/dsh-workflows/import-file',
-    'POST /api/dsh-workflows/update-meta', 'POST /api/dsh-workflows/stop',
+    'POST /api/dsh-workflows/update-meta', 'POST /api/dsh-workflows/update-script', 'POST /api/dsh-workflows/stop',
   ])
   assert.ok(registered.every((route) => route.requestBody === 'buffered' && typeof route.fetch === 'function'))
   assert.equal(registerRoutes({ get: () => undefined }, {}), undefined)
@@ -702,10 +702,10 @@ test('plugin: registerRoutes disposer runs sync disposers synchronously, settles
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
   const dispose = registerRoutes(ctx, { ctx, store: createStore({ env: { DSH_HOME: tmp } }), runs: new RunStore({ dir: tmp, retryDelays: [60_000] }), runner: {}, lang: { current: 'en' }, version: 'v' })
   const pending = dispose()
-  // All 17 disposers must have been invoked synchronously before returning.
-  assert.equal(called.length, 17)
+  // All 18 disposers must have been invoked synchronously before returning.
+  assert.equal(called.length, 18)
   await pending
   // Idempotent second call must be a safe no-op.
   await dispose()
-  assert.equal(called.length, 17)
+  assert.equal(called.length, 18)
 })
