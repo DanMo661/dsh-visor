@@ -34,7 +34,9 @@ jobs:
         env:
           LC_ALL: zh_CN.UTF-8
           LANG: zh_CN.UTF-8
-        run: node --test test/workflows-host/*.test.js
+        run: |
+          sudo locale-gen zh_CN.UTF-8 >/dev/null 2>&1 || true
+          node --test test/workflows-host/*.test.js
 
       - name: Package dry run
         run: npm pack --dry-run
