@@ -190,7 +190,7 @@
       <div class="nav-actions">
         <button class="btn" id="langBtn" type="button">English</button>
         <button class="btn" id="themeBtn" type="button">☀️ Light</button>
-        <a class="btn" href="https://github.com/DanMo661/dsh-visor/releases">v1.1.0</a>
+        <a class="btn" href="https://www.npmjs.com/package/dsh-visor">npm v1.1.0</a>
         <a class="btn btn-primary" href="https://github.com/DanMo661/dsh-visor">⭐ GitHub</a>
       </div>
     </div>
@@ -220,7 +220,7 @@
           <button class="tab-btn" data-cmd="gui" type="button" data-i18n="tabGui">GUI 插件管理</button>
         </div>
         <div class="cmd-row">
-          <code id="cmdText">请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor</code>
+          <code id="cmdText">dsh plugin --profile desktop add dsh-visor</code>
           <button class="copy-btn" id="copyBtn" type="button" data-i18n="copy">复制</button>
         </div>
       </div>
@@ -251,6 +251,7 @@
     <div class="container">
       <span data-i18n="foot">MIT License · 零第三方运行时依赖 · 本地优先</span> ·
       <a href="https://github.com/DanMo661/dsh-visor">GitHub</a> ·
+      <a href="https://www.npmjs.com/package/dsh-visor">npm</a> ·
       <a href="https://github.com/DanMo661/dsh-visor/blob/main/CHANGELOG.md">Changelog</a> ·
       <a href="https://github.com/DanMo661/dsh-visor/discussions">Discussions</a>
     </div>
@@ -273,9 +274,9 @@
         whyTitle: '为什么选 DSH Visor v1.1.0？',
         foot: 'MIT License · 零第三方运行时依赖 · 本地优先',
         cmds: {
-          agent: '请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor',
-          cli: 'dsh plugin --profile desktop add github:DanMo661/dsh-visor',
-          gui: 'https://github.com/DanMo661/dsh-visor',
+          agent: '请用 plugin_manager 的 install_bundle 安装 dsh-visor',
+          cli: 'dsh plugin --profile desktop add dsh-visor',
+          gui: 'dsh-visor',
         },
         modules: [
           { id: 'tps', label: '极光状态条', name: '极光 TPS 状态条与详情浮层', desc: '滚动 20 采样解码速度（>300 tok/s 流动极光）、10+ 厂商分段账本、TPS 折线图、缓存命中与上下文红灯告警。', imgs: ['assets/tps-hud-aurora.png', 'assets/tps-hud-compact.png'] },
@@ -309,9 +310,9 @@
         whyTitle: 'Why DSH Visor v1.1.0?',
         foot: 'MIT License · Zero Runtime Dependencies · Local-First',
         cmds: {
-          agent: 'Please install https://github.com/DanMo661/dsh-visor with plugin_manager install_bundle',
-          cli: 'dsh plugin --profile desktop add github:DanMo661/dsh-visor',
-          gui: 'https://github.com/DanMo661/dsh-visor',
+          agent: 'Please install dsh-visor with plugin_manager install_bundle',
+          cli: 'dsh plugin --profile desktop add dsh-visor',
+          gui: 'dsh-visor',
         },
         modules: [
           { id: 'tps', label: 'Aurora HUD', name: 'Aurora TPS Strip & Detail Popovers', desc: 'Rolling 20-turn decode speed (>300 tok/s aurora ribbon), 10+ provider cost ledger, inline TPS sparkline, cache hit & context alerts.', imgs: ['assets/tps-hud-aurora.png', 'assets/tps-hud-compact.png'] },
@@ -333,7 +334,7 @@
     };
 
     let lang = navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-    let activeCmd = 'agent';
+    let activeCmd = 'cli';
     let activeMod = 'tps';
 
     function render() {
