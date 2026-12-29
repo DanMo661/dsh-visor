@@ -9,8 +9,9 @@
 给 DeepSeek Harness 装上一块趁手的实时仪表盘，并把 ZCode 那套可复用多智能体工作流完整搬进来——零第三方依赖、明暗主题原生跟随、装完即用。
 
 [![CI](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml/badge.svg)](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/dsh-visor?style=flat-square&color=CB3837&logo=npm)](https://www.npmjs.com/package/dsh-visor)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-visor?style=flat-square&color=0EA5E9)](https://www.npmjs.com/package/dsh-visor)
 [![Version](https://img.shields.io/badge/version-1.1.0-4D6BFE?style=flat-square)](CHANGELOG.md)
-[![Release](https://img.shields.io/github/v/release/DanMo661/dsh-visor?style=flat-square&color=0EA5E9)](https://github.com/DanMo661/dsh-visor/releases)
 [![Stars](https://img.shields.io/github/stars/DanMo661/dsh-visor?style=flat-square&color=F59E0B)](https://github.com/DanMo661/dsh-visor/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#几点说明)
@@ -25,9 +26,9 @@
 
 ### 30 秒安装
 
-- **对话里直接让 Agent 装**：`请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor`
-- **命令行一行安装**：`dsh plugin --profile desktop add github:DanMo661/dsh-visor`
-- **图形界面**：插件管理 → 添加插件 → 粘贴 `https://github.com/DanMo661/dsh-visor`（详见 [安装与升级](#安装与升级)）
+- **命令行一行安装（npm）**：`dsh plugin --profile desktop add dsh-visor`（24 小时内尝鲜最新版可指定 `dsh-visor@1.1.0`）
+- **对话里直接让 Agent 装**：`请用 plugin_manager 的 install_bundle 安装 dsh-visor`
+- **图形界面 / 插件市场**：插件管理 → 搜索或粘贴 `dsh-visor` / `https://github.com/DanMo661/dsh-visor`（详见 [安装与升级](#安装与升级)）
 
 <details>
 <summary>查看明暗双主题单屏输入区实机图</summary>
@@ -183,19 +184,21 @@
 
 ## 安装与升级
 
-**1. 直接在 DSH 对话里让 Agent 装**
-
-```text
-请用 plugin_manager 的 install_bundle 安装 https://github.com/DanMo661/dsh-visor
-```
-
-**2. 图形界面**：插件管理 → 添加插件 → 粘贴 `https://github.com/DanMo661/dsh-visor`。
-
-**3. 命令行**：
+**1. 命令行（npm 预构建，推荐）**：
 
 ```bash
+dsh plugin --profile desktop add dsh-visor
+# 或直接从 GitHub 仓库安装：
 dsh plugin --profile desktop add github:DanMo661/dsh-visor
 ```
+
+**2. 直接在 DSH 对话里让 Agent 装**：
+
+```text
+请用 plugin_manager 的 install_bundle 安装 dsh-visor
+```
+
+**3. 图形界面 / 插件市场**：在 `dsh-market` 搜索 `dsh-visor` 一键安装，或在「插件管理 → 添加插件」输入 `dsh-visor`（或粘贴 `https://github.com/DanMo661/dsh-visor`）。
 
 装完重启 DSH 并刷新页面即可，禁用或卸载后所有改动自动还原。
 

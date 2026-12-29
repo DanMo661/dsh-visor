@@ -9,8 +9,9 @@
 Everything you keep glancing at while coding in DeepSeek Harness—live decode speed, multi-provider session cost, context pressure, subagent roster, GLM quota, and reusable multi-agent workflows—packed into one zero-dependency, theme-native plugin.
 
 [![CI](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml/badge.svg)](https://github.com/DanMo661/dsh-visor/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/dsh-visor?style=flat-square&color=CB3837&logo=npm)](https://www.npmjs.com/package/dsh-visor)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-visor?style=flat-square&color=0EA5E9)](https://www.npmjs.com/package/dsh-visor)
 [![Version](https://img.shields.io/badge/version-1.1.0-4D6BFE?style=flat-square)](CHANGELOG.md)
-[![Release](https://img.shields.io/github/v/release/DanMo661/dsh-visor?style=flat-square&color=0EA5E9)](https://github.com/DanMo661/dsh-visor/releases)
 [![Stars](https://img.shields.io/github/stars/DanMo661/dsh-visor?style=flat-square&color=F59E0B)](https://github.com/DanMo661/dsh-visor/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20~%200.3.x-6366F1?style=flat-square)](#notes)
@@ -25,9 +26,9 @@ Everything you keep glancing at while coding in DeepSeek Harness—live decode s
 
 ### 30-Second Install
 
-- **Ask your DSH agent**: `Please install https://github.com/DanMo661/dsh-visor with plugin_manager install_bundle`
-- **CLI**: `dsh plugin --profile desktop add github:DanMo661/dsh-visor`
-- **GUI**: Plugin manager → Add plugin → paste `https://github.com/DanMo661/dsh-visor` (see [Install & Upgrade](#install--upgrade))
+- **CLI (npm)**: `dsh plugin --profile desktop add dsh-visor` (or `dsh-visor@1.1.0` within 24h of a new release)
+- **Ask your DSH agent**: `Please install dsh-visor with plugin_manager install_bundle`
+- **GUI / Marketplace**: Search `dsh-visor` in `dsh-market`, or paste `dsh-visor` / `https://github.com/DanMo661/dsh-visor` in Plugin manager (see [Install & Upgrade](#install--upgrade))
 
 <details>
 <summary>View standalone light &amp; dark composer screenshots</summary>
@@ -183,19 +184,21 @@ The bottom-left permission button tints to match the active policy: orange for f
 
 ## Install & Upgrade
 
-**1. Ask the agent inside a DSH chat**
-
-```text
-Please install https://github.com/DanMo661/dsh-visor with plugin_manager install_bundle
-```
-
-**2. GUI**: Plugin manager → Add plugin → paste `https://github.com/DanMo661/dsh-visor`.
-
-**3. CLI**:
+**1. CLI (prebuilt on npm, recommended)**:
 
 ```bash
+dsh plugin --profile desktop add dsh-visor
+# or install directly from GitHub:
 dsh plugin --profile desktop add github:DanMo661/dsh-visor
 ```
+
+**2. Ask the agent inside a DSH chat**:
+
+```text
+Please install dsh-visor with plugin_manager install_bundle
+```
+
+**3. GUI / Marketplace**: search `dsh-visor` in `dsh-market`, or go to Plugin manager → Add plugin and enter `dsh-visor` (or `https://github.com/DanMo661/dsh-visor`).
 
 Restart DSH and reload after installing. Disabling or uninstalling restores the stock UI cleanly.
 
